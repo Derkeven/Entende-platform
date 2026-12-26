@@ -39,7 +39,7 @@ export function ProfileClient({ username }: { username: string }) {
   const [showEditModal, setShowEditModal] = useState(false)
   const [showMoreMenu, setShowMoreMenu] = useState(false)
 
-  const { data: user, isLoading, isError } = trpc.user.getByUsername.useQuery({ username })
+  const { data: user, isLoading, isError } = trpc.user.getByUsername.useQuery({ username }, { refetchInterval: 30_000 })
 
   const isCurrentUser = session?.user?.id === user?.id
 
@@ -196,6 +196,18 @@ export function ProfileClient({ username }: { username: string }) {
             {user.isVerified && <BadgeCheck className="h-5 w-5 text-primary" />}
           </div>
           <p className="text-muted-foreground text-sm">@{user.username}</p>
+          {user.lastSeenAt && (() => {
+            const elapsed = Math.max(0, Math.floor((Date.now() - new Date(user.lastSeenAt).getTime()) / 60000))
+            const online = elapsed < 2
+            return (
+              <p className="flex items-center gap-1.5 text-xs mt-1">
+                <span className={cn("h-2 w-2 rounded-full", online ? "bg-emerald-500" : "bg-muted-foreground/50")} />
+                <span className={online ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}>
+                  {online ? "Online agora" : elapsed < 60 ? "Visto há " + elapsed + " min" : "Visto há " + Math.floor(elapsed / 60) + " h"}
+                </span>
+              </p>
+            )
+          })()}
           {user.bio && <p className="text-sm mt-2 max-w-lg">{user.bio}</p>}
         </div>
 
