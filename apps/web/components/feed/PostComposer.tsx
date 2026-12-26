@@ -229,7 +229,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
   const minDateTime = new Date(Date.now() + 5 * 60 * 1000).toISOString().slice(0, 16)
 
   return (
-    <div className="rounded-lg border bg-card p-4 shadow-sm">
+    <div className="rounded-2xl border border-border/70 bg-card/95 p-4 shadow-sm">
       <div className="flex gap-3">
         <Avatar className="h-10 w-10 shrink-0">
           <AvatarImage src={session.user?.image ?? ""} alt={session.user?.name ?? ""} />
