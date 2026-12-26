@@ -58,7 +58,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       setMediaUrl(secure_url)
     } catch (e) {
       console.error(e)
-      alert(e instanceof Error ? e.message : "Upload failed. Please try again.")
+      alert(e instanceof Error ? (e.message.includes("Cloudinary is not configured") ? "Os stories ainda não estão disponíveis: falta configurar o serviço de imagens no servidor." : e.message) : "Não foi possível carregar o story. Tenta novamente.")
       setPreview(null)
     } finally {
       setUploading(false)
@@ -74,7 +74,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70">
       <div className="bg-background rounded-t-2xl md:rounded-xl shadow-xl w-full md:max-w-sm p-5 md:p-6 space-y-4 max-h-[92dvh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-lg">Add to Story</h2>
+          <h2 className="font-semibold text-lg">Adicionar story</h2>
           <button onClick={onClose}>
             <X className="h-5 w-5 text-muted-foreground" />
           </button>
@@ -106,7 +106,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="h-8 w-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Click to upload photo or video</p>
+            <p className="px-4 text-center text-sm text-muted-foreground">Toca para escolher uma fotografia ou vídeo</p>
           </button>
         )}
 
@@ -120,7 +120,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
 
         <input
           type="text"
-          placeholder="Add a caption..."
+          placeholder="Escreve uma legenda..."
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
           maxLength={200}
