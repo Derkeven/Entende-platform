@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { trpc } from "@/lib/trpc/client"
 import { NotificationItem } from "./NotificationItem"
 import { Button } from "@/components/ui/button"
@@ -12,7 +13,7 @@ export function NotificationList() {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     trpc.notification.getAll.useInfiniteQuery(
       { limit: 20 },
-      { getNextPageParam: (last) => last.nextCursor }
+      { getNextPageParam: (last) => last.nextCursor, refetchInterval: 15_000 }
     )
 
   const markRead = trpc.notification.markRead.useMutation({
@@ -29,6 +30,22 @@ export function NotificationList() {
   }
 
   const allNotifications = data?.pages.flatMap((p) => p.notifications) ?? []
+  const newestNotification = allNotifications[0]
+  const previousNewestId = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!newestNotification) return
+    if (previousNewestId.current && previousNewestId.current !== newestNotification.id && !newestNotification.isRead) {
+      try {
+        if ("vibrate" in navigator) navigator.vibrate([120, 60, 120])
+        if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+          new Notification("Nova notificação no Fala!", { body: "Alguém interagiu contigo." })
+        }
+      } catch { /* O dispositivo pode bloquear estes avisos. */ }
+    }
+    previousNewestId.current = newestNotification.id
+  }, [newestNotification?.id, newestNotification?.isRead])
+
   const hasUnread = allNotifications.some((n) => !n.isRead)
 
   if (isLoading) {
@@ -60,7 +77,7 @@ export function NotificationList() {
       {hasUnread && (
         <div className="flex justify-end px-3 pb-2">
           <Button variant="ghost" size="sm" className="text-xs" onClick={markAllRead}>
-            Mark all as read
+            Marcar todas como lidas
           </Button>
         </div>
       )}
@@ -82,7 +99,7 @@ export function NotificationList() {
             disabled={isFetchingNextPage}
           >
             {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Load more
+            Carregar mais
           </Button>
         </div>
       )}
