@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
-import { Hash, Em destaqueUp, BookOpen, Film, Target, Flame, VolumeX, X, Plus } from "lucide-react"
+import { Hash, TrendingUp, BookOpen, Film, Target, Flame, VolumeX, X, Plus } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { UserCard } from "@/components/social/UserCard"
 import { useSession } from "next-auth/react"
@@ -16,7 +16,7 @@ export function RightSidebar() {
   const userId = session?.user?.id
   const [newKeyword, setNewKeyword] = useState("")
 
-  const { data: trending } = trpc.hashtag.getEm destaque.useQuery(
+  const { data: trending } = trpc.hashtag.getTrending.useQuery(
     { limit: 5 },
     { enabled: !!session }
   )
@@ -57,7 +57,7 @@ export function RightSidebar() {
       {trending && trending.length > 0 && (
         <Card>
           <div className="flex items-center gap-2 mb-3">
-            <Em destaqueUp className="h-4 w-4 text-muted-foreground" />
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
             <h3 className="text-sm font-semibold">Em destaque</h3>
           </div>
           <div className="space-y-1.5">
