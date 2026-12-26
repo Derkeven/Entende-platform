@@ -37,11 +37,11 @@ export function ComposeModal({ open, onClose }: ComposeModalProps) {
           <button
             onClick={onClose}
             className="rounded-full p-1.5 hover:bg-accent transition-colors"
-            aria-label="Close"
+            aria-label="Fechar"
           >
             <X className="h-5 w-5 text-muted-foreground" />
           </button>
-          <span className="text-sm font-semibold text-muted-foreground">New Post</span>
+          <span className="text-sm font-semibold text-muted-foreground">Nova publicação</span>
           {/* spacer */}
           <div className="w-8" />
         </div>
