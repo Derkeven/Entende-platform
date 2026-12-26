@@ -9,7 +9,7 @@ import { PostCardSkeleton } from "@/components/ui/skeleton"
 
 export default function GuardadosPage() {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    trpc.post.getGuardados.useInfiniteQuery(
+    trpc.post.getBookmarks.useInfiniteQuery(
       { limit: 20 },
       { getNextPageParam: (last) => last.nextCursor }
     )
