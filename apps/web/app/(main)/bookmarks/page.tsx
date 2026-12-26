@@ -56,7 +56,7 @@ export default function GuardadosPage() {
                 {isFetchingNextPage ? (
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
                 ) : null}
-                Load more
+                Carregar mais
               </Button>
             </div>
           )}
