@@ -74,7 +74,7 @@ export default function RegisterPage() {
               {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
             </div>
           </div>
-          <p className="pt-1 text-[11px] leading-5 text-muted-foreground">Os teus dados de acesso são teus. Não precisas de uma conta Google ou GitHub.</p>
+          <p className="pt-1 text-[11px] leading-5 text-muted-foreground">A tua conta é independente. Usa os teus próprios dados de acesso.</p>
           <Button type="submit" className="dorvan-auth-submit mt-1 w-full" disabled={isSubmitting}>{isSubmitting ? "A preparar o teu espaço..." : "Criar conta no Dorvan"}</Button>
         </form>
       </CardContent>
