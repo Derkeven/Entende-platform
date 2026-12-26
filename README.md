@@ -1,11 +1,11 @@
-# SocialHub
+# Entende — Ideias em movimento
 
 [![CI](https://github.com/SavvyCoding/SocialHub/actions/workflows/ci.yml/badge.svg)](https://github.com/SavvyCoding/SocialHub/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
 [![pnpm](https://img.shields.io/badge/pnpm-9-f69220)](https://pnpm.io)
 
-A full-featured, self-hostable social platform where a profile is more than a feed. Alongside posts, comments, likes, stories and direct messages, every user gets a **showcase**: the books they read, the films and shows they watch, the places they have been, and the goals they are working towards.
+Entende é um espaço digital para partilhar ideias, explorar perspetivas e participar em conversas com propósito. As publicações, debates, comentários e reações são o centro da experiência; a descoberta e a aprendizagem ajudam cada pessoa a ampliar a forma como pensa. A plataforma também inclui uma biblioteca pessoal para leituras, filmes, lugares e objetivos.
 
 Built with Next.js 15, tRPC, Prisma on PostgreSQL (with pgvector), Redis, Socket.IO and BullMQ, and shipped as a Docker Compose stack.
 
