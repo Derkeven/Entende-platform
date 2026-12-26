@@ -76,7 +76,7 @@ export default function RegisterPage() {
             </div>
           </div>
           <p className="pt-1 text-[11px] leading-5 text-muted-foreground">A tua conta é independente. Usa os teus próprios dados de acesso.</p>
-          <Button type="submit" className="dorvan-auth-submit mt-1 w-full" disabled={isSubmitting}>{isSubmitting ? "A preparar o teu espaço..." : "Criar conta no Dorvan"}</Button>
+          <Button type="submit" className="dorvan-auth-submit mt-1 w-full" disabled={isSubmitting}>{isSubmitting ? "A preparar o teu espaço..." : "Criar conta no Fala!"}</Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-7 pt-4 sm:px-9">
