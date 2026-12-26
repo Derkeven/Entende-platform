@@ -23,6 +23,16 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname()
   const isMessaging = pathname === "/messages" || pathname.startsWith("/messages/")
   const { data: unreadMessages } = trpc.message.getUnreadCount.useQuery(undefined, { enabled: !!session, refetchInterval: 10_000 })
+  const heartbeat = trpc.user.heartbeat.useMutation()
+
+  useEffect(() => {
+    if (!session?.user?.id) return
+    const sendHeartbeat = () => { if (document.visibilityState === "visible") heartbeat.mutate() }
+    sendHeartbeat()
+    const interval = window.setInterval(sendHeartbeat, 30_000)
+    document.addEventListener("visibilitychange", sendHeartbeat)
+    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", sendHeartbeat) }
+  }, [session?.user?.id])
   const previousUnreadCount = useRef<number | null>(null)
 
   useEffect(() => {
