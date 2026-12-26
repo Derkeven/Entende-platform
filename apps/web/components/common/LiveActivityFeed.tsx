@@ -45,9 +45,9 @@ export function LiveActivityFeed() {
                   {item.actorVerified && <BadgeCheck className="h-3 w-3 text-primary flex-shrink-0" />}
                 </Link>{" "}
                 {item.type === "post" ? (
-                  <span className="text-muted-foreground">posted</span>
+                  <span className="text-muted-foreground">publicou</span>
                 ) : (
-                  <span className="text-muted-foreground">reacted to a post</span>
+                  <span className="text-muted-foreground">reagiu a uma publicação</span>
                 )}
               </p>
               {item.text && (
