@@ -37,6 +37,13 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       const sigData = await sigRes.json()
       if (!sigRes.ok) throw new Error(sigData.error ?? "Failed to get upload signature")
       const { signature, timestamp, cloudName, apiKey, folder } = sigData
+      if (!signature || !timestamp || !cloudName || !apiKey || !folder) {
+        throw new Error("O servidor não preparou correctamente o envio do story. Tenta novamente.")
+      }
+      if (file.size > 50 * 1024 * 1024) throw new Error("O ficheiro é demasiado grande. O limite é 50 MB.")
+      if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+        throw new Error("Escolhe uma fotografia ou um vídeo válido.")
+      }
 
       const formData = new FormData()
       formData.append("file", file)
@@ -58,7 +65,12 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       setMediaUrl(secure_url)
     } catch (e) {
       console.error(e)
-      alert(e instanceof Error ? (e.message.includes("Cloudinary is not configured") ? "Os stories ainda não estão disponíveis: falta configurar o serviço de imagens no servidor." : e.message) : "Não foi possível carregar o story. Tenta novamente.")
+      const message = e instanceof Error ? e.message : "Não foi possível carregar o story. Tenta novamente."
+      alert(message.includes("Cloudinary is not configured")
+        ? "Os stories ainda não estão disponíveis: falta configurar o serviço de imagens no servidor."
+        : message.includes("Failed to fetch")
+          ? "Falha de ligação ao serviço de imagens. Verifica a internet e tenta novamente."
+          : message)
       setPreview(null)
     } finally {
       setUploading(false)
@@ -113,7 +125,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*,video/*"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
           className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }}
         />
@@ -133,7 +145,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
           onClick={handleSubmit}
         >
           {createStory.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-          Share Story
+          Partilhar story
         </Button>
       </div>
     </div>
