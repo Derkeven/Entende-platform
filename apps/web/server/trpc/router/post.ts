@@ -673,8 +673,36 @@ export const postRouter = router({
       })
       let nextCursor: string | undefined
       if (comments.length > input.limit) nextCursor = comments.pop()?.id
+
+      const commentIds = comments.map((comment) => comment.id)
+      const [reactionGroups] = commentIds.length > 0
+        ? await Promise.all([
+            ctx.db.like.groupBy({
+              by: ["commentId", "reactionType"],
+              where: { commentId: { in: commentIds } },
+              _count: { _all: true },
+            }),
+          ])
+        : [[]]
+
+      const reactionCountsByComment = new Map<string, Record<string, number>>()
+      for (const group of reactionGroups) {
+        if (!group.commentId) continue
+        const counts = reactionCountsByComment.get(group.commentId) ?? {}
+        counts[group.reactionType] = group._count._all
+        reactionCountsByComment.set(group.commentId, counts)
+      }
+
       return {
-        comments: comments.map((c) => ({ ...c, isLiked: c.likes.length > 0 })),
+        comments: comments.map((comment) => {
+          const myReaction = comment.likes[0]?.reactionType ?? null
+          return {
+            ...comment,
+            isLiked: comment.likes.length > 0,
+            reactionType: myReaction,
+            reactionCounts: reactionCountsByComment.get(comment.id) ?? {},
+          }
+        }),
         nextCursor,
       }
     }),
