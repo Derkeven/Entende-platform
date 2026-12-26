@@ -50,7 +50,9 @@ export function ComposeModal({ open, onClose }: ComposeModalProps) {
         </div>
 
         {/* Composer — pass onPostCreated to auto-close on success */}
-        <div className="px-4 pb-5 md:px-5">\n          <PostComposer compact onPostCreated={onClose} />\n        </div>
+        <div className="px-4 pb-5 md:px-5">
+          <PostComposer compact onPostCreated={onClose} />
+        </div>
       </div>
     </div>
   )
