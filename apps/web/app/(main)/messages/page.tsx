@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ConversationSkeleton } from "@/components/ui/skeleton"
 
-export default function MessagesPage() {
+export default function MensagensPage() {
   const router = useRouter()
   const [searchQ, setSearchQ] = useState("")
 
@@ -34,11 +34,11 @@ export default function MessagesPage() {
     <div className="space-y-0 rounded-xl border bg-card overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3 border-b">
-        <h1 className="text-lg font-bold">Messages</h1>
+        <h1 className="text-lg font-bold">Mensagens</h1>
         <div className="mt-2 relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search people to message…"
+            placeholder="Procurar pessoas para conversar…"
             className="pl-8 h-9"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
@@ -53,7 +53,7 @@ export default function MessagesPage() {
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
             ) : searchUsers.data?.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-3">No users found</p>
+              <p className="text-sm text-muted-foreground text-center py-3">Não foram encontradas pessoas</p>
             ) : (
               searchUsers.data?.map((user) => (
                 <button
@@ -93,8 +93,8 @@ export default function MessagesPage() {
             <MessageSquare className="h-7 w-7 text-primary" />
           </div>
           <div>
-            <p className="font-medium">No messages yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Search for someone to start a conversation</p>
+            <p className="font-medium">Ainda não há mensagens</p>
+            <p className="text-sm text-muted-foreground mt-1">Procura alguém para começares uma conversa</p>
           </div>
         </div>
       ) : (
@@ -119,7 +119,7 @@ export default function MessagesPage() {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground truncate">
-                  {conv.lastMessage?.content ?? "No messages yet"}
+                  {conv.lastMessage?.content ?? "Ainda não há mensagens"}
                 </p>
               </div>
             </Link>
