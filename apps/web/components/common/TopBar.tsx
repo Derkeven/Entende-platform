@@ -29,10 +29,10 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-3 md:px-5">
-        <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Dorvan — comunidade">
+        <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Fala! — comunidade">
           <img src="/brand/dorvan-symbol.svg" alt="" width="36" height="36" className="h-9 w-9 rounded-xl" />
           <span className="flex flex-col leading-none">
-            <span className="text-[21px] font-semibold tracking-[-0.075em] text-foreground">dorvan</span>
+            <span className="text-[21px] font-semibold tracking-[-0.075em] text-foreground">Fala!</span>
             <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">comunidade Me Faça Entender</span>
           </span>
         </Link>
