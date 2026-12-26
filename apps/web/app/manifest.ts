@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SocialHub",
-    short_name: "SocialHub",
-    description: "Connect, share, and showcase your life.",
-    start_url: "/feed",
+    id: "/",
+    name: "Entende — Ideias em movimento",
+    short_name: "Entende",
+    description: "Um espaço para pensar, debater e descobrir outras perspetivas.",
+    start_url: "/posts",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#0a0a0a",
+    background_color: "#F8F6F1",
+    theme_color: "#E45B50",
     orientation: "portrait",
     icons: [
       {
@@ -24,7 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
     ],
-    categories: ["social", "lifestyle"],
+    categories: ["social", "education", "news"],
     screenshots: [],
   }
 }
