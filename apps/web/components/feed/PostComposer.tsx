@@ -145,21 +145,32 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
     setIsUploading(true)
     try {
       const uploads = files.map(async (file) => {
+        if (!file.type.startsWith("image/")) throw new Error("Escolhe apenas ficheiros de imagem.")
+        if (file.size > 10 * 1024 * 1024) throw new Error("Cada imagem deve ter no máximo 10 MB.")
+        const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
+        const sigData = await sigRes.json()
+        if (!sigRes.ok) throw new Error(sigData.error ?? "Não foi possível preparar o envio.")
         const formData = new FormData()
         formData.append("file", file)
-        formData.append("upload_preset", "social_platform")
-        formData.append("folder", "posts")
-        const res = await fetch(
-          `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          { method: "POST", body: formData }
-        )
+        formData.append("signature", sigData.signature)
+        formData.append("timestamp", sigData.timestamp)
+        formData.append("api_key", sigData.apiKey)
+        formData.append("folder", sigData.folder)
+        formData.append("eager", sigData.eager)
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`, {
+          method: "POST",
+          body: formData,
+        })
         const data = await res.json()
+        if (!res.ok || !data.secure_url) {
+          throw new Error(data?.error?.message ?? "O serviço de imagens não aceitou o ficheiro.")
+        }
         return data.secure_url as string
       })
       const urls = await Promise.all(uploads)
       setMediaUrls((prev) => [...prev, ...urls])
-    } catch {
-      alert("Falha ao carregar a imagem. Tenta novamente.")
+    } catch (error) {
+      setPostError(error instanceof Error ? error.message : "Falha ao carregar a imagem. Tenta novamente.")
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
