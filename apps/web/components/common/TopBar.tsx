@@ -4,9 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
-import { Search, LogOut, User, Compass } from "lucide-react"
+import { Search, LogOut, User, Compass, ExternalLink } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { useSocket } from "@/hooks/useSocket"
+
+const MAIN_SITE_URL = process.env.NEXT_PUBLIC_MAIN_SITE_URL || ""
 
 export function TopBar() {
   const { data: session } = useSession()
@@ -51,6 +53,11 @@ export function TopBar() {
         </form>
 
         <div className="flex items-center gap-2">
+          {MAIN_SITE_URL && (
+            <a href={MAIN_SITE_URL} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+              <ExternalLink className="h-3.5 w-3.5" /> Site principal
+            </a>
+          )}
           <Link href="/search" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary md:hidden" aria-label="Explorar">
             <Compass className="h-5 w-5" />
           </Link>
