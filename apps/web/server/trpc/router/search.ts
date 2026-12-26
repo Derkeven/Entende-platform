@@ -15,6 +15,60 @@ import {
 } from "@/server/services/social-graph.service"
 
 export const searchRouter = router({
+  // Private per-account search history. Never exposed in public profiles or feeds.
+  getHistory: authedProcedure.query(async ({ ctx }) => {
+    return ctx.db.searchHistory.findMany({
+      where: { userId: ctx.session.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      select: { id: true, query: true, tab: true, createdAt: true },
+    })
+  }),
+
+  recordHistory: authedProcedure
+    .input(z.object({
+      query: z.string().trim().min(2).max(120),
+      tab: z.enum(["people", "posts", "hashtags"]).default("people"),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id
+      const query = input.query.replace(/\s+/g, " ").trim()
+      const recent = await ctx.db.searchHistory.findFirst({
+        where: { userId, query, tab: input.tab, createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) } },
+        select: { id: true },
+      })
+      if (recent) {
+        return ctx.db.searchHistory.update({ where: { id: recent.id }, data: { createdAt: new Date() } })
+      }
+      const saved = await ctx.db.searchHistory.create({
+        data: { userId, query, tab: input.tab },
+        select: { id: true, query: true, tab: true, createdAt: true },
+      })
+      const oldEntries = await ctx.db.searchHistory.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        skip: 100,
+        select: { id: true },
+      })
+      if (oldEntries.length) {
+        await ctx.db.searchHistory.deleteMany({ where: { id: { in: oldEntries.map((entry) => entry.id) }, userId } })
+      }
+      return saved
+    }),
+
+  deleteHistoryItem: authedProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.searchHistory.deleteMany({ where: { id: input.id, userId: ctx.session.user.id } })
+      return { success: true }
+    }),
+
+  clearHistory: authedProcedure.mutation(async ({ ctx }) => {
+    await ctx.db.searchHistory.deleteMany({ where: { userId: ctx.session.user.id } })
+    return { success: true }
+  }),
+
+
   semanticPosts: authedProcedure
     .input(z.object({ query: z.string().min(1).max(500), limit: z.number().min(1).max(50).default(20) }))
     .query(async ({ ctx, input }) => {
