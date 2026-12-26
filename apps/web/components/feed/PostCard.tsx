@@ -141,7 +141,7 @@ function PollDisplay({ poll }: { poll: Poll; postId: string }) {
 
   return (
     <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
-      <p className="text-sm font-semibold">{poll.question}</p>
+      <p className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{poll.question}</p>
       <div className="space-y-2">
         {poll.options.map((option) => {
           const count = localCounts[option.id] ?? 0
@@ -158,7 +158,7 @@ function PollDisplay({ poll }: { poll: Poll; postId: string }) {
                 style={{ width: `${pct}%` }}
               />
               <div className="relative flex items-center justify-between px-3 py-3 text-sm">
-                <span className={cn("font-medium", isChosen && "text-primary")}>{option.text}</span>
+                <span className={cn("min-w-0 flex-1 font-medium [overflow-wrap:anywhere]", isChosen && "text-primary")}>{option.text}</span>
                 <span className="text-xs font-semibold tabular-nums">{pct}%</span>
               </div>
             </div>
@@ -507,7 +507,7 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
       </div>
 
       {post.content && (
-        <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{post.content}</p>
+        <p className="min-w-0 max-w-full text-[15px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{post.content}</p>
       )}
 
       {post.mediaUrls.length > 0 && (
