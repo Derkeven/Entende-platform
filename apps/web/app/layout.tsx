@@ -15,12 +15,12 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  applicationName: "Entende",
+  applicationName: "Verdes",
   title: {
-    default: "Entende — Ideias em movimento",
-    template: "%s | Entende",
+    default: "Verdes — ideias em movimento",
+    template: "%s | Verdes",
   },
-  description: "Um espaço para pensar, debater e descobrir outras perspetivas. Ideias em movimento.",
+  description: "Verdes, a comunidade de Me Façam Entender para partilhar ideias, conversar, debater e descobrir outras perspetivas.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
