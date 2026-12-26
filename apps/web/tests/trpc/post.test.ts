@@ -687,7 +687,11 @@ describe("postRouter.getComments sort", () => {
     ;(ctx.db.comment.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([mockComment("c1")])
     await createCaller(ctx).getComments({ postId: "post-1", sort: "top" })
     const callArgs = (ctx.db.comment.findMany as ReturnType<typeof vi.fn>).mock.calls[0][0]
-    expect(callArgs.orderBy).toEqual({ likes: { _count: "desc" } })
+    expect(callArgs.orderBy).toEqual([
+      { isPinned: "desc" },
+      { likes: { _count: "desc" } },
+      { createdAt: "desc" },
+    ])
   })
 })
 
@@ -1064,8 +1068,9 @@ describe("postRouter.removePostTag", () => {
 // ─── 2026-03-26: Trending Posts ───────────────────────────────────────────────
 
 describe("postRouter.getTrending", () => {
-  it("throws UNAUTHORIZED when unauthenticated", async () => {
-    await expect(createCaller(makeCtx(null)).getTrending({})).rejects.toMatchObject({ code: "UNAUTHORIZED" })
+  it("allows unauthenticated visitors to view public trending posts", async () => {
+    const result = await createCaller(makeCtx(null)).getTrending({})
+    expect(result.posts).toEqual([])
   })
 
   it("returns trending posts sorted by engagement", async () => {
