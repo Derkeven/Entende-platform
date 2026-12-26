@@ -47,7 +47,7 @@ export function TrendingFeedList() {
   if (isError) {
     return (
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center text-sm text-destructive">
-        Failed to load trending posts. Please refresh the page.
+        Não foi possível carregar os temas em destaque. Atualiza a página.
       </div>
     )
   }
@@ -58,7 +58,7 @@ export function TrendingFeedList() {
     return (
       <div className="rounded-xl border bg-card p-12 text-center">
         <TrendingUp className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">No trending posts in the last 24 hours.</p>
+        <p className="text-sm text-muted-foreground">Ainda não há publicações em destaque nas últimas 24 horas.</p>
       </div>
     )
   }
@@ -77,7 +77,7 @@ export function TrendingFeedList() {
       ))}
       {hasNextPage && (
         <div ref={bottomRef} className="p-4 text-center text-sm text-muted-foreground">
-          {isFetchingNextPage ? "Loading more..." : ""}
+          {isFetchingNextPage ? "A carregar mais…" : ""}
         </div>
       )}
     </div>
