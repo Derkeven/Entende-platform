@@ -846,7 +846,7 @@ export const postRouter = router({
       if (recommended.length > 0) {
         const postIds = recommended.map((r) => r.entityId)
         const rawPosts = await ctx.db.post.findMany({
-          where: { id: { in: postIds }, isPublished: true, authorId: { notIn: userId ? [userId, ...excludedIds] : excludedIds } },
+          where: { id: { in: postIds }, isPublished: true, visibility: "PUBLIC", authorId: { notIn: userId ? [userId, ...excludedIds] : excludedIds } },
           include: feedInclude,
         })
         // Preserve similarity order
@@ -855,7 +855,7 @@ export const postRouter = router({
       } else {
         // Fallback: trending public posts excluding self
         posts = await ctx.db.post.findMany({
-          where: { visibility: "PUBLIC", parentPostId: null, isPublished: true, authorId: { notIn: [userId, ...excludedIds] } },
+          where: { visibility: "PUBLIC", parentPostId: null, isPublished: true, authorId: { notIn: userId ? [userId, ...excludedIds] : excludedIds } },
           include: feedInclude,
           orderBy: [{ likes: { _count: "desc" } }, { createdAt: "desc" }],
           take: input.limit,
@@ -1279,12 +1279,12 @@ export const postRouter = router({
 
   // ─── 2026-03-26: Trending Posts ───────────────────────────────────────────────
 
-  getTrending: authedProcedure
+  getTrending: publicProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(20), cursor: z.string().optional() }))
     .query(async ({ ctx, input }) => {
-      const userId = ctx.session.user.id
-      await RATE_LIMITS.readFeed(userId)
-      const excludedIds = await getExcludedUserIds(ctx.db, ctx.redis, userId)
+      const userId = ctx.session?.user?.id
+      if (userId) await RATE_LIMITS.readFeed(userId)
+      const excludedIds = userId ? await getExcludedUserIds(ctx.db, ctx.redis, userId) : []
       const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000)
 
       // Get posts with high engagement in the last 24h
@@ -1300,7 +1300,7 @@ export const postRouter = router({
         include: {
           author: { select: authorSelect },
           _count: { select: countSelect },
-          poll: { include: { options: { orderBy: { order: "asc" } }, votes: { where: { userId } } } },
+          poll: { include: { options: { orderBy: { order: "asc" } }, votes: userId ? { where: { userId } } : false } },
           ...quotedPostInclude,
         },
         orderBy: [
@@ -1314,7 +1314,7 @@ export const postRouter = router({
       let nextCursor: string | undefined
       if (posts.length > input.limit) nextCursor = posts.pop()?.id
 
-      const interactions = await batchGetInteractions(ctx.db, userId, posts.map((p) => p.id))
+      const interactions = userId ? await batchGetInteractions(ctx.db, userId, posts.map((p) => p.id)) : new Map()
       return {
         posts: posts.map((p) => ({
           ...p,
