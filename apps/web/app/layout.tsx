@@ -15,26 +15,26 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  applicationName: "Verdes",
+  applicationName: "Dorvan",
   title: {
-    default: "Verdes — ideias em movimento",
-    template: "%s | Verdes",
+    default: "Dorvan — ideias em movimento",
+    template: "%s | Dorvan",
   },
-  description: "Verdes, a comunidade de Me Faça Entender para partilhar ideias, conversar, debater e descobrir outras perspetivas.",
+  description: "Dorvan, a comunidade de Me Faça Entender para partilhar ideias, conversar, debater e descobrir outras perspetivas.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
   },
   openGraph: {
     type: "website",
-    siteName: "Verdes",
-    title: "Verdes — ideias em movimento",
+    siteName: "Dorvan",
+    title: "Dorvan — ideias em movimento",
     description: "A comunidade de Me Faça Entender para partilhar ideias e descobrir outras perspetivas.",
     locale: "pt_PT",
   },
   twitter: {
     card: "summary",
-    title: "Verdes — ideias em movimento",
+    title: "Dorvan — ideias em movimento",
     description: "A comunidade de Me Faça Entender para partilhar ideias e descobrir outras perspetivas.",
   },
   robots: {
