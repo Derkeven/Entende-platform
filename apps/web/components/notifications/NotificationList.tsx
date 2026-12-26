@@ -49,8 +49,8 @@ export function NotificationList() {
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <Bell className="h-7 w-7 text-primary" />
         </div>
-        <p className="font-medium">No notifications yet</p>
-        <p className="text-sm text-muted-foreground mt-1">When someone follows or interacts with you, you&apos;ll see it here.</p>
+        <p className="font-medium">Ainda não tens notificações</p>
+        <p className="text-sm text-muted-foreground mt-1">Quando alguém te seguir ou interagir contigo, vais encontrar a notificação aqui.</p>
       </div>
     )
   }
