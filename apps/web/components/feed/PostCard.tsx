@@ -18,11 +18,6 @@ import {
   Library,
   Plus,
   Quote,
-  ThumbsUp,
-  Flame,
-  Trophy,
-  Lightbulb,
-  Brain,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
@@ -33,24 +28,28 @@ import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { cn } from "@/lib/utils"
 
-const REACTION_MAP: Record<string, string> = {
-  LIKE: "Gostei",
-  LOVE: "Adorei",
-  CELEBRATE: "Incrível",
-  INSIGHTFUL: "Inteligente",
-  CURIOUS: "Interessante",
+const REACTION_OPTIONS = [
+  { type: "DESTAQUE", emoji: "👆🏾", label: "Destacar", description: "Dar visibilidade a esta ideia." },
+  { type: "AGRADECER", emoji: "🙏🏽", label: "Agradecer", description: "Reconhecer o contributo." },
+  { type: "REFLETIR", emoji: "✍🏼", label: "Refletir", description: "Uma ideia que merece reflexão." },
+  { type: "APOIAR", emoji: "🫶🏾", label: "Apoiar", description: "Mostrar apoio." },
+  { type: "IRONIA", emoji: "🙃", label: "Ironia", description: "Receber com ironia ou humor." },
+  { type: "DISCORDAR", emoji: "😑", label: "Discordar", description: "Mostrar desacordo." },
+  { type: "INDICAR", emoji: "👇🏻", label: "Indicar", description: "Recomendar a outras pessoas." },
+  { type: "APLAUSO", emoji: "👏🏿", label: "Aplaudir", description: "Aplaudir esta contribuição." },
+] as const
+
+const LEGACY_REACTIONS: Record<string, { emoji: string; label: string }> = {
+  LIKE: { emoji: "👍", label: "Gostei" },
+  LOVE: { emoji: "❤️", label: "Adorei" },
+  CELEBRATE: { emoji: "🎉", label: "Incrível" },
+  INSIGHTFUL: { emoji: "💡", label: "Inteligente" },
+  CURIOUS: { emoji: "🤔", label: "Interessante" },
 }
 
-const REACTION_ICONS = {
-  LIKE: ThumbsUp,
-  LOVE: Flame,
-  CELEBRATE: Trophy,
-  INSIGHTFUL: Lightbulb,
-  CURIOUS: Brain,
-}
-
-const REACTION_TYPES = ["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS"] as const
-type ReactionType = typeof REACTION_TYPES[number]
+type ReactionType =
+  | "LIKE" | "LOVE" | "CELEBRATE" | "INSIGHTFUL" | "CURIOUS"
+  | typeof REACTION_OPTIONS[number]["type"]
 
 interface PostAuthor {
   id: string
@@ -196,62 +195,94 @@ function ReactionButton({
 
   const openPicker = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
-    showTimer.current = setTimeout(() => setShowPicker(true), 300)
+    if (showTimer.current) clearTimeout(showTimer.current)
+    showTimer.current = setTimeout(() => setShowPicker(true), 180)
   }
 
   const closePicker = () => {
     if (showTimer.current) clearTimeout(showTimer.current)
-    hideTimer.current = setTimeout(() => setShowPicker(false), 200)
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+    hideTimer.current = setTimeout(() => setShowPicker(false), 220)
   }
 
-  const currentReaction = isLiked && reactionType ? reactionType : null
-  const CurrentIcon = currentReaction
-    ? REACTION_ICONS[currentReaction as ReactionType] ?? ThumbsUp
-    : ThumbsUp
+  const selected = REACTION_OPTIONS.find((item) => item.type === reactionType)
+  const legacy = reactionType ? LEGACY_REACTIONS[reactionType] : null
+  const activeEmoji = selected?.emoji ?? legacy?.emoji ?? "👆🏾"
+  const activeLabel = selected?.label ?? legacy?.label ?? "Destacar"
 
   return (
-    <div className="relative" onMouseEnter={openPicker} onMouseLeave={closePicker}>
+    <div
+      className="relative"
+      onMouseEnter={openPicker}
+      onMouseLeave={closePicker}
+    >
       {showPicker && !disabled && (
         <div
-          className="absolute bottom-full left-0 mb-2 z-50 flex items-center gap-1.5 rounded-2xl border bg-popover p-2 shadow-xl"
+          className="absolute bottom-full left-0 z-50 mb-3 w-[min( min(92vw, 430px), 430px)] rounded-2xl border border-border/80 bg-popover/95 p-2.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150"
           onMouseEnter={openPicker}
           onMouseLeave={closePicker}
         >
-          {REACTION_TYPES.map((type) => {
-            const Icon = REACTION_ICONS[type]
-            return (
-              <button
-                key={type}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-1 rounded-xl p-2 transition-all hover:bg-accent hover:scale-110",
-                  currentReaction === type && "bg-primary/10 text-primary"
-                )}
-                title={REACTION_MAP[type]}
-                onClick={() => {
-                  setShowPicker(false)
-                  onReact(type)
-                }}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[9px] font-medium whitespace-nowrap">{REACTION_MAP[type]}</span>
-              </button>
-            )
-          })}
+          <div className="px-2 pb-2">
+            <p className="text-xs font-semibold tracking-wide text-foreground">O que esta ideia merece?</p>
+            <p className="text-[10px] text-muted-foreground">Escolhe uma reação. Podes alterá-la quando quiseres.</p>
+          </div>
+          <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
+            {REACTION_OPTIONS.map((item) => {
+              const active = reactionType === item.type && isLiked
+              return (
+                <button
+                  key={item.type}
+                  type="button"
+                  aria-label={item.label}
+                  aria-pressed={active}
+                  title={item.description}
+                  className={cn(
+                    "group flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 transition-all duration-150 hover:-translate-y-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    active && "bg-primary/10 ring-1 ring-primary/30"
+                  )}
+                  onClick={() => {
+                    setShowPicker(false)
+                    onReact(item.type)
+                  }}
+                >
+                  <span className="text-[25px] leading-none transition-transform duration-150 group-hover:scale-125 group-active:scale-90">
+                    {item.emoji}
+                  </span>
+                  <span className="w-full truncate text-center text-[9px] font-semibold text-muted-foreground group-hover:text-foreground">
+                    {item.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
 
       <button
+        type="button"
+        aria-label={isLiked ? `Alterar reação: ${activeLabel}` : "Escolher reação"}
+        aria-expanded={showPicker}
         className={cn(
-          "flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all active:scale-95",
+          "flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all duration-200 active:scale-95",
           isLiked
             ? "bg-primary/10 text-primary"
             : "text-muted-foreground hover:bg-accent hover:text-primary"
         )}
-        onClick={() => onReact((currentReaction as ReactionType) ?? "LIKE")}
+        onClick={() => {
+          if (isLiked && reactionType) {
+            onReact(reactionType as ReactionType)
+          } else {
+            setShowPicker((value) => !value)
+          }
+        }}
         disabled={disabled}
       >
-        <CurrentIcon className="h-[18px] w-[18px]" />
-        <span className="text-xs font-medium">{likeCount > 0 ? likeCount : "Reagir"}</span>
+        <span className={cn("text-[19px] leading-none", isLiked && "animate-in zoom-in-50 duration-200")}>
+          {isLiked ? activeEmoji : "＋"}
+        </span>
+        <span className="text-xs font-semibold">
+          {likeCount > 0 ? likeCount : isLiked ? activeLabel : "Reagir"}
+        </span>
       </button>
     </div>
   )
