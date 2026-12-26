@@ -19,9 +19,10 @@ const VISIBILITY_OPTIONS: { value: Visibility; label: string; Icon: React.Elemen
 
 interface PostComposerProps {
   onPostCreated?: () => void
+  compact?: boolean
 }
 
-export function PostComposer({ onPostCreated }: PostComposerProps) {
+export function PostComposer({ onPostCreated, compact = false }: PostComposerProps) {
   const { data: session } = useSession()
   const [content, setContent] = useState("")
   const [mediaUrls, setMediaUrls] = useState<string[]>([])
@@ -240,7 +241,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
   const minDateTime = new Date(Date.now() + 5 * 60 * 1000).toISOString().slice(0, 16)
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card/95 p-4 shadow-sm">
+    <div className={compact ? "w-full min-w-0 overflow-hidden bg-transparent p-0 shadow-none" : "w-full min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card/95 p-4 shadow-sm"}>
       <div className="flex min-w-0 gap-3">
         <Avatar className="h-10 w-10 shrink-0">
           <AvatarImage src={session.user?.image ?? ""} alt={session.user?.name ?? ""} />
