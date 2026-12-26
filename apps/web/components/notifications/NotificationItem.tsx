@@ -7,6 +7,7 @@ import { formatRelativeTime } from "@/lib/utils"
 import { cn } from "@/lib/utils"
 
 const NOTIFICATION_ICONS: Record<string, React.ReactNode> = {
+  POST_PUBLISHED: <Bell className="h-4 w-4 text-primary" />,
   FOLLOW: <UserPlus className="h-4 w-4 text-blue-500" />,
   FRIEND_REQUEST: <UserPlus className="h-4 w-4 text-purple-500" />,
   FRIEND_ACCEPTED: <UserPlus className="h-4 w-4 text-green-500" />,
@@ -20,6 +21,7 @@ const NOTIFICATION_ICONS: Record<string, React.ReactNode> = {
 }
 
 const NOTIFICATION_MESSAGES: Record<string, string> = {
+  POST_PUBLISHED: "publicou uma nova publicação",
   FOLLOW: "começou a seguir-te",
   FRIEND_REQUEST: "enviou-te um pedido de amizade",
   FRIEND_ACCEPTED: "aceitou o teu pedido de amizade",
