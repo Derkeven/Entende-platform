@@ -56,8 +56,6 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
     return pathname === href || pathname.startsWith(href + "/")
   }
 
-  if (!session) return null
-
   const navLink = (item: typeof navItems[number]) => {
     const Icon = item.icon
     return (
@@ -91,8 +89,9 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
           <p className="entende-eyebrow">FALA! · ME FAÇA ENTENDER</p>
           <p className="mt-1 text-xs text-muted-foreground">O teu espaço de ideias</p>
         </div>
-        {navItems.map(navLink)}
+        {(session ? navItems : navItems.filter((item) => ["/posts", "/debates", "/search", "/trending"].includes(item.href))).map(navLink)}
 
+        {session && <>
         <div className="my-4 border-t border-border/70" />
         <p className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground lg:block">
           A tua biblioteca
@@ -112,20 +111,25 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
           </Link>
         ))}
 
+        </>}
+
         <div className="pt-4">
-          <button
+          {session ? <button
             onClick={onCompose}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/15 transition-all hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 md:h-11 md:w-11 md:px-0 lg:h-auto lg:w-full lg:py-3"
             title="Publicar uma ideia"
           >
             <Feather className="h-[18px] w-[18px] shrink-0" />
             <span className="hidden lg:inline">Publicar uma ideia</span>
-          </button>
+          </button> : <Link href="/register" className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/15 transition-all hover:-translate-y-0.5 md:h-11 md:w-11 md:px-0 lg:h-auto lg:w-full lg:py-3" title="Criar conta">
+            <Feather className="h-[18px] w-[18px] shrink-0" />
+            <span className="hidden lg:inline">Junta-te ao Fala!</span>
+          </Link>}
         </div>
       </nav>
 
       <div className="border-t border-border/70 p-2 lg:p-3">
-        <Link href={`/profile/${username}`} className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-accent md:justify-center lg:justify-start">
+        {session &&         <Link href={`/profile/${username}`} className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-accent md:justify-center lg:justify-start">
           <Avatar className="h-8 w-8">
             <AvatarImage src={session.user?.image ?? ""} alt={session.user?.name ?? ""} />
             <AvatarFallback className="text-xs">{session.user?.name?.[0]?.toUpperCase() ?? "U"}</AvatarFallback>
@@ -134,7 +138,7 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
             <p className="truncate text-sm font-semibold">{session.user?.name}</p>
             <p className="truncate text-xs text-muted-foreground">@{username}</p>
           </div>
-        </Link>
+        </Link>}
         <div className="mt-1 flex items-center gap-1">
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -144,14 +148,14 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
             {mounted && theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             <span className="hidden lg:inline">{mounted && theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
           </button>
-          <button
+          {session && <button
             onClick={() => signOut({ callbackUrl: "/login" })}
             className="flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:justify-start"
             title="Terminar sessão"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden lg:inline">Sair</span>
-          </button>
+          </button>}
         </div>
       </div>
     </aside>

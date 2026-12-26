@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { FalaBrand } from "@/components/brand/DorvanBrand"
+import { FalaBrand } from "@/components/brand/FalaBrand"
 
 export const metadata: Metadata = {
   title: "A tua comunidade | Fala!",

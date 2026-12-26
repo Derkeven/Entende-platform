@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
-import { Search, LogOut, User, Compass, ExternalLink } from "lucide-react"
+import { Search, LogOut, User, Compass, ExternalLink, Sun, Moon } from "lucide-react"
+import { useTheme } from "next-themes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { useSocket } from "@/hooks/useSocket"
 
@@ -15,6 +16,9 @@ export function TopBar() {
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [menuOpen, setMenuOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const { theme, setTheme } = useTheme()
+  useEffect(() => setMounted(true), [])
   useSocket()
 
   const handleSearch = (e: React.FormEvent) => {
@@ -30,7 +34,7 @@ export function TopBar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-3 md:px-5">
         <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Fala! — comunidade">
-          <img src="/brand/dorvan-symbol.svg" alt="" width="36" height="36" className="h-9 w-9 rounded-xl" />
+          <img src="/brand/fala-symbol.svg" alt="" width="36" height="36" className="h-9 w-9 rounded-xl" />
           <span className="flex flex-col leading-none">
             <span className="text-[21px] font-semibold tracking-[-0.075em] text-foreground">Fala!</span>
             <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">comunidade Me Faça Entender</span>
@@ -50,7 +54,14 @@ export function TopBar() {
           </div>
         </form>}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={mounted && theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"} title={mounted && theme === "dark" ? "Tema claro" : "Tema escuro"} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-primary/40 hover:bg-accent hover:text-primary">
+            {mounted && theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          {!session && <>
+            <Link href="/login" className="rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">Entrar</Link>
+            <Link href="/register" className="rounded-full bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:brightness-105">Criar conta</Link>
+          </>}
           {MAIN_SITE_URL && (
             <a href={MAIN_SITE_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-3">
               <ExternalLink className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Site principal</span>

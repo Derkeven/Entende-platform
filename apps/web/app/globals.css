@@ -3,68 +3,68 @@
 @tailwind utilities;
 
 /*
- * ENTENDE — Ideias em movimento.
- * A warm editorial canvas, ink-like text and a distinctive coral signal.
+ * FALA! — ideias em movimento.
+ * A crisp black, white and red identity for conversations and debate.
  */
 
 @layer base {
   :root {
     color-scheme: light;
-    --background: 36 33% 97%;
-    --foreground: 222 24% 12%;
+    --background: 0 0% 98%;
+    --foreground: 0 0% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 24% 12%;
+    --card-foreground: 0 0% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 24% 12%;
-    --primary: 5 73% 55%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 354 78% 52%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 34 25% 92%;
-    --secondary-foreground: 222 24% 18%;
-    --muted: 35 22% 93%;
-    --muted-foreground: 220 10% 43%;
-    --accent: 7 65% 94%;
-    --accent-foreground: 5 65% 36%;
-    --destructive: 0 72% 50%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 12%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 354 65% 95%;
+    --accent-foreground: 354 75% 34%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 32 17% 87%;
-    --input: 32 17% 87%;
-    --ring: 5 73% 55%;
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: 354 78% 52%;
     --radius: 1rem;
-    --entende-ink: 222 24% 12%;
-    --entende-paper: 36 33% 97%;
-    --entende-coral: 5 73% 55%;
-    --entende-soft: 7 65% 94%;
-    --entende-sand: 28 29% 88%;
-    --entende-glow: 5 73% 55%;
+    --entende-ink: 0 0% 9%;
+    --entende-paper: 0 0% 98%;
+    --entende-coral: 354 78% 52%;
+    --entende-soft: 354 65% 95%;
+    --entende-sand: 0 0% 91%;
+    --entende-glow: 354 78% 52%;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 222 23% 9%;
-    --foreground: 36 24% 94%;
-    --card: 222 21% 12%;
-    --card-foreground: 36 24% 94%;
-    --popover: 222 21% 12%;
-    --popover-foreground: 36 24% 94%;
-    --primary: 7 78% 63%;
-    --primary-foreground: 222 23% 9%;
-    --secondary: 222 17% 18%;
-    --secondary-foreground: 36 24% 94%;
-    --muted: 222 17% 16%;
-    --muted-foreground: 218 12% 66%;
-    --accent: 5 30% 20%;
-    --accent-foreground: 8 85% 82%;
+    --background: 0 0% 6%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 354 82% 61%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 68%;
+    --accent: 354 32% 18%;
+    --accent-foreground: 0 0% 96%;
     --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 222 14% 23%;
-    --input: 222 14% 23%;
-    --ring: 7 78% 63%;
-    --entende-ink: 36 24% 94%;
-    --entende-paper: 222 23% 9%;
-    --entende-coral: 7 78% 63%;
-    --entende-soft: 5 30% 20%;
-    --entende-sand: 222 15% 20%;
-    --entende-glow: 7 78% 63%;
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
+    --ring: 354 82% 61%;
+    --entende-ink: 0 0% 96%;
+    --entende-paper: 0 0% 6%;
+    --entende-coral: 354 82% 61%;
+    --entende-soft: 354 32% 18%;
+    --entende-sand: 0 0% 20%;
+    --entende-glow: 354 82% 61%;
   }
 
   * {
@@ -201,13 +201,13 @@ main a,main button{touch-action:manipulation}
 }
 
 
-.fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(234,191,170,.25),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(216,155,147,.16),transparent 34%),#f8f4ef}
+.fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(225,35,52,.10),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(0,0,0,.05),transparent 34%),#fafafa}
 .fala-auth-card{overflow:hidden;border-radius:28px!important;background:rgba(255,255,255,.86)!important;box-shadow:0 28px 90px rgba(65,45,45,.10)!important;backdrop-filter:blur(18px)}
 .fala-auth-input{height:48px;border-radius:13px!important;border-color:#e8ddd5!important;background:#fffdfa!important;color:#302a30!important;box-shadow:none!important}
 .fala-auth-input:focus{border-color:#d68178!important;box-shadow:0 0 0 3px rgba(214,129,120,.13)!important}
-.fala-auth-submit{height:49px;border-radius:14px!important;background:linear-gradient(110deg,#d9756c,#c85f66)!important;color:white!important;font-weight:650!important;box-shadow:0 9px 22px rgba(200,95,102,.20)!important;transition:transform .2s,filter .2s}
+.fala-auth-submit{height:49px;border-radius:14px!important;background:#df2638!important;color:white!important;font-weight:700!important;box-shadow:0 9px 22px rgba(223,38,56,.18)!important;transition:transform .2s,filter .2s}
 .fala-auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
-.dark .fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(126,75,70,.2),transparent 34%),#19171b}
+.dark .fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(223,38,56,.18),transparent 34%),#090909}
 .dark .fala-auth-card{background:rgba(38,34,40,.94)!important}
 .dark .fala-auth-input{background:#242128!important;border-color:#484047!important;color:#fff8f2!important}
 @media(max-width:640px){.fala-auth-shell{padding-top:20px}.fala-auth-card{border-radius:23px!important}}

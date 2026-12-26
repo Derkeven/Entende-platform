@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { FalaBrand } from "@/components/brand/DorvanBrand"
+import { FalaBrand } from "@/components/brand/FalaBrand"
 
 export default function LoginPage() {
   const router = useRouter()
