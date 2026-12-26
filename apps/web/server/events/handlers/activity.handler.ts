@@ -19,6 +19,7 @@ async function broadcastActivityToFollowers(authorId: string, payload: object, n
         type: notification.type,
         entityType: notification.entityType,
         entityId: notification.entityId,
+        data: { activity: true },
         createdAt: now,
       })),
     })
