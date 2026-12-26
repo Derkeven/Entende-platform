@@ -167,11 +167,11 @@ function PeopleTab({ query }: { query: string }) {
   }
 
   return (
-    <Section title={`Results for "${query}"`}>
+    <Section title={`Resultados para "${query}"`}>
       {results?.length ? (
         results.map((u) => <UserCard key={u.id} user={u} />)
       ) : (
-        <EmptyState icon={Users} text="No users found." />
+        <EmptyState icon={Users} text="Não foram encontrados utilizadores." />
       )}
     </Section>
   )
@@ -339,10 +339,10 @@ function HashtagsTab({
       <div className="flex items-center gap-2 px-4 py-2.5">
         {q ? (
           <><Search className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">Results for &ldquo;{q}&rdquo;</span></>
+          <span className="text-xs font-medium text-muted-foreground">Resultados para &ldquo;{q}&rdquo;</span></>
         ) : (
           <><TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">Trending in the last 48 hours</span></>
+          <span className="text-xs font-medium text-muted-foreground">Em destaque nas últimas 48 horas</span></>
         )}
       </div>
 
@@ -358,12 +358,12 @@ function HashtagsTab({
               <span className="text-sm font-medium">#{tag.name}</span>
             </div>
             <span className="text-xs text-muted-foreground tabular-nums">
-              {tag.count.toLocaleString()} {tag.count === 1 ? "post" : "posts"}
+              {tag.count.toLocaleString()} {tag.count === 1 ? "publicação" : "publicações"}
             </span>
           </button>
         ))
       ) : (
-        <EmptyState icon={Hash} text={q ? `No hashtags matching "${q}".` : "No trending hashtags yet."} />
+        <EmptyState icon={Hash} text={q ? `Não foram encontradas hashtags para "${q}".` : "Ainda não há hashtags em destaque."} />
       )}
     </div>
   )
