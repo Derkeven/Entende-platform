@@ -118,6 +118,49 @@
   }
 }
 
+  .entende-editorial-card {
+    @apply relative overflow-hidden rounded-[1.4rem] border border-border/70 bg-card;
+    box-shadow: 0 8px 30px hsl(var(--foreground) / 0.035);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .entende-editorial-card:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--primary) / 0.28);
+    box-shadow: 0 14px 38px hsl(var(--foreground) / 0.075);
+  }
+
+  .entende-orbit {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 38% 35%, hsl(var(--primary) / .2), transparent 57%), linear-gradient(145deg, hsl(var(--entende-sand) / .7), hsl(var(--background)));
+  }
+
+  .entende-orbit::before, .entende-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid hsl(var(--primary) / .25);
+    border-radius: 42% 58% 61% 39% / 45% 42% 58% 55%;
+    transform: rotate(-28deg);
+    z-index: -1;
+  }
+
+  .entende-orbit::after {
+    inset: 3%;
+    border-color: hsl(var(--foreground) / .12);
+    transform: rotate(34deg);
+  }
+
+  .entende-soft-grid {
+    background-image: linear-gradient(hsl(var(--foreground) / .035) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground) / .035) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+  }
+
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
