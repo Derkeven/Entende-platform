@@ -26,9 +26,12 @@ export function ComposeModal({ open, onClose }: ComposeModalProps) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       {/* Sheet on mobile, top-centered card on desktop */}
-      <div className="
-        w-full rounded-t-2xl bg-background shadow-2xl
-        md:rounded-2xl md:mt-16 md:max-w-xl md:mx-4
+      <div role="dialog"
+      aria-modal="true"
+      aria-label="Nova publicação"
+      className="
+        w-full max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-background shadow-2xl
+        md:rounded-2xl md:mt-16 md:max-h-[calc(100dvh-5rem)] md:max-w-xl md:mx-4
         animate-in slide-in-from-bottom duration-300
         md:animate-in md:fade-in md:zoom-in-95
       ">
