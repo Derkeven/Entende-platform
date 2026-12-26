@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
@@ -10,6 +10,7 @@ import { TopBar } from "@/components/common/TopBar"
 import { LeftSidebar } from "@/components/common/LeftSidebar"
 import { RightSidebar } from "@/components/common/RightSidebar"
 import { MobileBottomNav } from "@/components/common/MobileBottomNav"
+import { trpc } from "@/lib/trpc/client"
 
 const ComposeModal = dynamic(
   () => import("@/components/common/ComposeModal").then((m) => ({ default: m.ComposeModal })),
@@ -21,6 +22,38 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const { data: session } = useSession()
   const pathname = usePathname()
   const isMessaging = pathname === "/messages" || pathname.startsWith("/messages/")
+  const { data: unreadMessages } = trpc.message.getUnreadCount.useQuery(undefined, { enabled: !!session, refetchInterval: 10_000 })
+  const previousUnreadCount = useRef<number | null>(null)
+
+  useEffect(() => {
+    const count = unreadMessages?.count
+    if (count === undefined) return
+    if (previousUnreadCount.current !== null && count > previousUnreadCount.current && !isMessaging) {
+      try {
+        if ("vibrate" in navigator) navigator.vibrate([100, 50, 100])
+        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (AudioContextClass) {
+          const audio = new AudioContextClass()
+          const oscillator = audio.createOscillator()
+          const gain = audio.createGain()
+          oscillator.type = "sine"
+          oscillator.frequency.value = 740
+          gain.gain.setValueAtTime(0.0001, audio.currentTime)
+          gain.gain.exponentialRampToValueAtTime(0.06, audio.currentTime + 0.02)
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.18)
+          oscillator.connect(gain)
+          gain.connect(audio.destination)
+          oscillator.start()
+          oscillator.stop(audio.currentTime + 0.2)
+          oscillator.onended = () => { void audio.close() }
+        }
+        if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+          new Notification("Nova mensagem no Fala!", { body: "Recebeste uma nova mensagem." })
+        }
+      } catch { /* O navegador pode bloquear estes avisos. */ }
+    }
+    previousUnreadCount.current = count
+  }, [unreadMessages?.count, isMessaging])
 
   return (
     <div className="min-h-screen bg-background">
