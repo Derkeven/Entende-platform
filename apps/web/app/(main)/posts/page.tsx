@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSession } from "next-auth/react"
 import { ArrowUpRight, MessageCircle, Sparkles, Users, Compass, Feather } from "lucide-react"
 import Link from "next/link"
 import { PostComposer } from "@/components/feed/PostComposer"
@@ -23,6 +24,7 @@ const PILLARS = [
 ]
 
 export default function PostsPage() {
+  const { data: session } = useSession()
   const [tab, setTab] = useState<Tab>("for-you")
   const activeTab = TABS.find((item) => item.key === tab)!
 
@@ -39,7 +41,7 @@ export default function PostsPage() {
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
                 Um espaço para pensar em conjunto
               </span>
-              <span className="hidden text-[10px] font-medium tracking-[0.16em] text-muted-foreground sm:inline">ENTENDE · 01</span>
+              <span className="hidden text-[10px] font-medium tracking-[0.16em] text-muted-foreground sm:inline">DORVAN · ME FAÇA ENTENDER</span>
             </div>
 
             <h1 className="max-w-2xl text-balance text-[2.35rem] font-semibold leading-[1.02] tracking-[-0.065em] md:text-[3.7rem]">
@@ -90,7 +92,7 @@ export default function PostsPage() {
         </div>
       </header>
 
-      <section className="border-b border-border/70 bg-card/70 px-5 py-3 md:px-8">\n        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">\n          <p className="text-xs text-muted-foreground">Verdes faz parte do universo <strong className="font-semibold text-foreground">Me Faça Entender</strong>.</p>\n          <a href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender-me-facam.vercel.app"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-75">Conhecer o projeto principal <ArrowUpRight className="h-3.5 w-3.5" /></a>\n        </div>\n      </section>\n\n      <section className="border-b border-border/70 py-4">
+      <section className="border-b border-border/70 bg-card/70 px-5 py-3 md:px-8">\n        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">\n          <p className="text-xs text-muted-foreground">Dorvan é a comunidade do universo <strong className="font-semibold text-foreground">Me Faça Entender</strong>.</p>\n          <a href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender-me-facam.vercel.app"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-75">Conhecer o projeto principal <ArrowUpRight className="h-3.5 w-3.5" /></a>\n        </div>\n      </section>\n\n      <section className="border-b border-border/70 py-4">
         <div className="mb-3 flex items-center justify-between px-5 md:px-8">
           <div>
             <p className="text-sm font-semibold">Acontece agora</p>
@@ -103,7 +105,7 @@ export default function PostsPage() {
 
       <section className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
         <div className="flex px-3 md:px-5">
-          {TABS.map(({ key, label }) => (
+          {TABS.filter(({ key }) => !!session || key === "for-you").map(({ key, label }) => (
             <button
               key={key}
               onClick={() => setTab(key)}
@@ -130,7 +132,7 @@ export default function PostsPage() {
             <p className="text-xs font-bold text-foreground">{activeTab.description}</p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">A conversa continua</p>
           </div>
-          <span className="text-[10px] font-semibold text-primary">ENTENDE / FEED</span>
+          <span className="text-[10px] font-semibold text-primary">DORVAN / FEED</span>
         </div>
         {tab === "following" ? <FeedList /> : <ForYouFeedList />}
       </section>

@@ -825,28 +825,28 @@ export const postRouter = router({
 
   // ─── AI For You Feed ──────────────────────────────────────────────────────────
 
-  getForYouFeed: authedProcedure
+  getForYouFeed: publicProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(20) }))
     .query(async ({ ctx, input }) => {
-      const userId = ctx.session.user.id
-      await RATE_LIMITS.readFeed(userId)
+      const userId = ctx.session?.user?.id
+      if (userId) await RATE_LIMITS.readFeed(userId)
 
-      const excludedIds = await getExcludedUserIds(ctx.db, ctx.redis, userId)
+      const excludedIds = userId ? await getExcludedUserIds(ctx.db, ctx.redis, userId) : []
 
       // Try embedding-based recommendations
-      const recommended = await getRecommendedPosts(ctx.db, userId, {
+      const recommended = userId ? await getRecommendedPosts(ctx.db, userId, {
         limit: input.limit,
         excludePostIds: [],
-      }).catch(() => [])
+      }).catch(() => []) : []
 
-      const pollInclude = { options: { orderBy: { order: "asc" as const } }, votes: { where: { userId } } }
+      const pollInclude = { options: { orderBy: { order: "asc" as const } }, votes: userId ? { where: { userId } } : false }
       const feedInclude = { author: { select: authorSelect }, _count: { select: countSelect }, poll: { include: pollInclude }, ...quotedPostInclude }
 
       let posts
       if (recommended.length > 0) {
         const postIds = recommended.map((r) => r.entityId)
         const rawPosts = await ctx.db.post.findMany({
-          where: { id: { in: postIds }, isPublished: true, authorId: { notIn: [userId, ...excludedIds] } },
+          where: { id: { in: postIds }, isPublished: true, authorId: { notIn: userId ? [userId, ...excludedIds] : excludedIds } },
           include: feedInclude,
         })
         // Preserve similarity order
@@ -862,7 +862,7 @@ export const postRouter = router({
         })
       }
 
-      const interactions = await batchGetInteractions(ctx.db, userId, posts.map((p) => p.id))
+      const interactions = userId ? await batchGetInteractions(ctx.db, userId, posts.map((p) => p.id)) : new Map()
 
       return {
         posts: posts.map((p) => ({

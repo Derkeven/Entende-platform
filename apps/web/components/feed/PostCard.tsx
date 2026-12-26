@@ -117,6 +117,7 @@ interface PostCardProps {
 }
 
 function PollDisplay({ poll }: { poll: Poll; postId: string }) {
+  const { data: session } = useSession()
   const utils = trpc.useUtils()
   const [voted, setVoted] = useState<string | null>(poll.votes?.[0]?.optionId ?? null)
   const [localCounts, setLocalCounts] = useState<Record<string, number>>(
@@ -166,14 +167,14 @@ function PollDisplay({ poll }: { poll: Poll; postId: string }) {
               key={option.id}
               className="w-full rounded-xl border px-3 py-3 text-sm text-left hover:bg-accent hover:border-primary transition-colors"
               onClick={() => votePoll.mutate({ pollId: poll.id, optionId: option.id })}
-              disabled={votePoll.isPending}
+              disabled={!session || votePoll.isPending}
             >
               {option.text}
             </button>
           )
         })}
       </div>
-      <p className="text-xs text-muted-foreground">{total} votos</p>
+      <p className="text-xs text-muted-foreground">{total} votos{!session && " · entra para votar"}</p>
     </div>
   )
 }

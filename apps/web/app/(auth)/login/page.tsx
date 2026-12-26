@@ -39,6 +39,7 @@ export default function LoginPage() {
         <CardDescription className="text-sm leading-6">Continua as conversas e as ideias que te interessam.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-7 sm:px-9">
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="h-12 w-full rounded-xl border-[#e8ddd5] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Continuar com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <div className="space-y-2">
@@ -55,7 +56,7 @@ export default function LoginPage() {
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-8 pt-3 sm:px-9">
-        <p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href="/register" className="font-semibold text-[#c45f61] hover:underline">Criar a minha conta</Link></p>
+        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href="/register" className="font-semibold text-[#c45f61] hover:underline">Criar a minha conta</Link></p><p className="text-xs text-muted-foreground">Só queres espreitar? <Link href="/posts" className="font-semibold text-[#c45f61] hover:underline">Entrar como visitante</Link></p></div>
       </CardFooter>
     </Card>
   )

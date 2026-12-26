@@ -1,32 +1,24 @@
 import NextAuth from "next-auth"
 import authConfig from "@/auth.config"
 import { NextResponse } from "next/server"
+import { isGuestAccessActive } from "@/lib/guest-access"
 
-// Keep the Edge middleware lightweight: no Prisma or password-hashing imports.
+const guestReadable = (pathname: string) =>
+  pathname === "/" || ["/posts", "/search", "/trending", "/post"].some((path) => pathname === path || pathname.startsWith(path + "/"))
+
 const { auth } = NextAuth(authConfig)
-
 export default auth((req) => {
   const { pathname } = req.nextUrl
   const isAuthenticated = !!req.auth
-
-  const publicPaths = ["/login", "/register", "/api/auth"]
-  const isPublicPath = publicPaths.some((p) => pathname.startsWith(p))
-
+  const isAuthPage = pathname === "/login" || pathname === "/register"
+  const isPublicPath = isAuthPage || pathname.startsWith("/api/auth")
   if (!isAuthenticated && !isPublicPath) {
+    if (isGuestAccessActive() && guestReadable(pathname)) return NextResponse.next()
     const loginUrl = new URL("/login", req.url)
-    if (pathname.startsWith("/") && !pathname.startsWith("//")) {
-      loginUrl.searchParams.set("callbackUrl", pathname)
-    }
+    if (pathname.startsWith("/") && !pathname.startsWith("//")) loginUrl.searchParams.set("callbackUrl", pathname)
     return NextResponse.redirect(loginUrl)
   }
-
-  if (isAuthenticated && (pathname === "/login" || pathname === "/register")) {
-    return NextResponse.redirect(new URL("/posts", req.url))
-  }
-
+  if (isAuthenticated && isAuthPage) return NextResponse.redirect(new URL("/posts", req.url))
   return NextResponse.next()
 })
-
-export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/trpc|api/socket).*)"],
-}
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|api/trpc|api/socket).*)"] }

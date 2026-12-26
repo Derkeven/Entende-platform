@@ -45,6 +45,7 @@ export default function RegisterPage() {
         <CardDescription className="text-sm leading-6">Uma conta tua, para partilhares ideias e encontrares novas perspetivas.</CardDescription>
       </CardHeader>
       <CardContent className="px-7 sm:px-9">
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e8ddd5] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Criar conta com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           {serverError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">{serverError}</div>}
           <div className="space-y-1.5">
@@ -79,7 +80,7 @@ export default function RegisterPage() {
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-7 pt-4 sm:px-9">
-        <p className="text-sm text-muted-foreground">Já tens conta? <Link href="/login" className="font-semibold text-[#c45f61] hover:underline">Iniciar sessão</Link></p>
+        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Já tens conta? <Link href="/login" className="font-semibold text-[#c45f61] hover:underline">Iniciar sessão</Link></p><p className="text-xs text-muted-foreground">Ainda não queres registar-te? <Link href="/posts" className="font-semibold text-[#c45f61] hover:underline">Explorar como visitante</Link></p></div>
       </CardFooter>
     </Card>
   )

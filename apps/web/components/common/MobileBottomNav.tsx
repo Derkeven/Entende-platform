@@ -34,7 +34,7 @@ export function MobileBottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/80 bg-background/95 pb-safe backdrop-blur-xl md:hidden">
       <div className="flex h-14 items-center justify-around px-1">
-        {navItems.map(({ href, icon: Icon, label, badge }) => {
+        {navItems.filter(({ href }) => !!session || href === "/posts" || href === "/search").map(({ href, icon: Icon, label, badge }) => {
           const active = mounted && (pathname === href || pathname.startsWith(href + "/"))
           return (
             <Link

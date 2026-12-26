@@ -30,12 +30,10 @@ export function TopBar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-3 md:px-5">
         <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Dorvan — comunidade">
-          <span className="flex h-9 w-16 items-center justify-center overflow-hidden rounded-lg bg-white">
-            <img src="/brand/me-facam-entender-assinatura.jpeg" alt="Me Faça Entender" className="h-9 w-14 object-contain object-center" />
-          </span>
+          <img src="/brand/dorvan-symbol.svg" alt="" width="36" height="36" className="h-9 w-9 rounded-xl" />
           <span className="flex flex-col leading-none">
-            <span className="entende-wordmark text-[21px] text-foreground">Dorvan</span>
-            <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.19em] text-muted-foreground">ideias em movimento</span>
+            <span className="text-[21px] font-semibold tracking-[-0.075em] text-foreground">dorvan</span>
+            <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">comunidade Me Faça Entender</span>
           </span>
         </Link>
 
