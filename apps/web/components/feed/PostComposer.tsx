@@ -240,19 +240,19 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
   const minDateTime = new Date(Date.now() + 5 * 60 * 1000).toISOString().slice(0, 16)
 
   return (
-    <div className="rounded-2xl border border-border/70 bg-card/95 p-4 shadow-sm">
-      <div className="flex gap-3">
+    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card/95 p-4 shadow-sm">
+      <div className="flex min-w-0 gap-3">
         <Avatar className="h-10 w-10 shrink-0">
           <AvatarImage src={session.user?.image ?? ""} alt={session.user?.name ?? ""} />
           <AvatarFallback>{session.user?.name?.[0]?.toUpperCase() ?? "U"}</AvatarFallback>
         </Avatar>
-        <div className="flex-1 space-y-3 relative">
+        <div className="relative min-w-0 flex-1 space-y-3 overflow-hidden">
           <Textarea
             ref={textareaRef}
             placeholder="Que ideia gostarias de pôr em movimento?"
             value={content}
             onChange={handleContentChange}
-            className="min-w-0 w-full max-w-full border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[80px] break-words [overflow-wrap:anywhere]"
+            className="block min-w-0 w-full max-w-full resize-none whitespace-pre-wrap break-words [overflow-wrap:anywhere] border-0 bg-transparent p-0 text-base leading-6 focus-visible:ring-0 min-h-[80px]"
           />
 
           {/* @mention dropdown */}
