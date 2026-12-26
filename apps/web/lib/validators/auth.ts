@@ -1,27 +1,18 @@
 import { z } from "zod"
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().email("Introduz um endereço de e-mail válido"),
+  password: z.string().min(1, "Introduz a tua palavra-passe"),
 })
 
 export const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(50),
-  username: z
-    .string()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be at most 20 characters")
-    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
-  email: z.string().email("Invalid email address"),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(100)
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number"),
+  name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres").max(50, "O nome é demasiado longo"),
+  username: z.string().min(3, "Usa pelo menos 3 caracteres").max(20, "Usa no máximo 20 caracteres").regex(/^[a-zA-Z0-9_]+$/, "Usa apenas letras, números e underscore"),
+  email: z.string().email("Introduz um endereço de e-mail válido"),
+  password: z.string().min(8, "A palavra-passe deve ter pelo menos 8 caracteres").max(100).regex(/[A-Z]/, "Inclui pelo menos uma letra maiúscula").regex(/[0-9]/, "Inclui pelo menos um número"),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
+  message: "As palavras-passe não coincidem",
   path: ["confirmPassword"],
 })
 
