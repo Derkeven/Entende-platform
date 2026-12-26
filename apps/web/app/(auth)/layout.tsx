@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { DorvanBrand } from "@/components/brand/DorvanBrand"
 
 export const metadata: Metadata = {
-  title: "A tua comunidade | Dorvan",
+  title: "A tua comunidade | Fala!",
   description: "Um espaço para partilhar ideias, descobrir perspetivas e conversar."
 }
 
@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </section>
           <div className="w-full">{children}</div>
         </div>
-        <footer className="pt-3 text-center text-[11px] text-[#9b8d88]">Dorvan · A comunidade do universo Me Faça Entender.</footer>
+        <footer className="pt-3 text-center text-[11px] text-[#9b8d88]">Fala! · A comunidade do universo Me Faça Entender.</footer>
       </div>
     </main>
   )
