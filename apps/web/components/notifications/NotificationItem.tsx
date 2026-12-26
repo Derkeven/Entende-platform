@@ -48,12 +48,15 @@ interface NotificationItemProps {
     } | null
     entityType: string | null
     entityId: string | null
+    data?: { activity?: boolean } | null
   }
   onRead: (id: string) => void
 }
 
 export function NotificationItem({ notification, onRead }: NotificationItemProps) {
   const { actor, type, isRead, createdAt, entityType, entityId } = notification
+  const activityMessage: Record<string, string> = { POST_PUBLISHED: "publicou uma nova publicação", LIKE_POST: "reagiu a uma publicação", SHARE: "republicou uma publicação", COMMENT: "comentou uma publicação" }
+  const message = notification.data?.activity ? activityMessage[type] ?? NOTIFICATION_MESSAGES[type] : NOTIFICATION_MESSAGES[type]
 
   const getLink = () => {
     if (entityType === "post" && entityId) return `/post/${entityId}`
@@ -89,7 +92,7 @@ export function NotificationItem({ notification, onRead }: NotificationItemProps
       <div className="min-w-0 flex-1">
         <p className="text-sm">
           <span className="font-medium">{actor?.name ?? "Alguém"}</span>{" "}
-          <span className="text-muted-foreground">{NOTIFICATION_MESSAGES[type] ?? "interagiu contigo"}</span>
+          <span className="text-muted-foreground">{message ?? "interagiu contigo"}</span>
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">{formatRelativeTime(createdAt)}</p>
       </div>
