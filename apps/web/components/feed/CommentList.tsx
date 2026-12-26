@@ -1,6 +1,7 @@
 "use client"
 
-import { Loader2, MessageCircle } from "lucide-react"
+import { useState } from "react"
+import { Loader2, MessageCircle, Sparkles } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
 import { CommentCard } from "./CommentCard"
@@ -24,9 +25,10 @@ interface CommentListProps {
 }
 
 export function CommentList({ postId }: CommentListProps) {
+  const [sort, setSort] = useState<"top" | "newest" | "oldest">("top")
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     trpc.post.getComments.useInfiniteQuery(
-      { postId, limit: 20 },
+      { postId, limit: 20, sort },
       { getNextPageParam: (last) => last.nextCursor }
     )
 
@@ -57,6 +59,29 @@ export function CommentList({ postId }: CommentListProps) {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-primary" />
+          <h3 className="text-sm font-semibold">A conversa</h3>
+        </div>
+        <div className="flex items-center gap-1 rounded-xl bg-muted/70 p-1" aria-label="Ordenar comentários">
+          {([
+            ["top", "Em destaque"],
+            ["newest", "Recentes"],
+            ["oldest", "Desde o início"],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSort(value)}
+              aria-pressed={sort === value}
+              className={`rounded-lg px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${sort === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       {allComments.map((comment) => (
         <CommentCard
           key={comment.id}
