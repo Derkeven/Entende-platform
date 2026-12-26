@@ -127,7 +127,7 @@ export default function MensagensPage() {
           {hasNextPage && (
             <div className="flex justify-center py-3">
               <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="text-primary">
-                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
               </Button>
             </div>
           )}
