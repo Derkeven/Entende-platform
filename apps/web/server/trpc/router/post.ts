@@ -654,8 +654,9 @@ export const postRouter = router({
       const userId = ctx.session.user.id
       const orderBy =
         input.sort === "newest" ? { createdAt: "desc" as const }
-        : input.sort === "top"  ? { likes: { _count: "desc" as const } }
-        : { createdAt: "asc" as const }
+        : input.sort === "top"
+          ? [{ isPinned: "desc" as const }, { likes: { _count: "desc" as const } }, { createdAt: "desc" as const }]
+          : { createdAt: "asc" as const }
 
       const comments = await ctx.db.comment.findMany({
         where: {
