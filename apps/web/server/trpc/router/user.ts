@@ -43,6 +43,7 @@ export const userRouter = router({
           isVerified: true,
           pronouns: true,
           createdAt: true,
+          lastSeenAt: true,
           _count: {
             select: {
               sentFollows: true,
@@ -85,6 +86,11 @@ export const userRouter = router({
         },
       })
     }),
+
+  heartbeat: authedProcedure.mutation(async ({ ctx }) => {
+    await ctx.db.user.update({ where: { id: ctx.session.user.id }, data: { lastSeenAt: new Date() }, select: { id: true } })
+    return { success: true }
+  }),
 
   me: authedProcedure.query(async ({ ctx }) => {
     return ctx.db.user.findUnique({
