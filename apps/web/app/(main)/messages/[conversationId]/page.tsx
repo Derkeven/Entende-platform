@@ -10,11 +10,17 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAva
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+function messagesForNotice(messages: Array<{ id: string; senderId: string }> | undefined, currentUserId?: string) {
+  if (!messages?.length || !currentUserId) return null
+  return [...messages].reverse().find((message) => message.senderId !== currentUserId) ?? null
+}
+
 export default function ConversaPage({ params }: { params: Promise<{ conversationId: string }> }) {
   const { conversationId } = use(params)
   const { data: session } = useSession()
   const [text, setText] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
+  const lastIncomingId = useRef<string | null>(null)
 
   const utils = trpc.useUtils()
 
@@ -36,6 +42,37 @@ export default function ConversaPage({ params }: { params: Promise<{ conversatio
       utils.message.getConversations.invalidate()
     },
   })
+
+  // Som e vibração discretos quando chega uma nova mensagem na conversa.
+  useEffect(() => {
+    const incoming = messagesForNotice(data?.messages, session?.user?.id)
+    if (!incoming) return
+    if (lastIncomingId.current && lastIncomingId.current !== incoming.id) {
+      try {
+        if ("vibrate" in navigator) navigator.vibrate([100, 50, 100])
+        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (AudioContextClass) {
+          const audio = new AudioContextClass()
+          const oscillator = audio.createOscillator()
+          const gain = audio.createGain()
+          oscillator.type = "sine"
+          oscillator.frequency.value = 740
+          gain.gain.setValueAtTime(0.0001, audio.currentTime)
+          gain.gain.exponentialRampToValueAtTime(0.07, audio.currentTime + 0.02)
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.18)
+          oscillator.connect(gain)
+          gain.connect(audio.destination)
+          oscillator.start()
+          oscillator.stop(audio.currentTime + 0.2)
+          oscillator.onended = () => { void audio.close() }
+        }
+        if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+          new Notification("Nova mensagem no Fala!", { body: "Recebeste uma nova mensagem." })
+        }
+      } catch { /* O dispositivo pode bloquear som, vibração ou avisos. */ }
+    }
+    lastIncomingId.current = incoming.id
+  }, [data?.messages, session?.user?.id])
 
   // Scroll to bottom when messages load or new message arrives
   useEffect(() => {
