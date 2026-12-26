@@ -18,6 +18,7 @@ import {
   Library,
   Plus,
   Quote,
+  ChevronDown,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
@@ -276,7 +277,7 @@ function ReactionButton({
             ? "bg-primary/10 text-primary"
             : "text-muted-foreground hover:bg-accent hover:text-primary"
         )}
-        onClick={() => setShowPicker((value) => !value)}
+        onClick={() => onReact((isLiked ? (reactionType ?? "DESTAQUE") : "DESTAQUE") as ReactionType)}
         disabled={disabled}
       >
         <span className={cn("text-[19px] leading-none", isLiked && "animate-in zoom-in-50 duration-200")}>
@@ -285,6 +286,16 @@ function ReactionButton({
         <span className="text-xs font-semibold">
           {likeCount > 0 ? likeCount : isLiked ? activeLabel : "Reagir"}
         </span>
+      </button>
+      <button
+        type="button"
+        aria-label="Escolher outra reação"
+        title="Escolher outra reação"
+        className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        onClick={() => setShowPicker((value) => !value)}
+        disabled={disabled}
+      >
+        <ChevronDown className="h-3.5 w-3.5" />
       </button>
     </div>
   )
