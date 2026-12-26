@@ -62,8 +62,8 @@ export function FeedList() {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <Feather className="h-7 w-7 text-primary" />
         </div>
-        <p className="font-medium">No posts yet</p>
-        <p className="text-sm text-muted-foreground mt-1">Follow people or share something to get started!</p>
+        <p className="font-medium">Ainda não há publicações</p>
+        <p className="text-sm text-muted-foreground mt-1">Segue pessoas ou partilha uma ideia para começares!</p>
       </div>
     )
   }
@@ -77,7 +77,7 @@ export function FeedList() {
       <div ref={bottomRef} className="py-4 flex justify-center">
         {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-xs text-muted-foreground">You&apos;ve seen all posts</p>
+          <p className="text-xs text-muted-foreground">Já viste todas as publicações</p>
         )}
       </div>
     </div>
