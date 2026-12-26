@@ -38,7 +38,7 @@ export default function CollectionsPage() {
         </div>
         <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
           <Plus className="h-4 w-4" />
-          New
+          Nova coleção
         </Button>
       </div>
 
@@ -141,7 +141,7 @@ export default function CollectionsPage() {
               disabled={!name.trim() || createMutation.isPending}
               onClick={() => createMutation.mutate({ name: name.trim(), description: desc.trim() || undefined, isPublic })}
             >
-              Create
+              Criar
             </Button>
           </div>
         </DialogContent>
