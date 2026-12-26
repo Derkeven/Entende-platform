@@ -47,6 +47,7 @@ interface InteractionFlags {
   isShared: boolean
   isBookmarked: boolean
   reactionType: string | null
+  reactionCounts: Record<string, number>
 }
 
 export async function batchGetInteractions(
@@ -56,15 +57,28 @@ export async function batchGetInteractions(
 ): Promise<Map<string, InteractionFlags>> {
   if (postIds.length === 0) return new Map()
 
-  const [likes, shares, bookmarks] = await Promise.all([
+  const [likes, shares, bookmarks, groupedReactions] = await Promise.all([
     db.like.findMany({ where: { userId, postId: { in: postIds } }, select: { postId: true, reactionType: true } }),
     db.share.findMany({ where: { userId, postId: { in: postIds } }, select: { postId: true } }),
     db.bookmark.findMany({ where: { userId, postId: { in: postIds } }, select: { postId: true } }),
+    db.like.groupBy({
+      by: ["postId", "reactionType"],
+      where: { postId: { in: postIds } },
+      _count: { _all: true },
+    }),
   ])
 
   const likeMap = new Map(likes.map((l) => [l.postId, l.reactionType as string]))
   const sharedSet = new Set(shares.map((s) => s.postId))
   const bookmarkedSet = new Set(bookmarks.map((b) => b.postId))
+  const reactionCountsByPost = new Map<string, Record<string, number>>()
+
+  for (const row of groupedReactions) {
+    if (!row.postId) continue
+    const counts = reactionCountsByPost.get(row.postId) ?? {}
+    counts[row.reactionType] = row._count._all
+    reactionCountsByPost.set(row.postId, counts)
+  }
 
   const result = new Map<string, InteractionFlags>()
   for (const id of postIds) {
@@ -73,6 +87,7 @@ export async function batchGetInteractions(
       reactionType: likeMap.get(id) ?? null,
       isShared: sharedSet.has(id),
       isBookmarked: bookmarkedSet.has(id),
+      reactionCounts: reactionCountsByPost.get(id) ?? {},
     })
   }
   return result
