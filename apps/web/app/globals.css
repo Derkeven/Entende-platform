@@ -199,3 +199,15 @@ main a,main button{touch-action:manipulation}
   header h1{max-width:12ch}
   header .entende-eyebrow{font-size:9px;letter-spacing:.13em}
 }
+
+
+.dorvan-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(234,191,170,.25),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(216,155,147,.16),transparent 34%),#f8f4ef}
+.dorvan-auth-card{overflow:hidden;border-radius:28px!important;background:rgba(255,255,255,.86)!important;box-shadow:0 28px 90px rgba(65,45,45,.10)!important;backdrop-filter:blur(18px)}
+.dorvan-auth-input{height:48px;border-radius:13px!important;border-color:#e8ddd5!important;background:#fffdfa!important;color:#302a30!important;box-shadow:none!important}
+.dorvan-auth-input:focus{border-color:#d68178!important;box-shadow:0 0 0 3px rgba(214,129,120,.13)!important}
+.dorvan-auth-submit{height:49px;border-radius:14px!important;background:linear-gradient(110deg,#d9756c,#c85f66)!important;color:white!important;font-weight:650!important;box-shadow:0 9px 22px rgba(200,95,102,.20)!important;transition:transform .2s,filter .2s}
+.dorvan-auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.dark .dorvan-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(126,75,70,.2),transparent 34%),#19171b}
+.dark .dorvan-auth-card{background:rgba(38,34,40,.94)!important}
+.dark .dorvan-auth-input{background:#242128!important;border-color:#484047!important;color:#fff8f2!important}
+@media(max-width:640px){.dorvan-auth-shell{padding-top:20px}.dorvan-auth-card{border-radius:23px!important}}
