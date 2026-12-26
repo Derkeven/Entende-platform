@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 
-export default function ColeçõesPage() {
+export default function CollectionsPage() {
   const { data: session } = useSession()
   const userId = session?.user?.id ?? ""
 
@@ -21,86 +21,86 @@ export default function ColeçõesPage() {
   )
 
   const createMutation = trpc.collection.create.useMutation({
-    onSuccess: () => { refetch(); setOpen(false); setNome(""); setDesc(""); setIsPública(true) },
+    onSuccess: () => { refetch(); setOpen(false); setNome(""); setDesc(""); setIsPublic(true) },
   })
 
   const [open, setOpen] = useState(false)
   const [name, setNome] = useState("")
   const [desc, setDesc] = useState("")
-  const [isPública, setIsPública] = useState(true)
+  const [isPublic, setIsPublic] = useState(true)
 
   return (
-    <div classNome="space-y-4">
-      <div classNome="flex items-center justify-between pb-1">
-        <div classNome="flex items-center gap-2">
-          <Library classNome="h-5 w-5" />
-          <h1 classNome="text-xl font-bold">Coleções</h1>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between pb-1">
+        <div className="flex items-center gap-2">
+          <Library className="h-5 w-5" />
+          <h1 className="text-xl font-bold">Coleções</h1>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)} classNome="gap-1.5">
-          <Plus classNome="h-4 w-4" />
+        <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
+          <Plus className="h-4 w-4" />
           New
         </Button>
       </div>
 
       {isLoading ? (
-        <div classNome="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} classNome="h-32 rounded-xl border bg-card animate-pulse" />
+            <div key={i} className="h-32 rounded-xl border bg-card animate-pulse" />
           ))}
         </div>
       ) : !collections?.length ? (
-        <div classNome="flex flex-col items-center justify-center py-20 text-center gap-3 rounded-xl border bg-card">
-          <div classNome="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <FolderOpen classNome="h-7 w-7 text-primary" />
+        <div className="flex flex-col items-center justify-center py-20 text-center gap-3 rounded-xl border bg-card">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <FolderOpen className="h-7 w-7 text-primary" />
           </div>
           <div>
-            <p classNome="font-medium">Ainda não tens coleções</p>
-            <p classNome="text-sm text-muted-foreground mt-1">Cria coleções para organizar as ideias de que gostas</p>
+            <p className="font-medium">Ainda não tens coleções</p>
+            <p className="text-sm text-muted-foreground mt-1">Cria coleções para organizar as ideias de que gostas</p>
           </div>
-          <Button size="sm" onClick={() => setOpen(true)} classNome="gap-1.5 mt-2">
-            <Plus classNome="h-4 w-4" />
-            Create collection
+          <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5 mt-2">
+            <Plus className="h-4 w-4" />
+            Criar coleção
           </Button>
         </div>
       ) : (
-        <div classNome="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {collections.map((col) => (
             <Link
               key={col.id}
               href={`/collections/${col.id}`}
-              classNome="group rounded-xl border bg-card p-4 hover:border-primary/40 hover:bg-accent/50 transition-colors"
+              className="group rounded-xl border bg-card p-4 hover:border-primary/40 hover:bg-accent/50 transition-colors"
             >
               {/* Thumbnail mosaic from first 4 posts with media */}
-              <div classNome="mb-3 grid grid-cols-2 gap-0.5 h-20 rounded-lg overflow-hidden bg-muted">
+              <div className="mb-3 grid grid-cols-2 gap-0.5 h-20 rounded-lg overflow-hidden bg-muted">
                 {col.items.filter((i) => i.post.mediaUrls.length > 0).slice(0, 4).map((item) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={item.id}
                     src={item.post.mediaUrls[0]}
                     alt=""
-                    classNome="w-full h-full object-cover"
+                    className="w-full h-full object-cover"
                   />
                 ))}
                 {col.items.filter((i) => i.post.mediaUrls.length === 0).slice(0, Math.max(0, 4 - col.items.filter((i) => i.post.mediaUrls.length > 0).length)).map((item) => (
-                  <div key={item.id} classNome="w-full h-full bg-primary/10 flex items-center justify-center">
-                    <Library classNome="h-4 w-4 text-primary/40" />
+                  <div key={item.id} className="w-full h-full bg-primary/10 flex items-center justify-center">
+                    <Library className="h-4 w-4 text-primary/40" />
                   </div>
                 ))}
                 {col._count.items === 0 && (
-                  <div classNome="col-span-2 row-span-2 bg-primary/10 flex items-center justify-center">
-                    <Library classNome="h-6 w-6 text-primary/40" />
+                  <div className="col-span-2 row-span-2 bg-primary/10 flex items-center justify-center">
+                    <Library className="h-6 w-6 text-primary/40" />
                   </div>
                 )}
               </div>
-              <div classNome="flex items-start justify-between gap-2">
-                <div classNome="min-w-0">
-                  <p classNome="font-semibold truncate group-hover:text-primary transition-colors">{col.name}</p>
-                  <p classNome="text-xs text-muted-foreground mt-0.5">{col._count.items} post{col._count.items !== 1 ? "s" : ""}</p>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold truncate group-hover:text-primary transition-colors">{col.name}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{col._count.items} publicação{col._count.items !== 1 ? "ões" : ""}</p>
                 </div>
-                {col.isPública ? (
-                  <Globe classNome="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
+                {col.isPublic ? (
+                  <Globe className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
                 ) : (
-                  <Lock classNome="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
+                  <Lock className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
                 )}
               </div>
             </Link>
@@ -113,8 +113,8 @@ export default function ColeçõesPage() {
           <DialogHeader>
             <DialogTitle>Nova coleção</DialogTitle>
           </DialogHeader>
-          <div classNome="space-y-4 pt-2">
-            <div classNome="space-y-1.5">
+          <div className="space-y-4 pt-2">
+            <div className="space-y-1.5">
               <Label>Nome</Label>
               <Input
                 placeholder="Nome da coleção"
@@ -123,7 +123,7 @@ export default function ColeçõesPage() {
                 maxLength={100}
               />
             </div>
-            <div classNome="space-y-1.5">
+            <div className="space-y-1.5">
               <Label>Descrição (opcional)</Label>
               <Input
                 placeholder="Sobre o que é esta coleção?"
@@ -132,14 +132,14 @@ export default function ColeçõesPage() {
                 maxLength={300}
               />
             </div>
-            <div classNome="flex items-center justify-between">
+            <div className="flex items-center justify-between">
               <Label>Pública</Label>
-              <Switch checked={isPública} onCheckedChange={setIsPública} />
+              <Switch checked={isPublic} onCheckedChange={setIsPublic} />
             </div>
             <Button
-              classNome="w-full"
+              className="w-full"
               disabled={!name.trim() || createMutation.isPending}
-              onClick={() => createMutation.mutate({ name: name.trim(), description: desc.trim() || undefined, isPública })}
+              onClick={() => createMutation.mutate({ name: name.trim(), description: desc.trim() || undefined, isPublic })}
             >
               Create
             </Button>
