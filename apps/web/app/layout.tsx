@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: "Verdes — ideias em movimento",
     template: "%s | Verdes",
   },
-  description: "Verdes, a comunidade de Me Façam Entender para partilhar ideias, conversar, debater e descobrir outras perspetivas.",
+  description: "Verdes, a comunidade de Me Faça Entender para partilhar ideias, conversar, debater e descobrir outras perspetivas.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
@@ -29,13 +29,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Verdes",
     title: "Verdes — ideias em movimento",
-    description: "A comunidade de Me Façam Entender para partilhar ideias e descobrir outras perspetivas.",
+    description: "A comunidade de Me Faça Entender para partilhar ideias e descobrir outras perspetivas.",
     locale: "pt_PT",
   },
   twitter: {
     card: "summary",
     title: "Verdes — ideias em movimento",
-    description: "A comunidade de Me Façam Entender para partilhar ideias e descobrir outras perspetivas.",
+    description: "A comunidade de Me Faça Entender para partilhar ideias e descobrir outras perspetivas.",
   },
   robots: {
     index: true,
