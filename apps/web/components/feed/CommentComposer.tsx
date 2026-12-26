@@ -18,7 +18,7 @@ interface CommentComposerProps {
 export function CommentComposer({
   postId,
   parentId,
-  placeholder = "Write a comment…",
+  placeholder = "Acrescenta algo à conversa…",
   onSuccess,
   compact = false,
 }: CommentComposerProps) {
@@ -86,7 +86,7 @@ export function CommentComposer({
           disabled={!content.trim() || addComment.isPending}
           onClick={submit}
         >
-          {addComment.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : "Post"}
+          {addComment.isPending ? <Loader2 className="h-3 w-3 animate-spin" />  : "Enviar"}
         </Button>
       </div>
     </div>
