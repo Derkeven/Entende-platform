@@ -23,7 +23,7 @@ export default function ConversaPage({ params }: { params: Promise<{ conversatio
     { refetchInterval: 3_000 }
   )
 
-  const { data: convData } = trpc.message.getConversas.useInfiniteQuery(
+  const { data: convData } = trpc.message.getConversations.useInfiniteQuery(
     {},
     { getNextPageParam: (last) => last.nextCursor }
   )
@@ -33,7 +33,7 @@ export default function ConversaPage({ params }: { params: Promise<{ conversatio
     onSuccess: () => {
       setText("")
       utils.message.getMessages.invalidate({ conversationId })
-      utils.message.getConversas.invalidate()
+      utils.message.getConversations.invalidate()
     },
   })
 
