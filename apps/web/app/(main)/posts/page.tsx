@@ -91,14 +91,8 @@ export default function PostsPage() {
               <p className="mt-6 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">{prompt.category}</p>
               <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{prompt.question}</h2>
               <div className="mt-5 grid grid-cols-2 gap-2">
-                <div className="rounded-2xl border border-primary/25 bg-primary/[.07] p-3">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-primary">Perspetiva A</span>
-                  <p className="mt-1 text-sm font-semibold">{prompt.a}</p>
-                </div>
-                <div className="rounded-2xl border border-border bg-muted/50 p-3">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Perspetiva B</span>
-                  <p className="mt-1 text-sm font-semibold">{prompt.b}</p>
-                </div>
+                <button type="button" aria-pressed={selectedSide === "A"} onClick={() => setSelectedSide(selectedSide === "A" ? null : "A")} className={cn("min-w-0 rounded-2xl border p-3 text-left transition", selectedSide === "A" ? "border-primary bg-primary/15 ring-2 ring-primary/30" : "border-primary/25 bg-primary/[.07] hover:border-primary/60")}><span className="text-[9px] font-bold uppercase tracking-wider text-primary">Perspetiva A {selectedSide === "A" ? "· Selecionada" : ""}</span><p className="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">{prompt.a}</p></button>
+                <button type="button" aria-pressed={selectedSide === "B"} onClick={() => setSelectedSide(selectedSide === "B" ? null : "B")} className={cn("min-w-0 rounded-2xl border p-3 text-left transition", selectedSide === "B" ? "border-primary bg-primary/15 ring-2 ring-primary/30" : "border-border bg-muted/50 hover:border-primary/50")}><span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Perspetiva B {selectedSide === "B" ? "· Selecionada" : ""}</span><p className="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">{prompt.b}</p></button>
               </div>
               <div className="mt-5 flex items-center justify-between gap-2 border-t border-border/70 pt-4">
                 <button type="button" onClick={() => { setPromptIndex((value) => (value + 1) % PROMPTS.length); setSelectedSide(null) }} className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition hover:text-foreground">
