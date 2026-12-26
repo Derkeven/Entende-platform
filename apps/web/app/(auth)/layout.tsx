@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { DorvanBrand } from "@/components/brand/DorvanBrand"
+import { FalaBrand } from "@/components/brand/FalaBrand"
 
 export const metadata: Metadata = {
   title: "A tua comunidade | Fala!",
@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="dorvan-auth-shell min-h-screen px-4 py-8 sm:px-6">
+    <main className="fala-auth-shell min-h-screen px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <header className="flex items-center justify-between">
-          <DorvanBrand />
+          <FalaBrand />
           <span className="hidden rounded-full border border-[#eaded6] bg-white/65 px-4 py-2 text-[11px] font-medium text-[#8a7772] sm:inline-flex">Comunidade do universo Me Faça Entender</span>
         </header>
         <div className="grid flex-1 items-center gap-8 lg:grid-cols-[1fr_440px] lg:gap-16">
