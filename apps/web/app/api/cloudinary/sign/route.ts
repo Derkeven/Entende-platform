@@ -11,18 +11,18 @@ cloudinary.config({
 
 export async function POST() {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
-    return NextResponse.json({ error: "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in .env.local." }, { status: 503 })
+    return NextResponse.json({ error: "O serviço de imagens ainda não está configurado no servidor. Contacta o administrador." }, { status: 503 })
   }
 
   const session = await auth()
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Inicia sessão para partilhar um story." }, { status: 401 })
   }
 
   try {
     await rateLimit({ key: `${session.user.id}:cloudinary`, limit: 30, windowSecs: 60 })
   } catch {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 })
+    return NextResponse.json({ error: "Muitos envios em pouco tempo. Aguarda um momento." }, { status: 429 })
   }
 
   const timestamp = Math.round(new Date().getTime() / 1000)
