@@ -170,13 +170,23 @@ export const CommentCard = memo(function CommentCard({ comment, onDeleted }: Com
             <button
               type="button"
               className={`inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${isReacted ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-primary hover:bg-accent"}`}
-              onClick={() => setShowPicker((value) => !value)}
+              onClick={() => toggleReaction.mutate({ commentId: comment.id, reactionType: "DESTAQUE" })}
               disabled={!session || toggleReaction.isPending}
               aria-label={isReacted ? `Alterar reação: ${activeLabel}` : "Escolher reação"}
               aria-expanded={showPicker}
             >
               <span className="text-sm">{isReacted ? activeEmoji : "＋"}</span>
               {likeCount > 0 ? likeCount : isReacted ? activeLabel : "Reagir"}
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              onClick={() => setShowPicker((value) => !value)}
+              disabled={!session || toggleReaction.isPending}
+              aria-label="Escolher outra reação"
+              title="Escolher outra reação"
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
             </button>
           </div>
 
