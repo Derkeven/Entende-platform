@@ -35,7 +35,7 @@ export default function LoginPage() {
       <CardHeader className="space-y-3 px-7 pb-5 pt-8 sm:px-9">
         <div className="mb-2 lg:hidden"><DorvanBrand compact /></div>
         <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#c06e67]">Que bom ter-te de volta</p>
-        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#302a30] dark:text-[#fff8f2]">Entra no Dorvan.</CardTitle>
+        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#302a30] dark:text-[#fff8f2]">Entra no Fala!.</CardTitle>
         <CardDescription className="text-sm leading-6">Continua as conversas e as ideias que te interessam.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-7 sm:px-9">
