@@ -48,7 +48,7 @@ interface NotificationItemProps {
     } | null
     entityType: string | null
     entityId: string | null
-    data?: { activity?: boolean } | null
+    data?: unknown
   }
   onRead: (id: string) => void
 }
@@ -56,7 +56,8 @@ interface NotificationItemProps {
 export function NotificationItem({ notification, onRead }: NotificationItemProps) {
   const { actor, type, isRead, createdAt, entityType, entityId } = notification
   const activityMessage: Record<string, string> = { POST_PUBLISHED: "publicou uma nova publicação", LIKE_POST: "reagiu a uma publicação", SHARE: "republicou uma publicação", COMMENT: "comentou uma publicação" }
-  const message = notification.data?.activity ? activityMessage[type] ?? NOTIFICATION_MESSAGES[type] : NOTIFICATION_MESSAGES[type]
+  const isActivity = !!(notification.data && typeof notification.data === "object" && "activity" in notification.data && (notification.data as { activity?: boolean }).activity)
+  const message = isActivity ? activityMessage[type] ?? NOTIFICATION_MESSAGES[type] : NOTIFICATION_MESSAGES[type]
 
   const getLink = () => {
     if (entityType === "post" && entityId) return `/post/${entityId}`
