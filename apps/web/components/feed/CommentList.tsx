@@ -51,7 +51,7 @@ export function CommentList({ postId }: CommentListProps) {
       <div className="flex flex-col items-center py-8 text-center">
         <MessageCircle className="h-8 w-8 text-muted-foreground/30 mb-2" />
         <p className="text-sm text-muted-foreground">
-          No comments yet. Be the first!
+          Ainda não há comentários. Inicia a conversa.
         </p>
       </div>
     )
@@ -101,7 +101,7 @@ export function CommentList({ postId }: CommentListProps) {
           >
             {isFetchingNextPage
               ? <Loader2 className="h-4 w-4 animate-spin" />
-              : "Load more comments"}
+              : "Carregar mais comentários"}
           </Button>
         </div>
       )}
