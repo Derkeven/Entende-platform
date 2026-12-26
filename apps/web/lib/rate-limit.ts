@@ -10,33 +10,65 @@ interface RateLimitOptions {
   windowSecs: number
 }
 
-/**
- * Redis sliding window rate limiter.
- * Returns the remaining quota. Throws TRPCError TOO_MANY_REQUESTS when exhausted.
- */
-export async function rateLimit({ key, limit, windowSecs }: RateLimitOptions): Promise<number> {
-  const redisKey = `rl:${key}`
-  const now = Date.now()
+const globalForRateLimit = globalThis as unknown as {
+  rateLimitBuckets?: Map<string, number[]>
+}
+const localBuckets = globalForRateLimit.rateLimitBuckets ?? new Map<string, number[]>()
+if (process.env.NODE_ENV !== "production") globalForRateLimit.rateLimitBuckets = localBuckets
+
+function localRateLimit(key: string, limit: number, windowSecs: number, now: number): number {
   const windowStart = now - windowSecs * 1000
+  const recent = (localBuckets.get(key) ?? []).filter((timestamp) => timestamp > windowStart)
+  recent.push(now)
+  localBuckets.set(key, recent)
 
-  // Use a sorted set: score = timestamp (ms), member = unique request id
-  const pipeline = redis.pipeline()
-  pipeline.zremrangebyscore(redisKey, 0, windowStart)         // remove old entries
-  pipeline.zadd(redisKey, now, `${now}-${Math.random()}`)     // add current request
-  pipeline.zcard(redisKey)                                     // count requests in window
-  pipeline.expire(redisKey, windowSecs + 1)                   // auto-expire the key
-
-  const results = await pipeline.exec()
-  const count = (results?.[2]?.[1] as number) ?? 1
-
-  if (count > limit) {
+  if (recent.length > limit) {
     throw new TRPCError({
       code: "TOO_MANY_REQUESTS",
       message: `Too many requests. Try again in ${windowSecs} seconds.`,
     })
   }
 
-  return limit - count
+  return limit - recent.length
+}
+
+/**
+ * Redis sliding-window limiter. When Redis is not configured yet, use a
+ * best-effort per-instance fallback so the app can still build and run.
+ * Configure REDIS_URL for shared, production-grade limits across instances.
+ */
+export async function rateLimit({ key, limit, windowSecs }: RateLimitOptions): Promise<number> {
+  const now = Date.now()
+
+  if (!process.env.REDIS_URL && !process.env.REDIS_SENTINELS) {
+    return localRateLimit(key, limit, windowSecs, now)
+  }
+
+  const redisKey = `rl:${key}`
+  const windowStart = now - windowSecs * 1000
+
+  try {
+    const pipeline = redis.pipeline()
+    pipeline.zremrangebyscore(redisKey, 0, windowStart)
+    pipeline.zadd(redisKey, now, `${now}-${Math.random()}`)
+    pipeline.zcard(redisKey)
+    pipeline.expire(redisKey, windowSecs + 1)
+
+    const results = await pipeline.exec()
+    const count = (results?.[2]?.[1] as number) ?? 1
+
+    if (count > limit) {
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: `Too many requests. Try again in ${windowSecs} seconds.`,
+      })
+    }
+
+    return limit - count
+  } catch (error) {
+    if (error instanceof TRPCError) throw error
+    return localRateLimit(key, limit, windowSecs, now)
+  }
 }
 
 /** Preset rate limiters for common actions */
@@ -55,8 +87,6 @@ export const RATE_LIMITS = {
   search: (userId: string) => rateLimit({ key: `${userId}:search`, limit: 30, windowSecs: 60 }),
   /** Direct message: 30 per minute */
   message: (userId: string) => rateLimit({ key: `${userId}:message`, limit: 30, windowSecs: 60 }),
-
-  // ─── Read rate limits ─────────────────────────────────────────────────────
   /** Feed reads: 60 per minute */
   readFeed: (userId: string) => rateLimit({ key: `${userId}:r:feed`, limit: 60, windowSecs: 60 }),
   /** Profile reads: 120 per minute */
