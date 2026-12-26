@@ -1,6 +1,6 @@
 "use client"
 
-import { Sparkles, ActualizarCw } from "lucide-react"
+import { Sparkles, RefreshCw } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { PostCard } from "./PostCard"
 import { PostCardSkeleton } from "@/components/ui/skeleton"
