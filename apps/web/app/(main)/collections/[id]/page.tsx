@@ -100,8 +100,8 @@ export default function CollectionDetailPage({ params }: { params: Promise<{ id:
         </div>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center gap-3 rounded-xl border bg-card">
-          <p className="font-medium">No posts yet</p>
-          <p className="text-sm text-muted-foreground">Save posts to this collection from the feed</p>
+          <p className="font-medium">Ainda não há publicações</p>
+          <p className="text-sm text-muted-foreground">Guarda publicações nesta coleção diretamente a partir do feed</p>
         </div>
       ) : (
         <div className="rounded-xl border bg-card divide-y">
@@ -122,19 +122,19 @@ export default function CollectionDetailPage({ params }: { params: Promise<{ id:
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Collection</DialogTitle>
+            <DialogTitle>Editar coleção</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label>Name</Label>
+              <Label>Nome</Label>
               <Input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={100} />
             </div>
             <div className="space-y-1.5">
-              <Label>Description</Label>
+              <Label>Descrição</Label>
               <Input value={editDesc} onChange={(e) => setEditDesc(e.target.value)} maxLength={300} />
             </div>
             <div className="flex items-center justify-between">
-              <Label>Public</Label>
+              <Label>Pública</Label>
               <Switch checked={editPublic} onCheckedChange={setEditPublic} />
             </div>
             <Button
