@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next"
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Entende — Ideias em movimento",
-    short_name: "Entende",
+    name: "Fala! — ideias em movimento",
+    short_name: "Fala!",
     description: "Um espaço para pensar, debater e descobrir outras perspetivas.",
     start_url: "/posts",
     display: "standalone",
