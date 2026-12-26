@@ -54,9 +54,9 @@ export function FollowButton({ userId, initialIsFollowing = false, size = "sm" }
       {isPending ? (
         <Loader2 className="h-3 w-3 animate-spin" />
       ) : isFollowing ? (
-        "Following"
+        "A seguir"
       ) : (
-        "Follow"
+        "Seguir"
       )}
     </Button>
   )
