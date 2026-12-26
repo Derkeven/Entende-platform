@@ -31,13 +31,14 @@ export function SearchClient() {
   const utils = trpc.useUtils()
   const history = trpc.search.getHistory.useQuery(undefined, { enabled: !!session?.user?.id, staleTime: 15_000 })
   const recordSearch = trpc.search.recordHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
+  const recordSearchMutation = recordSearch.mutate
   const clearHistory = trpc.search.clearHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
   const deleteHistoryItem = trpc.search.deleteHistoryItem.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
 
   useEffect(() => {
     const value = debouncedQuery.trim()
-    if (session?.user?.id && value.length >= 2) recordSearch.mutate({ query: value, tab })
-  }, [debouncedQuery, tab, session?.user?.id])
+    if (session?.user?.id && value.length >= 2) recordSearchMutation({ query: value, tab })
+  }, [debouncedQuery, tab, session?.user?.id, recordSearchMutation])
 
   // Sync state → URL
   useEffect(() => {
