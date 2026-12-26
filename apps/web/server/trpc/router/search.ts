@@ -130,6 +130,37 @@ export const searchRouter = router({
       return { users: ordered }
     }),
 
+  personalizedPosts: authedProcedure
+    .input(z.object({ limit: z.number().min(1).max(30).default(12) }))
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id
+      const history = await ctx.db.searchHistory.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: { query: true },
+      })
+      const personalQuery = history.map((item) => item.query).join(" ")
+      const results = personalQuery
+        ? await searchSimilarPosts(ctx.db, personalQuery, { limit: input.limit })
+        : await getRecommendedPosts(ctx.db, userId, { limit: input.limit })
+      if (!results.length) return { posts: [] }
+      const excludedIds = await getExcludedUserIds(ctx.db, ctx.redis, userId)
+      const ids = results.map((item) => item.entityId)
+      const posts = await ctx.db.post.findMany({
+        where: { id: { in: ids }, authorId: { notIn: excludedIds }, visibility: "PUBLIC" },
+        include: { author: { select: authorSelect }, _count: { select: countSelect } },
+      })
+      const interactions = await batchGetInteractions(ctx.db, userId, posts.map((post) => post.id))
+      const byId = new Map(posts.map((post) => [post.id, post]))
+      return {
+        posts: ids.map((id) => byId.get(id)).filter(Boolean).map((post) => ({
+          ...post!,
+          ...(interactions.get(post!.id) ?? { isLiked: false, isShared: false, isBookmarked: false }),
+        })),
+      }
+    }),
+
   recommendedPosts: authedProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(20) }))
     .query(async ({ ctx, input }) => {
