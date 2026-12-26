@@ -40,7 +40,7 @@ export function ForYouFeedList() {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <Sparkles className="h-7 w-7 text-primary" />
         </div>
-        <p className="font-medium">No recommendations yet</p>
+        <p className="font-medium">Ainda não há recomendações</p>
         <p className="text-sm text-muted-foreground mt-1">
           Interact with posts and follow people to personalise your feed.
         </p>
