@@ -52,8 +52,8 @@ export default function PostsPage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
-              <Link href="/search" className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25">
-                <Compass className="h-4 w-4" /> Explorar ideias <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <Link href={session ? "/search" : "/trending"} className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25">
+                <Compass className="h-4 w-4" /> {session ? "Explorar ideias" : "Ver em destaque"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/75 px-4 py-3 text-xs font-medium text-muted-foreground backdrop-blur">
                 <Feather className="h-3.5 w-3.5 text-primary" /> Ideias em movimento
@@ -92,7 +92,7 @@ export default function PostsPage() {
         </div>
       </header>
 
-      <section className="border-b border-border/70 bg-card/70 px-5 py-3 md:px-8">\n        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">\n          <p className="text-xs text-muted-foreground">Dorvan é a comunidade do universo <strong className="font-semibold text-foreground">Me Faça Entender</strong>.</p>\n          <a href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender-me-facam.vercel.app"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-75">Conhecer o projeto principal <ArrowUpRight className="h-3.5 w-3.5" /></a>\n        </div>\n      </section>\n\n      <section className="border-b border-border/70 py-4">
+      <section className="border-b border-border/70 bg-card/70 px-5 py-3 md:px-8">\n        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">\n          <p className="text-xs text-muted-foreground">Dorvan é a comunidade do universo <strong className="font-semibold text-foreground">Me Faça Entender</strong>.</p>\n          <a href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender-me-facam.vercel.app"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-75">Conhecer o projeto principal <ArrowUpRight className="h-3.5 w-3.5" /></a>\n        </div>\n      </section>\n\n      {session && <section className="border-b border-border/70 py-4">
         <div className="mb-3 flex items-center justify-between px-5 md:px-8">
           <div>
             <p className="text-sm font-semibold">Acontece agora</p>
@@ -101,7 +101,7 @@ export default function PostsPage() {
           <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-primary">Em comunidade</span>
         </div>
         <StoryRing />
-      </section>
+      </section>}
 
       <section className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
         <div className="flex px-3 md:px-5">

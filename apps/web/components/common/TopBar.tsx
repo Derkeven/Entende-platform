@@ -37,7 +37,7 @@ export function TopBar() {
           </span>
         </Link>
 
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-6">
+        {session && <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-6">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -48,7 +48,7 @@ export function TopBar() {
               className="w-full rounded-full border border-border/80 bg-muted/60 py-2 pl-9 pr-4 text-sm outline-none transition-all placeholder:text-muted-foreground/80 focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/10"
             />
           </div>
-        </form>
+        </form>}
 
         <div className="flex items-center gap-2">
           {MAIN_SITE_URL && (

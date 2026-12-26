@@ -31,7 +31,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
 
-        <RightSidebar />
+        {session && <RightSidebar />}
       </div>
 
       {/* Mobile FAB compose */}
