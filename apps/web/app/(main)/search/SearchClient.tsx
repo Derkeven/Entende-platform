@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useSession } from "next-auth/react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Search, Loader2, Hash, TrendingUp, Users, Clock, X } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
@@ -21,21 +22,22 @@ const TABS: { key: Tab; label: string }[] = [
 export function SearchClient() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { data: session } = useSession()
 
   const [query, setQuery] = useState(searchParams.get("q") ?? "")
   const [tab, setTab] = useState<Tab>((searchParams.get("tab") as Tab) ?? "people")
   const debouncedQuery = useDebounce(query, 300)
   const inputRef = useRef<HTMLInputElement>(null)
   const utils = trpc.useUtils()
-  const history = trpc.search.getHistory.useQuery(undefined, { staleTime: 15_000 })
+  const history = trpc.search.getHistory.useQuery(undefined, { enabled: !!session?.user?.id, staleTime: 15_000 })
   const recordSearch = trpc.search.recordHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
   const clearHistory = trpc.search.clearHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
   const deleteHistoryItem = trpc.search.deleteHistoryItem.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
 
   useEffect(() => {
     const value = debouncedQuery.trim()
-    if (value.length >= 2) recordSearch.mutate({ query: value, tab })
-  }, [debouncedQuery, tab])
+    if (session?.user?.id && value.length >= 2) recordSearch.mutate({ query: value, tab })
+  }, [debouncedQuery, tab, session?.user?.id])
 
   // Sync state → URL
   useEffect(() => {
@@ -76,7 +78,7 @@ export function SearchClient() {
         )}
       </div>
 
-      {!debouncedQuery && (
+      {session?.user?.id && !debouncedQuery && (
         <section className="rounded-xl border bg-card p-3 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
@@ -187,7 +189,9 @@ function PostsTab({ query }: { query: string }) {
 }
 
 function PersonalizedPosts() {
-  const { data, isLoading } = trpc.search.personalizedPosts.useQuery({ limit: 12 }, { staleTime: 60_000 })
+  const { data: session } = useSession()
+  const { data, isLoading } = trpc.search.personalizedPosts.useQuery({ limit: 12 }, { enabled: !!session?.user?.id, staleTime: 60_000 })
+  if (!session?.user?.id) return <div className="py-12 text-center text-sm text-muted-foreground">Entra na tua conta para receber sugestões personalizadas.</div>
   if (isLoading) return <div className="rounded-xl border bg-card divide-y"><PostCardSkeleton /><PostCardSkeleton /></div>
   const posts = data?.posts ?? []
   return (
