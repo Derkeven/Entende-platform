@@ -187,3 +187,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Verdes launch polish: clearer editorial hierarchy and accessible controls. */
+.entende-editorial-card{border-radius:1.1rem}
+.entende-wordmark{letter-spacing:-.085em}
+header .entende-eyebrow{letter-spacing:.18em}
+main a,main button{touch-action:manipulation}
+@media(max-width:640px){
+  .entende-editorial-card{border-radius:1rem}
+  header h1{max-width:12ch}
+  header .entende-eyebrow{font-size:9px;letter-spacing:.13em}
+}
