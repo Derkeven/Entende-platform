@@ -34,7 +34,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <button
         onClick={() => setComposing(true)}
         aria-label="Publicar uma ideia"
-        className="fixed bottom-20 right-4 z-50 md:hidden h-14 w-14 rounded-full bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg flex items-center justify-center hover:shadow-xl active:scale-95 transition-all"
+        className="fixed bottom-20 right-4 z-50 md:hidden h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 flex items-center justify-center hover:shadow-xl active:scale-95 transition-all"
       >
         <Feather className="h-6 w-6" />
       </button>
