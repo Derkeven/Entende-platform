@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { DorvanBrand } from "@/components/brand/DorvanBrand"
+import { FalaBrand } from "@/components/brand/FalaBrand"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -39,7 +39,7 @@ export default function RegisterPage() {
   return (
     <Card className="dorvan-auth-card w-full border-0 shadow-none">
       <CardHeader className="space-y-3 px-7 pb-4 pt-7 sm:px-9">
-        <div className="mb-1 lg:hidden"><DorvanBrand compact /></div>
+        <div className="mb-1 lg:hidden"><FalaBrand compact /></div>
         <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#c06e67]">O teu lugar começa aqui</p>
         <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#302a30] dark:text-[#fff8f2]">Cria o teu espaço.</CardTitle>
         <CardDescription className="text-sm leading-6">Uma conta tua, para partilhares ideias e encontrares novas perspetivas.</CardDescription>
