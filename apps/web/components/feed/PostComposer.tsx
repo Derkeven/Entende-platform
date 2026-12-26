@@ -252,7 +252,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
             placeholder="Que ideia gostarias de pôr em movimento?"
             value={content}
             onChange={handleContentChange}
-            className="border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[80px]"
+            className="min-w-0 w-full max-w-full border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[80px] break-words [overflow-wrap:anywhere]"
           />
 
           {/* @mention dropdown */}
@@ -320,7 +320,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                       setPollOptions(next)
                     }}
                     maxLength={100}
-                    className="flex-1 rounded-lg border bg-background px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+                    className="min-w-0 w-full flex-1 rounded-lg border bg-background px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
                   />
                   {pollOptions.length > 2 && (
                     <button
@@ -373,7 +373,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                     </Avatar>
                     {i < threadPosts.length - 1 && <div className="w-px flex-1 bg-border" />}
                   </div>
-                  <div className="flex-1 pb-2">
+                  <div className="min-w-0 flex-1 pb-2">
                     <Textarea
                       placeholder={`Continua a tua sequência…`}
                       value={post}
@@ -382,7 +382,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                         next[i] = e.target.value
                         setThreadPosts(next)
                       }}
-                      className="border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[60px]"
+                      className="min-w-0 w-full max-w-full border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[60px] break-words [overflow-wrap:anywhere]"
                     />
                     {threadPosts.length > 1 && (
                       <button
