@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Search, Loader2, Hash, TrendingUp, Users } from "lucide-react"
+import { Search, Loader2, Hash, TrendingUp, Users, Clock, X } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { UserCard } from "@/components/social/UserCard"
 import { PostCard } from "@/components/feed/PostCard"
@@ -13,8 +13,8 @@ import { UserCardSkeleton, PostCardSkeleton, Skeleton } from "@/components/ui/sk
 
 type Tab = "people" | "posts" | "hashtags"
 const TABS: { key: Tab; label: string }[] = [
-  { key: "people", label: "People" },
-  { key: "posts", label: "Posts" },
+  { key: "people", label: "Pessoas" },
+  { key: "posts", label: "Publicações" },
   { key: "hashtags", label: "Hashtags" },
 ]
 
@@ -26,6 +26,16 @@ export function SearchClient() {
   const [tab, setTab] = useState<Tab>((searchParams.get("tab") as Tab) ?? "people")
   const debouncedQuery = useDebounce(query, 300)
   const inputRef = useRef<HTMLInputElement>(null)
+  const utils = trpc.useUtils()
+  const history = trpc.search.getHistory.useQuery(undefined, { staleTime: 15_000 })
+  const recordSearch = trpc.search.recordHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
+  const clearHistory = trpc.search.clearHistory.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
+  const deleteHistoryItem = trpc.search.deleteHistoryItem.useMutation({ onSuccess: () => utils.search.getHistory.invalidate() })
+
+  useEffect(() => {
+    const value = debouncedQuery.trim()
+    if (value.length >= 2) recordSearch.mutate({ query: value, tab })
+  }, [debouncedQuery, tab])
 
   // Sync state → URL
   useEffect(() => {
@@ -50,7 +60,7 @@ export function SearchClient() {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search people, posts, or #hashtags…"
+          placeholder="Pesquisar pessoas, publicações ou #hashtags…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full pl-9 pr-4 py-2.5 text-sm border rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring"
@@ -65,6 +75,29 @@ export function SearchClient() {
           </button>
         )}
       </div>
+
+      {!debouncedQuery && (
+        <section className="rounded-xl border bg-card p-3 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Clock className="h-4 w-4 text-muted-foreground" />
+              Pesquisas recentes
+              <span className="text-xs font-normal text-muted-foreground">Só tu podes ver</span>
+            </div>
+            {!!history.data?.length && <button onClick={() => clearHistory.mutate()} disabled={clearHistory.isPending} className="text-xs text-muted-foreground hover:text-destructive">Apagar tudo</button>}
+          </div>
+          {history.isLoading ? <p className="text-xs text-muted-foreground">A carregar histórico…</p> : history.data?.length ? (
+            <div className="flex flex-wrap gap-2">
+              {history.data.map((item) => (
+                <div key={item.id} className="inline-flex items-center gap-1 rounded-full border bg-background pl-3 pr-1 py-1">
+                  <button className="text-xs hover:text-primary" onClick={() => { setQuery(item.query); setTab(item.tab as Tab); inputRef.current?.focus() }}>{item.query}</button>
+                  <button aria-label="Apagar pesquisa" onClick={() => deleteHistoryItem.mutate({ id: item.id })} className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-destructive"><X className="h-3 w-3" /></button>
+                </div>
+              ))}
+            </div>
+          ) : <p className="text-xs text-muted-foreground">As pesquisas que fizeres aparecerão aqui, de forma privada.</p>}
+        </section>
+      )}
 
       {/* Tabs */}
       <div className="flex border-b">
@@ -110,11 +143,11 @@ function PeopleTab({ query }: { query: string }) {
 
   if (query.length === 0) {
     return (
-      <Section title="Suggested people to follow">
+      <Section title="Pessoas sugeridas para ti">
         {suggestions?.length ? (
           suggestions.map((u) => <UserCard key={u.id} user={u} />)
         ) : (
-          <EmptyState icon={Users} text="No suggestions yet." />
+          <EmptyState icon={Users} text="Ainda não há sugestões." />
         )}
       </Section>
     )
@@ -153,7 +186,7 @@ function PostsTab({ query }: { query: string }) {
         <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <Search className="h-6 w-6 text-primary" />
         </div>
-        <p className="text-sm font-medium">Search for posts by keyword</p>
+        <p className="text-sm font-medium">Pesquisa publicações por assunto</p>
         <p className="text-xs text-muted-foreground">or use <span className="font-mono">#hashtag</span> to find posts by tag</p>
       </div>
     )
@@ -180,7 +213,7 @@ function KeywordPostFeed({ q }: { q: string }) {
       </div>
     )
   }
-  if (!posts.length) return <EmptyState icon={Search} text={`No posts found for "${q}".`} />
+  if (!posts.length) return <EmptyState icon={Search} text={`Não foram encontradas publicações para "${q}".`} />
 
   return <PostFeed posts={posts} onLoadMore={fetchNextPage} hasMore={!!hasNextPage} loading={isFetchingNextPage} />
 }
@@ -202,12 +235,12 @@ function HashtagPostFeed({ tag }: { tag: string }) {
       </div>
     )
   }
-  if (!posts.length) return <EmptyState icon={Hash} text={`No posts tagged #${tag}.`} />
+  if (!posts.length) return <EmptyState icon={Hash} text={`Ainda não há publicações com #${tag}.`} />
 
   return (
     <>
       <p className="text-xs text-muted-foreground px-1">
-        Showing posts tagged <span className="font-semibold text-primary">#{tag}</span>
+        A mostrar publicações com <span className="font-semibold text-primary">#{tag}</span>
       </p>
       <PostFeed posts={posts} onLoadMore={fetchNextPage} hasMore={!!hasNextPage} loading={isFetchingNextPage} />
     </>
@@ -231,7 +264,7 @@ function PostFeed({
       {hasMore && (
         <div className="flex justify-center py-3">
           <Button variant="ghost" size="sm" onClick={onLoadMore} disabled={loading} className="text-primary">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ver mais"}
           </Button>
         </div>
       )}
