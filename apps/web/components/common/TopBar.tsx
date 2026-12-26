@@ -27,10 +27,12 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-3 md:px-5">
-        <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Entende — início">
-          <span className="entende-mark h-8 w-8 text-base transition-transform group-hover:-rotate-6">e.</span>
+        <Link href="/posts" className="group flex shrink-0 items-center gap-2.5" aria-label="Verdes — comunidade">
+          <span className="flex h-9 w-16 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <img src="/brand/me-facam-entender-logo.jpeg" alt="Me Façam Entender" className="h-10 w-16 object-cover object-center" />
+          </span>
           <span className="flex flex-col leading-none">
-            <span className="entende-wordmark text-[21px] text-foreground">entende</span>
+            <span className="entende-wordmark text-[21px] text-foreground">verdes</span>
             <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.19em] text-muted-foreground">ideias em movimento</span>
           </span>
         </Link>
