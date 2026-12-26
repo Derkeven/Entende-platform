@@ -55,7 +55,7 @@ export default function PostsPage() {
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-primary">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-                Dorvan · comunidade de ideias
+                Fala! · comunidade de ideias
               </span>
               <span className="text-[10px] font-medium uppercase tracking-[.16em] text-muted-foreground">Do universo Me Faça Entender</span>
             </div>
@@ -151,7 +151,7 @@ export default function PostsPage() {
       <section id="feed" className="mx-auto max-w-6xl px-4 pb-16 pt-7 md:px-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">O coração do Dorvan</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">O coração do Fala!</p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Ideias, conversas e descobertas</h2>
             <p className="mt-1 text-sm text-muted-foreground">{session ? "Acompanha a comunidade e participa nas conversas." : "Explora publicações públicas. Cria uma conta para participar."}</p>
           </div>
@@ -181,7 +181,7 @@ export default function PostsPage() {
 
             <div className="mb-3 flex items-center justify-between px-1">
               <p className="text-xs font-medium text-muted-foreground">{activeTab.description}</p>
-              <span className="text-[9px] font-bold uppercase tracking-[.16em] text-primary">Dorvan / Feed</span>
+              <span className="text-[9px] font-bold uppercase tracking-[.16em] text-primary">Fala! / Feed</span>
             </div>
             {!session ? <FeedList /> : tab === "following" ? <FeedList /> : <ForYouFeedList />}
           </div>
@@ -204,7 +204,7 @@ export default function PostsPage() {
             </div>
 
             <div className="rounded-2xl border border-border/80 bg-card p-4">
-              <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="text-sm font-semibold">O espírito Dorvan</h3></div>
+              <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="text-sm font-semibold">O espírito Fala!</h3></div>
               <ul className="mt-3 space-y-3 text-xs leading-relaxed text-muted-foreground">
                 <li className="flex gap-2"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>Argumenta com ideias, não com ataques pessoais.</span></li>
                 <li className="flex gap-2"><Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>Escuta perspetivas diferentes antes de responder.</span></li>
@@ -214,7 +214,7 @@ export default function PostsPage() {
 
             <div className="rounded-2xl border border-border/70 bg-muted/35 p-4">
               <div className="flex items-center gap-2 text-muted-foreground"><Feather className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-[.16em]">Uma comunidade em construção</span></div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">O Dorvan liga pessoas, ideias e debates num espaço aberto à descoberta. A participação completa é reservada a contas registadas.</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">O Fala! liga pessoas, ideias e debates num espaço aberto à descoberta. A participação completa é reservada a contas registadas.</p>
             </div>
           </aside>
         </div>
