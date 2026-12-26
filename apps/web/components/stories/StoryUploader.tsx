@@ -44,6 +44,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       formData.append("timestamp", timestamp)
       formData.append("api_key", apiKey)
       formData.append("folder", folder)
+      formData.append("eager", sigData.eager)
 
       const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
         method: "POST",
