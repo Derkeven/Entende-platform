@@ -2,65 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * ENTENDE — Ideias em movimento.
+ * A warm editorial canvas, ink-like text and a distinctive coral signal.
+ */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    color-scheme: light;
+    --background: 36 33% 97%;
+    --foreground: 222 24% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 24% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.75rem;
+    --popover-foreground: 222 24% 12%;
+    --primary: 5 73% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 34 25% 92%;
+    --secondary-foreground: 222 24% 18%;
+    --muted: 35 22% 93%;
+    --muted-foreground: 220 10% 43%;
+    --accent: 7 65% 94%;
+    --accent-foreground: 5 65% 36%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 32 17% 87%;
+    --input: 32 17% 87%;
+    --ring: 5 73% 55%;
+    --radius: 1rem;
+    --entende-ink: 222 24% 12%;
+    --entende-paper: 36 33% 97%;
+    --entende-coral: 5 73% 55%;
+    --entende-soft: 7 65% 94%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 6.5%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 6.5%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    color-scheme: dark;
+    --background: 222 23% 9%;
+    --foreground: 36 24% 94%;
+    --card: 222 21% 12%;
+    --card-foreground: 36 24% 94%;
+    --popover: 222 21% 12%;
+    --popover-foreground: 36 24% 94%;
+    --primary: 7 78% 63%;
+    --primary-foreground: 222 23% 9%;
+    --secondary: 222 17% 18%;
+    --secondary-foreground: 36 24% 94%;
+    --muted: 222 17% 16%;
+    --muted-foreground: 218 12% 66%;
+    --accent: 5 30% 20%;
+    --accent-foreground: 8 85% 82%;
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 14% 23%;
+    --input: 222 14% 23%;
+    --ring: 7 78% 63%;
+    --entende-ink: 36 24% 94%;
+    --entende-paper: 222 23% 9%;
+    --entende-coral: 7 78% 63%;
+    --entende-soft: 5 30% 20%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+    background-image: radial-gradient(hsl(var(--foreground) / 0.035) 0.65px, transparent 0.65px);
+    background-size: 18px 18px;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
+  }
+
+  button, a, input, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .entende-wordmark {
+    @apply font-black tracking-[-0.075em];
+    letter-spacing: -0.075em;
+  }
+
+  .entende-mark {
+    @apply inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground font-black;
+    box-shadow: 0 5px 18px hsl(var(--primary) / 0.22);
+  }
+
+  .entende-eyebrow {
+    @apply text-[10px] font-bold uppercase tracking-[0.2em] text-primary;
+  }
+
+  .entende-panel {
+    @apply rounded-2xl border bg-card shadow-sm;
   }
 }
 
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
