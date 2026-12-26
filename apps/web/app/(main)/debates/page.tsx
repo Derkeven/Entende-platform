@@ -69,7 +69,7 @@ export default function DebatesPage() {
           </div>
         </section>
         <section className="mt-8 rounded-2xl border border-border bg-muted/30 p-5 sm:p-6">
-          <div className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Users className="h-5 w-5" /></div><div><h2 className="font-semibold">A comunidade faz o debate</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Nesta fase, podes encontrar publicações e partilhar a tua perspetiva no feed. As salas de debate ao vivo, com lados, moderação, turnos de fala, áudio/vídeo e arquivo, fazem parte da evolução planeada do Dorvan — não são apresentadas como funcionalidades já ativas.</p></div></div>
+          <div className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Users className="h-5 w-5" /></div><div><h2 className="font-semibold">A comunidade faz o debate</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Nesta fase, podes encontrar publicações e partilhar a tua perspetiva no feed. As salas de debate ao vivo, com lados, moderação, turnos de fala, áudio/vídeo e arquivo, fazem parte da evolução planeada do Fala! — não são apresentadas como funcionalidades já ativas.</p></div></div>
         </section>
       </div>
     </main>
