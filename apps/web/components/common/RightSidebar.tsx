@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
-import { Hash, TrendingUp, BookOpen, Film, Target, Flame, VolumeX, X, Plus } from "lucide-react"
+import { Hash, Em destaqueUp, BookOpen, Film, Target, Flame, VolumeX, X, Plus } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { UserCard } from "@/components/social/UserCard"
 import { useSession } from "next-auth/react"
@@ -16,7 +16,7 @@ export function RightSidebar() {
   const userId = session?.user?.id
   const [newKeyword, setNewKeyword] = useState("")
 
-  const { data: trending } = trpc.hashtag.getTrending.useQuery(
+  const { data: trending } = trpc.hashtag.getEm destaque.useQuery(
     { limit: 5 },
     { enabled: !!session }
   )
@@ -49,16 +49,16 @@ export function RightSidebar() {
   const goalCompleted = goalStats?.completed ?? 0
 
   return (
-    <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-12 h-[calc(100vh-3rem)] overflow-y-auto py-4 px-3 space-y-4 scrollbar-none">
+    <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto py-4 px-3 space-y-4 scrollbar-none">
       {/* Live Activity Feed */}
       <LiveActivityFeed />
 
-      {/* Trending */}
+      {/* Em destaque */}
       {trending && trending.length > 0 && (
         <Card>
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Trending</h3>
+            <Em destaqueUp className="h-4 w-4 text-muted-foreground" />
+            <h3 className="text-sm font-semibold">Em destaque</h3>
           </div>
           <div className="space-y-1.5">
             {trending.map((tag) => (
@@ -78,10 +78,10 @@ export function RightSidebar() {
         </Card>
       )}
 
-      {/* Who to follow */}
+      {/* Pessoas a descobrir */}
       {suggestions && suggestions.length > 0 && (
         <Card>
-          <h3 className="text-sm font-semibold mb-3">Who to follow</h3>
+          <h3 className="text-sm font-semibold mb-3">Pessoas a descobrir</h3>
           <div className="space-y-1 -mx-1">
             {suggestions.slice(0, 3).map((user) => (
               <UserCard key={user.id} user={user} />
@@ -90,11 +90,11 @@ export function RightSidebar() {
         </Card>
       )}
 
-      {/* Muted Keywords */}
+      {/* Palavras ocultas */}
       <Card>
         <div className="flex items-center gap-2 mb-3">
           <VolumeX className="h-4 w-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">Muted Keywords</h3>
+          <h3 className="text-sm font-semibold">Palavras ocultas</h3>
         </div>
         <form
           onSubmit={(e) => {
@@ -108,7 +108,7 @@ export function RightSidebar() {
             type="text"
             value={newKeyword}
             onChange={(e) => setNewKeyword(e.target.value)}
-            placeholder="Add keyword..."
+            placeholder="Adicionar palavra…"
             maxLength={100}
             className="flex-1 rounded-lg border bg-background px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-primary"
           />
@@ -135,7 +135,7 @@ export function RightSidebar() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">No muted keywords. Posts containing muted words are hidden from your feed.</p>
+          <p className="text-xs text-muted-foreground">Ainda não ocultaste palavras. Publicações com estes termos deixam de aparecer no teu feed.</p>
         )}
       </Card>
 
@@ -145,10 +145,10 @@ export function RightSidebar() {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-muted-foreground" />
-              <h3 className="text-sm font-semibold">Reading Now</h3>
+              <h3 className="text-sm font-semibold">A ler agora</h3>
             </div>
             <Link href={`/profile/${username}/books`} className="text-xs text-primary hover:underline">
-              See all
+              Ver tudo
             </Link>
           </div>
           <div className="space-y-2.5">
@@ -179,10 +179,10 @@ export function RightSidebar() {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Film className="h-4 w-4 text-muted-foreground" />
-              <h3 className="text-sm font-semibold">Watching Now</h3>
+              <h3 className="text-sm font-semibold">A acompanhar agora</h3>
             </div>
             <Link href={`/profile/${username}/movies`} className="text-xs text-primary hover:underline">
-              See all
+              Ver tudo
             </Link>
           </div>
           <div className="space-y-2.5">
@@ -199,7 +199,7 @@ export function RightSidebar() {
                 )}
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">{entry.title}</p>
-                  <p className="text-xs text-muted-foreground">{entry.mediaType === "TV" ? "TV Show" : "Movie"}</p>
+                  <p className="text-xs text-muted-foreground">{entry.mediaType === "TV" ? "Série" : "Filme"}</p>
                 </div>
               </div>
             ))}
@@ -213,16 +213,16 @@ export function RightSidebar() {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Target className="h-4 w-4 text-muted-foreground" />
-              <h3 className="text-sm font-semibold">Goals</h3>
+              <h3 className="text-sm font-semibold">Objetivos</h3>
             </div>
             <Link href={`/profile/${username}/goals`} className="text-xs text-primary hover:underline">
-              See all
+              Ver tudo
             </Link>
           </div>
           <div>
             <div className="flex items-baseline justify-between mb-1.5">
               <span className="text-2xl font-bold">{goalCompleted}</span>
-              <span className="text-xs text-muted-foreground">of {goalTotal} completed</span>
+              <span className="text-xs text-muted-foreground">de {goalTotal} concluídos</span>
             </div>
             <div className="h-2 rounded-full bg-muted overflow-hidden">
               <div
@@ -233,7 +233,7 @@ export function RightSidebar() {
             {(goalStats?.maxStreak ?? 0) > 0 && (
               <div className="flex items-center gap-1.5 mt-2 text-xs text-muted-foreground">
                 <Flame className="h-3.5 w-3.5 text-orange-500" />
-                <span>Best streak: {goalStats?.maxStreak} days</span>
+                <span>Melhor sequência: {goalStats?.maxStreak} dias</span>
               </div>
             )}
           </div>
