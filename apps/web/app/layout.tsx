@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "Entende",
-    title: "Entende — Ideias em movimento",
-    description: "Um espaço para pensar, debater e descobrir outras perspetivas.",
+    siteName: "Verdes",
+    title: "Verdes — ideias em movimento",
+    description: "A comunidade de Me Façam Entender para partilhar ideias e descobrir outras perspetivas.",
     locale: "pt_PT",
   },
   twitter: {
