@@ -27,7 +27,7 @@ export function ForYouFeedList() {
   if (isError) {
     return (
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center text-sm text-destructive">
-        Failed to load recommendations. Please refresh the page.
+        Não foi possível carregar as recomendações. Actualiza a página e tenta novamente.
       </div>
     )
   }
@@ -42,7 +42,7 @@ export function ForYouFeedList() {
         </div>
         <p className="font-medium">Ainda não há recomendações</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Interact with posts and follow people to personalise your feed.
+          Interage com publicações e acompanha pessoas para personalizar o teu feed.
         </p>
       </div>
     )
@@ -53,7 +53,7 @@ export function ForYouFeedList() {
       <div className="flex items-center justify-between px-1">
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-primary" />
-          Personalised for you
+          Escolhido para ti
         </p>
         <Button
           variant="ghost"
