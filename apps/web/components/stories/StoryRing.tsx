@@ -46,7 +46,7 @@ export function StoryRing() {
             <div className="relative h-14 w-14 rounded-full bg-muted flex items-center justify-center border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors">
               <Plus className="h-5 w-5 text-muted-foreground" />
             </div>
-            <span className="text-xs text-muted-foreground truncate w-14 text-center">Your story</span>
+            <span className="text-xs text-muted-foreground truncate w-14 text-center">A tua história</span>
           </button>
         )}
 
