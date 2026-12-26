@@ -59,7 +59,7 @@ export function UserCard({ user, showFollowButton = true }: UserCardProps) {
             <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
             {user._count && (
               <p className="text-xs text-muted-foreground tabular-nums">
-                {user._count.receivedFollows.toLocaleString()} followers
+                {user._count.receivedFollows.toLocaleString()} seguidores
               </p>
             )}
           </div>
