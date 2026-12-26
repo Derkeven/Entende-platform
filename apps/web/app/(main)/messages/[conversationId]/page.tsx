@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAva
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-export default function ConversationPage({ params }: { params: Promise<{ conversationId: string }> }) {
+export default function ConversaPage({ params }: { params: Promise<{ conversationId: string }> }) {
   const { conversationId } = use(params)
   const { data: session } = useSession()
   const [text, setText] = useState("")
@@ -23,7 +23,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
     { refetchInterval: 3_000 }
   )
 
-  const { data: convData } = trpc.message.getConversations.useInfiniteQuery(
+  const { data: convData } = trpc.message.getConversas.useInfiniteQuery(
     {},
     { getNextPageParam: (last) => last.nextCursor }
   )
@@ -33,7 +33,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
     onSuccess: () => {
       setText("")
       utils.message.getMessages.invalidate({ conversationId })
-      utils.message.getConversations.invalidate()
+      utils.message.getConversas.invalidate()
     },
   })
 
@@ -77,7 +77,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
             </Link>
           </>
         ) : (
-          <p className="text-sm font-semibold">Conversation</p>
+          <p className="text-sm font-semibold">Conversa</p>
         )}
       </div>
 
@@ -89,7 +89,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
           </div>
         ) : messages.length === 0 ? (
           <div className="flex justify-center py-8">
-            <p className="text-sm text-muted-foreground">No messages yet. Say hi!</p>
+            <p className="text-sm text-muted-foreground">Ainda não há mensagens. Diz olá!</p>
           </div>
         ) : (
           messages.map((msg, idx) => {
@@ -117,7 +117,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
                     {formatRelativeTime(msg.createdAt)}
                   </span>
                   {isMe && idx === lastReadOutgoingIdx && (
-                    <span className="text-[10px] text-primary px-1">Seen</span>
+                    <span className="text-[10px] text-primary px-1">Visto</span>
                   )}
                 </div>
               </div>
@@ -132,7 +132,7 @@ export default function ConversationPage({ params }: { params: Promise<{ convers
         <div className="flex items-end gap-2">
           <textarea
             className="flex-1 resize-none rounded-2xl border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring min-h-[40px] max-h-28 leading-5"
-            placeholder="Write a message…"
+            placeholder="Escreve uma mensagem…"
             value={text}
             rows={1}
             onChange={(e) => {
