@@ -12,9 +12,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAva
 type Visibility = "PUBLIC" | "FOLLOWERS" | "PRIVATE"
 
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; Icon: React.ElementType }[] = [
-  { value: "PUBLIC", label: "Everyone", Icon: Globe },
-  { value: "FOLLOWERS", label: "Followers", Icon: Users },
-  { value: "PRIVATE", label: "Only me", Icon: Lock },
+  { value: "PUBLIC", label: "Público", Icon: Globe },
+  { value: "FOLLOWERS", label: "Seguidores", Icon: Users },
+  { value: "PRIVATE", label: "Só eu", Icon: Lock },
 ]
 
 interface PostComposerProps {
@@ -71,7 +71,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
       onPostCreated?.()
     },
     onError: (err) => {
-      setPostError(err.message ?? "Failed to post. Please try again.")
+      setPostError(err.message ?? "Não foi possível publicar. Tenta novamente.")
     },
   })
 
@@ -85,7 +85,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
       onPostCreated?.()
     },
     onError: (err) => {
-      setPostError(err.message ?? "Failed to post thread. Please try again.")
+      setPostError(err.message ?? "Não foi possível publicar a sequência. Tenta novamente.")
     },
   })
 
@@ -139,7 +139,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
     const files = Array.from(e.target.files ?? [])
     if (files.length === 0) return
     if (mediaUrls.length + files.length > 4) {
-      alert("Maximum 4 images per post")
+      alert("Máximo de 4 imagens por publicação")
       return
     }
     setIsUploading(true)
@@ -159,7 +159,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
       const urls = await Promise.all(uploads)
       setMediaUrls((prev) => [...prev, ...urls])
     } catch {
-      alert("Failed to upload image. Please try again.")
+      alert("Falha ao carregar a imagem. Tenta novamente.")
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
@@ -238,7 +238,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
         <div className="flex-1 space-y-3 relative">
           <Textarea
             ref={textareaRef}
-            placeholder="What's on your mind?"
+            placeholder="Que ideia gostarias de pôr em movimento?"
             value={content}
             onChange={handleContentChange}
             className="border-0 p-0 focus-visible:ring-0 text-base resize-none min-h-[80px]"
@@ -291,7 +291,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
             <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
               <input
                 type="text"
-                placeholder="Ask a question..."
+                placeholder="Faz uma pergunta…"
                 value={pollQuestion}
                 onChange={(e) => setPollQuestion(e.target.value)}
                 maxLength={200}
@@ -301,7 +301,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 <div key={i} className="flex items-center gap-2">
                   <input
                     type="text"
-                    placeholder={`Option ${i + 1}`}
+                    placeholder={`Opção ${i + 1}`}
                     value={opt}
                     onChange={(e) => {
                       const next = [...pollOptions]
@@ -326,7 +326,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                   onClick={addPollOption}
                   className="flex items-center gap-1 text-xs text-primary hover:underline"
                 >
-                  <Plus className="h-3 w-3" /> Add option
+                  <Plus className="h-3 w-3" /> Adicionar opção
                 </button>
               )}
             </div>
@@ -337,7 +337,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
             <div className="flex items-center gap-2 rounded-xl border bg-muted/30 p-3">
               <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
               <div className="flex-1">
-                <p className="text-xs text-muted-foreground mb-1">Schedule post for</p>
+                <p className="text-xs text-muted-foreground mb-1">Agendar publicação para</p>
                 <input
                   type="datetime-local"
                   value={scheduledAt}
@@ -364,7 +364,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                   </div>
                   <div className="flex-1 pb-2">
                     <Textarea
-                      placeholder={`Continue thread...`}
+                      placeholder={`Continua a tua sequência…`}
                       value={post}
                       onChange={(e) => {
                         const next = [...threadPosts]
@@ -389,7 +389,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                   onClick={() => setThreadPosts((prev) => [...prev, ""])}
                   className="flex items-center gap-1 text-xs text-primary hover:underline ml-10"
                 >
-                  <Plus className="h-3 w-3" /> Add to thread
+                  <Plus className="h-3 w-3" /> Adicionar à sequência
                 </button>
               )}
             </div>
@@ -415,7 +415,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 disabled={isUploading || mediaUrls.length >= 4 || showPoll}
                 onClick={() => fileInputRef.current?.click()}
                 className="text-muted-foreground hover:text-primary"
-                title="Add image"
+                title="Adicionar imagem"
               >
                 {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
               </Button>
@@ -427,7 +427,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 type="button"
                 onClick={togglePoll}
                 className={showPoll ? "text-primary" : "text-muted-foreground hover:text-primary"}
-                title="Add poll"
+                title="Adicionar votação"
                 disabled={mediaUrls.length > 0}
               >
                 <BarChart3 className="h-4 w-4" />
@@ -440,7 +440,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 type="button"
                 onClick={toggleSchedule}
                 className={showSchedule ? "text-primary" : "text-muted-foreground hover:text-primary"}
-                title="Schedule post"
+                title="Agendar publicação"
               >
                 <Clock className="h-4 w-4" />
               </Button>
@@ -452,7 +452,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 type="button"
                 onClick={() => { setThreadMode((p) => !p); setThreadPosts([""]) }}
                 className={threadMode ? "text-primary" : "text-muted-foreground hover:text-primary"}
-                title="Create thread"
+                title="Criar sequência"
               >
                 <Layers className="h-4 w-4" />
               </Button>
@@ -507,9 +507,9 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 {isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : threadMode ? (
-                  "Post Thread"
+                  "Publicar sequência"
                 ) : isScheduled ? (
-                  "Schedule"
+                  "Agendar"
                 ) : (
                   "Post"
                 )}
