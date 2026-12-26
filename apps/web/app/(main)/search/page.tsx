@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { Loader2 } from "lucide-react"
 import { SearchClient } from "./SearchClient"
 
-export const metadata: Metadata = { title: "Search" }
+export const metadata: Metadata = { title: "Explorar" }
 
 export default function SearchPage() {
   return (
