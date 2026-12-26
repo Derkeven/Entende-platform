@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Search, Bell, Feather, MessageSquare, TrendingUp } from "lucide-react"
+import { Home, Search, Bell, Feather, MessageSquare, TrendingUp, MessagesSquare } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { trpc } from "@/lib/trpc/client"
@@ -26,6 +26,7 @@ export function MobileBottomNav() {
 
   const navItems = [
     { href: "/posts", icon: Home, label: "Início" },
+    { href: "/debates", icon: MessagesSquare, label: "Debates" },
     { href: "/search", icon: Search, label: "Explorar" },
     { href: "/trending", icon: TrendingUp, label: "Destaques" },
     { href: "/notifications", icon: Bell, label: "Alertas", badge: countData?.count ?? 0 },
@@ -35,7 +36,7 @@ export function MobileBottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/80 bg-background/95 pb-safe backdrop-blur-xl md:hidden">
       <div className="flex h-14 items-center justify-around px-1">
-        {navItems.filter(({ href }) => !!session || href === "/posts" || href === "/trending").map(({ href, icon: Icon, label, badge }) => {
+        {navItems.filter(({ href }) => !!session || href === "/posts" || href === "/trending" || href === "/debates").map(({ href, icon: Icon, label, badge }) => {
           const active = mounted && (pathname === href || pathname.startsWith(href + "/"))
           return (
             <Link
