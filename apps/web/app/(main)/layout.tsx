@@ -23,7 +23,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <div className="mx-auto max-w-[1280px] flex">
         <LeftSidebar onCompose={() => setComposing(true)} />
 
-        <main className="flex-1 min-w-0 min-h-[calc(100vh-3rem)] pb-20 md:pb-0">
+        <main className="flex-1 min-w-0 min-h-[calc(100vh-3.5rem)] pb-20 md:pb-0">
           {children}
         </main>
 
@@ -33,7 +33,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       {/* Mobile FAB compose */}
       <button
         onClick={() => setComposing(true)}
-        aria-label="New Post"
+        aria-label="Publicar uma ideia"
         className="fixed bottom-20 right-4 z-50 md:hidden h-14 w-14 rounded-full bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg flex items-center justify-center hover:shadow-xl active:scale-95 transition-all"
       >
         <Feather className="h-6 w-6" />
