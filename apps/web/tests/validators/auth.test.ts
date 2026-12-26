@@ -87,3 +87,24 @@ describe("registerSchema", () => {
     expect(registerSchema.safeParse({ ...valid, password: longPw, confirmPassword: longPw }).success).toBe(false)
   })
 })
+
+
+describe("email normalization", () => {
+  it("normalizes email case and surrounding whitespace on login", () => {
+    const result = loginSchema.safeParse({ email: "  USER@Example.COM  ", password: "secret" })
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.email).toBe("user@example.com")
+  })
+
+  it("normalizes email case and surrounding whitespace on registration", () => {
+    const result = registerSchema.safeParse({
+      name: "Alice Smith",
+      username: "alice_99",
+      email: "  ALICE@Example.COM ",
+      password: "Password1",
+      confirmPassword: "Password1",
+    })
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.email).toBe("alice@example.com")
+  })
+})

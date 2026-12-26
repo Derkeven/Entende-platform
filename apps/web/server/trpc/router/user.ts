@@ -6,7 +6,8 @@ import { registerSchema } from "@/lib/validators/auth"
 
 export const userRouter = router({
   register: publicProcedure.input(registerSchema).mutation(async ({ ctx, input }) => {
-    const { name, username, email, password } = input
+    const { name, username, password } = input
+    const email = input.email.trim().toLowerCase()
 
     const existing = await ctx.db.user.findFirst({
       where: { OR: [{ email }, { username }] },
