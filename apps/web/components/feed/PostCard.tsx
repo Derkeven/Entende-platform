@@ -1,25 +1,54 @@
+
 "use client"
 
 import { useState, useRef, memo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Heart, MessageCircle, Repeat2, MoreHorizontal, Trash2, Bookmark, BadgeCheck, Eye, Pin, Clock, Library, Plus, Quote } from "lucide-react"
+import {
+  Heart,
+  MessageCircle,
+  Repeat2,
+  MoreHorizontal,
+  Trash2,
+  Bookmark,
+  BadgeCheck,
+  Eye,
+  Pin,
+  Clock,
+  Library,
+  Plus,
+  Quote,
+  ThumbsUp,
+  Flame,
+  Trophy,
+  Lightbulb,
+  Brain,
+} from "lucide-react"
 import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
 import { formatRelativeTime } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { cn } from "@/lib/utils"
 
 const REACTION_MAP: Record<string, string> = {
-  LIKE: "❤️",
-  LOVE: "😍",
-  CELEBRATE: "🎉",
-  INSIGHTFUL: "💡",
-  CURIOUS: "🤔",
+  LIKE: "Gostei",
+  LOVE: "Adorei",
+  CELEBRATE: "Incrível",
+  INSIGHTFUL: "Inteligente",
+  CURIOUS: "Interessante",
 }
+
+const REACTION_ICONS = {
+  LIKE: ThumbsUp,
+  LOVE: Flame,
+  CELEBRATE: Trophy,
+  INSIGHTFUL: Lightbulb,
+  CURIOUS: Brain,
+}
+
 const REACTION_TYPES = ["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS"] as const
 type ReactionType = typeof REACTION_TYPES[number]
 
@@ -86,9 +115,7 @@ interface PostCardProps {
   style?: React.CSSProperties
 }
 
-// ─── Poll display ─────────────────────────────────────────────────────────────
-
-function PollDisplay({ poll, postId }: { poll: Poll; postId: string }) {
+function PollDisplay({ poll }: { poll: Poll; postId: string }) {
   const utils = trpc.useUtils()
   const [voted, setVoted] = useState<string | null>(poll.votes?.[0]?.optionId ?? null)
   const [localCounts, setLocalCounts] = useState<Record<string, number>>(
@@ -111,32 +138,32 @@ function PollDisplay({ poll, postId }: { poll: Poll; postId: string }) {
   const showResults = voted !== null
 
   return (
-    <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
-      <p className="text-sm font-medium">{poll.question}</p>
-      <div className="space-y-1.5">
+    <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
+      <p className="text-sm font-semibold">{poll.question}</p>
+      <div className="space-y-2">
         {poll.options.map((option) => {
           const count = localCounts[option.id] ?? 0
           const pct = total > 0 ? Math.round((count / total) * 100) : 0
           const isChosen = voted === option.id
 
           return showResults ? (
-            <div key={option.id} className="relative rounded-lg overflow-hidden">
+            <div key={option.id} className="relative rounded-xl overflow-hidden border">
               <div
                 className={cn(
-                  "absolute inset-0 rounded-lg transition-all duration-500",
+                  "absolute inset-0 transition-all duration-500",
                   isChosen ? "bg-primary/20" : "bg-muted"
                 )}
                 style={{ width: `${pct}%` }}
               />
-              <div className="relative flex items-center justify-between px-3 py-2 text-sm">
+              <div className="relative flex items-center justify-between px-3 py-3 text-sm">
                 <span className={cn("font-medium", isChosen && "text-primary")}>{option.text}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">{pct}%</span>
+                <span className="text-xs font-semibold tabular-nums">{pct}%</span>
               </div>
             </div>
           ) : (
             <button
               key={option.id}
-              className="w-full rounded-lg border px-3 py-2 text-sm text-left hover:bg-accent hover:border-primary transition-colors"
+              className="w-full rounded-xl border px-3 py-3 text-sm text-left hover:bg-accent hover:border-primary transition-colors"
               onClick={() => votePoll.mutate({ pollId: poll.id, optionId: option.id })}
               disabled={votePoll.isPending}
             >
@@ -145,12 +172,10 @@ function PollDisplay({ poll, postId }: { poll: Poll; postId: string }) {
           )
         })}
       </div>
-      <p className="text-xs text-muted-foreground">{total} vote{total !== 1 ? "s" : ""}</p>
+      <p className="text-xs text-muted-foreground">{total} votos</p>
     </div>
   )
 }
-
-// ─── Reaction picker ──────────────────────────────────────────────────────────
 
 function ReactionButton({
   isLiked,
@@ -171,84 +196,85 @@ function ReactionButton({
 
   const openPicker = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
-    showTimer.current = setTimeout(() => setShowPicker(true), 400)
+    showTimer.current = setTimeout(() => setShowPicker(true), 300)
   }
+
   const closePicker = () => {
     if (showTimer.current) clearTimeout(showTimer.current)
     hideTimer.current = setTimeout(() => setShowPicker(false), 200)
   }
 
-  const currentEmoji = isLiked && reactionType ? REACTION_MAP[reactionType] ?? "❤️" : null
   const currentReaction = isLiked && reactionType ? reactionType : null
+  const CurrentIcon = currentReaction
+    ? REACTION_ICONS[currentReaction as ReactionType] ?? ThumbsUp
+    : ThumbsUp
 
   return (
     <div className="relative" onMouseEnter={openPicker} onMouseLeave={closePicker}>
-      {/* Reaction picker popup */}
       {showPicker && !disabled && (
         <div
-          className="absolute bottom-full left-0 mb-1 z-50 flex items-center gap-1 rounded-full border bg-popover px-2 py-1 shadow-lg"
+          className="absolute bottom-full left-0 mb-2 z-50 flex items-center gap-1.5 rounded-2xl border bg-popover p-2 shadow-xl"
           onMouseEnter={openPicker}
           onMouseLeave={closePicker}
         >
-          {REACTION_TYPES.map((type) => (
-            <button
-              key={type}
-              className={cn(
-                "text-lg leading-none p-1 rounded-full transition-transform hover:scale-125",
-                currentReaction === type && "ring-2 ring-primary ring-offset-1"
-              )}
-              title={type.charAt(0) + type.slice(1).toLowerCase()}
-              onClick={() => {
-                setShowPicker(false)
-                onReact(type)
-              }}
-            >
-              {REACTION_MAP[type]}
-            </button>
-          ))}
+          {REACTION_TYPES.map((type) => {
+            const Icon = REACTION_ICONS[type]
+            return (
+              <button
+                key={type}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 rounded-xl p-2 transition-all hover:bg-accent hover:scale-110",
+                  currentReaction === type && "bg-primary/10 text-primary"
+                )}
+                title={REACTION_MAP[type]}
+                onClick={() => {
+                  setShowPicker(false)
+                  onReact(type)
+                }}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="text-[9px] font-medium whitespace-nowrap">{REACTION_MAP[type]}</span>
+              </button>
+            )
+          })}
         </div>
       )}
 
-      {/* Main like button */}
       <button
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors active:scale-95",
-          isLiked ? "text-red-500 hover:bg-red-500/10" : "text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+          "flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all active:scale-95",
+          isLiked
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:bg-accent hover:text-primary"
         )}
         onClick={() => onReact((currentReaction as ReactionType) ?? "LIKE")}
         disabled={disabled}
       >
-        {currentEmoji ? (
-          <span className="text-base leading-none">{currentEmoji}</span>
-        ) : (
-          <Heart className="h-[18px] w-[18px]" />
-        )}
-        <span className="text-xs tabular-nums">{likeCount > 0 ? likeCount : ""}</span>
+        <CurrentIcon className="h-[18px] w-[18px]" />
+        <span className="text-xs font-medium">{likeCount > 0 ? likeCount : "Reagir"}</span>
       </button>
     </div>
   )
 }
 
-// ─── Quoted post mini-card ────────────────────────────────────────────────────
-
 function QuotedPostCard({ post }: { post: QuotedPost }) {
   return (
     <Link href={`/post/${post.id}`}>
-      <div className="rounded-xl border bg-muted/40 p-3 hover:bg-accent/50 transition-colors space-y-1">
-        <div className="flex items-center gap-1.5">
-          <Avatar className="h-5 w-5">
+      <div className="rounded-2xl border bg-muted/30 p-3 hover:bg-accent/50 transition-colors space-y-2">
+        <div className="flex items-center gap-2">
+          <Avatar className="h-6 w-6">
             <AvatarImage src={post.author.avatarUrl ?? ""} alt={post.author.name} />
-            <AvatarFallback className="text-[9px]">{post.author.name[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback>{post.author.name[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <span className="text-xs font-semibold">{post.author.name}</span>
-          {post.author.isVerified && <BadgeCheck className="h-3 w-3 text-primary flex-shrink-0" />}
+          {post.author.isVerified && <BadgeCheck className="h-3 w-3 text-primary" />}
           <span className="text-xs text-muted-foreground">@{post.author.username}</span>
         </div>
         {post.content && (
-          <p className="text-[13px] text-muted-foreground line-clamp-2">{post.content}</p>
+          <p className="text-[13px] text-muted-foreground line-clamp-3">{post.content}</p>
         )}
         {post.mediaUrls.length > 0 && (
-          <div className="relative h-20 rounded-lg overflow-hidden bg-muted">
+          <div className="relative h-24 rounded-xl overflow-hidden bg-muted">
             <Image src={post.mediaUrls[0]} alt="quoted media" fill className="object-cover" sizes="400px" />
           </div>
         )}
@@ -256,8 +282,6 @@ function QuotedPostCard({ post }: { post: QuotedPost }) {
     </Link>
   )
 }
-
-// ─── PostCard ─────────────────────────────────────────────────────────────────
 
 export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
   const { data: session } = useSession()
@@ -278,15 +302,12 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
   const toggleLike = trpc.post.toggleLike.useMutation({
     onMutate: ({ reactionType: rt }) => {
       if (isLiked && reactionType === rt) {
-        // Toggle off
         setIsLiked(false)
         setReactionType(null)
         setLikeCount((prev) => prev - 1)
       } else if (isLiked) {
-        // Change reaction
         setReactionType(rt ?? null)
       } else {
-        // New like
         setIsLiked(true)
         setReactionType(rt ?? null)
         setLikeCount((prev) => prev + 1)
@@ -333,6 +354,7 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
   const { data: myCollections } = trpc.collection.myCollections.useQuery(undefined, {
     enabled: showCollectionPicker && !!session,
   })
+
   const addToCollection = trpc.collection.addPost.useMutation()
 
   const quotePost = trpc.post.create.useMutation({
@@ -346,47 +368,52 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
   const isOwner = session?.user?.id === post.author.id
 
   const scheduledDate = post.scheduledAt
-    ? new Date(post.scheduledAt).toLocaleString("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    ? new Date(post.scheduledAt).toLocaleString("pt-PT", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
     : null
 
   return (
-    <article className="px-4 py-3 space-y-2.5 animate-fade-in-up" style={style}>
-      {/* Scheduled label (owner only) */}
+    <article
+      className="mx-3 my-3 rounded-2xl border bg-card p-4 space-y-4 shadow-sm transition-shadow hover:shadow-md md:mx-4"
+      style={style}
+    >
       {isOwner && scheduledDate && post.isPublished === false && (
-        <div className="flex items-center gap-1.5 text-xs text-amber-500 -mb-1">
+        <div className="flex items-center gap-1.5 text-xs text-amber-500">
           <Clock className="h-3 w-3" />
-          <span>Scheduled for {scheduledDate}</span>
+          <span>Agendada para {scheduledDate}</span>
         </div>
       )}
 
-      {/* Pinned label */}
       {post.isPinned && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground -mb-1">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Pin className="h-3 w-3" />
-          <span>Pinned</span>
+          <span>Fixada no perfil</span>
         </div>
       )}
 
-      {/* Replying-to label */}
       {post.parentPost && (
         <p className="text-xs text-muted-foreground">
-          Replying to{" "}
+          Em resposta a{" "}
           <Link href={`/profile/${post.parentPost.author.username}`} className="text-primary hover:underline">
             @{post.parentPost.author.username}
           </Link>
         </p>
       )}
 
-      {/* Header */}
       <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link href={`/profile/${post.author.username}`}>
-            <Avatar className="h-10 w-10">
+            <Avatar className="h-11 w-11">
               <AvatarImage src={post.author.avatarUrl ?? ""} alt={post.author.name} />
               <AvatarFallback>{post.author.name[0].toUpperCase()}</AvatarFallback>
             </Avatar>
           </Link>
-          <div>
+
+          <div className="min-w-0">
             <Link
               href={`/profile/${post.author.username}`}
               className="font-semibold text-sm hover:underline flex items-center gap-1"
@@ -394,7 +421,7 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
               {post.author.name}
               {post.author.isVerified && <BadgeCheck className="h-4 w-4 text-primary flex-shrink-0" />}
             </Link>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground truncate">
               @{post.author.username} · {formatRelativeTime(post.createdAt)}
             </p>
           </div>
@@ -405,21 +432,28 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setShowMenu((prev) => !prev)}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
+
             {showMenu && (
-              <div className="absolute right-0 top-8 z-10 rounded-lg border bg-popover shadow-md min-w-[140px]">
+              <div className="absolute right-0 top-8 z-10 rounded-xl border bg-popover shadow-md min-w-[160px]">
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent rounded-t-lg"
-                  onClick={() => { setShowMenu(false); pinPost.mutate({ postId: post.id }) }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent rounded-t-xl"
+                  onClick={() => {
+                    setShowMenu(false)
+                    pinPost.mutate({ postId: post.id })
+                  }}
                 >
                   <Pin className="h-4 w-4" />
-                  {post.isPinned ? "Unpin" : "Pin to profile"}
+                  {post.isPinned ? "Desafixar" : "Fixar no perfil"}
                 </button>
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-accent rounded-b-lg"
-                  onClick={() => { setShowMenu(false); deletePost.mutate({ id: post.id }) }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-accent rounded-b-xl"
+                  onClick={() => {
+                    setShowMenu(false)
+                    deletePost.mutate({ id: post.id })
+                  }}
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete
+                  Eliminar
                 </button>
               </div>
             )}
@@ -427,31 +461,25 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
         )}
       </div>
 
-      {/* Content */}
       {post.content && (
-        <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{post.content}</p>
+        <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{post.content}</p>
       )}
 
-      {/* Media grid */}
       {post.mediaUrls.length > 0 && (
-        <div className={`grid gap-2 rounded-xl overflow-hidden ${post.mediaUrls.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+        <div className={`grid gap-2 rounded-2xl overflow-hidden ${post.mediaUrls.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
           {post.mediaUrls.map((url, i) => (
             <div key={i} className="relative aspect-video bg-muted">
-              <Image src={url} alt={`Post image ${i + 1}`} fill className="object-cover" sizes="600px" />
+              <Image src={url} alt={`Imagem da publicação ${i + 1}`} fill className="object-cover" sizes="600px" />
             </div>
           ))}
         </div>
       )}
 
-      {/* Quoted post */}
       {post.originalPost && <QuotedPostCard post={post.originalPost} />}
 
-      {/* Poll */}
       {post.poll && <PollDisplay poll={post.poll} postId={post.id} />}
 
-      {/* Actions */}
-      <div className="flex items-center justify-between pt-1 -mx-2">
-        {/* Reaction button */}
+      <div className="flex items-center justify-between gap-1 border-t pt-3">
         <ReactionButton
           isLiked={isLiked}
           likeCount={likeCount}
@@ -460,48 +488,45 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
           disabled={!session}
         />
 
-        {/* Comments */}
         <Link
           href={`/post/${post.id}`}
-          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary active:scale-95"
+          className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
         >
           <MessageCircle className="h-[18px] w-[18px]" />
-          <span className="text-xs tabular-nums">{post._count.comments > 0 ? post._count.comments : ""}</span>
+          <span className="text-xs">{post._count.comments > 0 ? post._count.comments : "Comentar"}</span>
         </Link>
 
-        {/* Share */}
         <button
           className={cn(
-            "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors hover:bg-green-500/10 active:scale-95",
+            "flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-green-500/10",
             isShared ? "text-green-500" : "text-muted-foreground hover:text-green-500"
           )}
           onClick={() => session && toggleShare.mutate({ postId: post.id })}
           disabled={!session}
+          title="Partilhar"
         >
           <Repeat2 className={cn("h-[18px] w-[18px]", isShared && "fill-current")} />
-          <span className="text-xs tabular-nums">{shareCount > 0 ? shareCount : ""}</span>
+          <span className="text-xs">{shareCount > 0 ? shareCount : ""}</span>
         </button>
 
-        {/* Quote */}
         {session && (
           <button
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary active:scale-95"
+            className="rounded-xl p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary"
             onClick={() => setShowQuoteDialog(true)}
-            title="Quote post"
+            title="Citar publicação"
           >
             <Quote className="h-[18px] w-[18px]" />
           </button>
         )}
 
-        {/* Bookmark */}
         <button
           className={cn(
-            "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 active:scale-95",
+            "rounded-xl p-2 transition-colors hover:bg-primary/10",
             isBookmarked ? "text-primary" : "text-muted-foreground hover:text-primary"
           )}
           onClick={() => session && toggleBookmark.mutate({ postId: post.id })}
           disabled={!session}
-          title={isBookmarked ? "Remove bookmark" : "Bookmark"}
+          title={isBookmarked ? "Remover dos guardados" : "Guardar"}
         >
           <Bookmark
             className={cn("h-[18px] w-[18px]", isBookmarked && "fill-current", bookmarkAnimating && "animate-like-bounce")}
@@ -509,23 +534,24 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
           />
         </button>
 
-        {/* Save to Collection */}
         {session && (
           <div className="relative">
             <button
-              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary active:scale-95"
+              className="rounded-xl p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary"
               onClick={() => setShowCollectionPicker((prev) => !prev)}
-              title="Save to collection"
+              title="Guardar numa coleção"
             >
               <Library className="h-[18px] w-[18px]" />
             </button>
+
             {showCollectionPicker && (
-              <div className="absolute bottom-full right-0 mb-1 z-50 rounded-lg border bg-popover shadow-md min-w-[180px]">
-                <p className="px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Save to collection
+              <div className="absolute bottom-full right-0 mb-2 z-50 rounded-xl border bg-popover shadow-md min-w-[190px]">
+                <p className="px-3 pt-3 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Guardar numa coleção
                 </p>
+
                 {!myCollections?.length ? (
-                  <p className="px-3 py-2 text-xs text-muted-foreground">No collections yet</p>
+                  <p className="px-3 py-2 text-xs text-muted-foreground">Ainda não existem coleções.</p>
                 ) : (
                   myCollections.map((col) => (
                     <button
@@ -541,20 +567,24 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
                     </button>
                   ))
                 )}
+
                 <div className="border-t" />
+
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent text-primary rounded-b-lg"
-                  onClick={() => { setShowCollectionPicker(false); window.location.href = "/collections" }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent text-primary rounded-b-xl"
+                  onClick={() => {
+                    setShowCollectionPicker(false)
+                    window.location.href = "/collections"
+                  }}
                 >
                   <Library className="h-3.5 w-3.5 flex-shrink-0" />
-                  Manage collections
+                  Gerir coleções
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {/* View count */}
         {post.viewCount != null && post.viewCount > 0 && (
           <span className="flex items-center gap-1 text-xs text-muted-foreground ml-auto">
             <Eye className="h-3.5 w-3.5" />
@@ -562,29 +592,39 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
           </span>
         )}
       </div>
-      {/* Quote dialog */}
+
       <Dialog open={showQuoteDialog} onOpenChange={setShowQuoteDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Quote post</DialogTitle>
+            <DialogTitle>Citar publicação</DialogTitle>
           </DialogHeader>
+
           <div className="space-y-3 pt-1">
             <Textarea
-              placeholder="Add your thoughts..."
+              placeholder="Acrescenta as tuas ideias..."
               value={quoteText}
               onChange={(e) => setQuoteText(e.target.value)}
               className="min-h-[80px] resize-none"
               maxLength={2000}
               autoFocus
             />
-            <QuotedPostCard post={{ id: post.id, content: post.content, mediaUrls: post.mediaUrls, author: post.author }} />
+
+            <QuotedPostCard
+              post={{
+                id: post.id,
+                content: post.content,
+                mediaUrls: post.mediaUrls,
+                author: post.author,
+              }}
+            />
+
             <div className="flex justify-end">
               <Button
                 size="sm"
                 disabled={!quoteText.trim() || quotePost.isPending}
                 onClick={() => quotePost.mutate({ content: quoteText.trim(), quotedPostId: post.id })}
               >
-                {quotePost.isPending ? "Posting..." : "Quote"}
+                {quotePost.isPending ? "A publicar..." : "Publicar"}
               </Button>
             </div>
           </div>
