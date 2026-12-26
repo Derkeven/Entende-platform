@@ -378,7 +378,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                         onClick={() => setThreadPosts((prev) => prev.filter((_, idx) => idx !== i))}
                         className="text-xs text-muted-foreground hover:text-destructive"
                       >
-                        Remove
+                        Remover
                       </button>
                     )}
                   </div>
@@ -511,7 +511,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                 ) : isScheduled ? (
                   "Agendar"
                 ) : (
-                  "Post"
+                  "Publicar"
                 )}
               </Button>
             </div>
