@@ -1,5 +1,9 @@
-import { auth } from "@/lib/auth"
+import NextAuth from "next-auth"
+import authConfig from "@/auth.config"
 import { NextResponse } from "next/server"
+
+// Keep the Edge middleware lightweight: no Prisma or password-hashing imports.
+const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
   const { pathname } = req.nextUrl
@@ -10,7 +14,6 @@ export default auth((req) => {
 
   if (!isAuthenticated && !isPublicPath) {
     const loginUrl = new URL("/login", req.url)
-    // Only allow relative paths as callback to prevent open redirect
     if (pathname.startsWith("/") && !pathname.startsWith("//")) {
       loginUrl.searchParams.set("callbackUrl", pathname)
     }
