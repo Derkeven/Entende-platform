@@ -22,7 +22,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      {!session && <div className="border-b border-[#e7d9d1] bg-[#fff8f2] px-4 py-2.5 text-[#51444a]"><div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs"><span>Estás a explorar o Dorvan como visitante. Para participar, cria uma conta.</span><Link href="/register" className="font-bold text-[#bd6263] underline underline-offset-2">Criar conta</Link><Link href="/login" className="font-semibold text-[#80666a]">Entrar</Link></div></div>}
+      {!session && <div className="border-b border-[#e7d9d1] bg-[#fff8f2] px-4 py-2.5 text-[#51444a]"><div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs"><span>Estás a explorar o Fala! como visitante. Para participar, cria uma conta.</span><Link href="/register" className="font-bold text-[#bd6263] underline underline-offset-2">Criar conta</Link><Link href="/login" className="font-semibold text-[#80666a]">Entrar</Link></div></div>}
 
       <div className="mx-auto max-w-[1280px] flex">
         <LeftSidebar onCompose={() => setComposing(true)} />
