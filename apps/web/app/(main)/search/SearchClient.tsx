@@ -203,7 +203,7 @@ function PersonalizedPosts() {
       </div>
       {posts.length ? (
         <div className="rounded-xl border bg-card divide-y">
-          {posts.map((post) => <PostCard key={post.id} post={post} />)}
+          {posts.map((post) => <PostCard key={post.id} post={{ ...post, parentPost: null }} />)}
         </div>
       ) : (
         <div className="py-12 text-center space-y-2">
