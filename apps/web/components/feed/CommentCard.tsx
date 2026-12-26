@@ -70,7 +70,7 @@ export const CommentCard = memo(function CommentCard({ comment, onDeleted }: Com
   const toggleReaction = trpc.post.toggleCommentReaction.useMutation({
     onMutate: ({ reactionType: nextType }) => {
       const previous = { reactionType, reactionCounts, likeCount }
-      const next = reactionType === nextType ? null : nextType
+      const next = reactionType === nextType ? null : (nextType ?? null)
       setReactionCounts((current) => {
         const updated = { ...current }
         if (reactionType) updated[reactionType] = Math.max(0, (updated[reactionType] ?? 0) - 1)
