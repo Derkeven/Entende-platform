@@ -42,6 +42,7 @@ export default function PostsPage() {
   const { data: session } = useSession()
   const [tab, setTab] = useState<Tab>("for-you")
   const [promptIndex, setPromptIndex] = useState(0)
+  const [selectedSide, setSelectedSide] = useState<"A" | "B" | null>(null)
   const activeTab = TABS.find((item) => item.key === tab)!
   const prompt = PROMPTS[promptIndex]
 
@@ -100,11 +101,11 @@ export default function PostsPage() {
                 </div>
               </div>
               <div className="mt-5 flex items-center justify-between gap-2 border-t border-border/70 pt-4">
-                <button type="button" onClick={() => setPromptIndex((value) => (value + 1) % PROMPTS.length)} className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition hover:text-foreground">
+                <button type="button" onClick={() => { setPromptIndex((value) => (value + 1) % PROMPTS.length); setSelectedSide(null) }} className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition hover:text-foreground">
                   <RefreshCw className="h-3.5 w-3.5" /> Outra pergunta
                 </button>
                 <Link href={`/search?q=${encodeURIComponent(prompt.question)}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
-                  Encontrar conversas <ArrowUpRight className="h-3.5 w-3.5" />
+                  Explorar argumentos <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">Uma boa discussão começa por ouvir argumentos diferentes. Não precisas de vencer a conversa para aprender com ela.</p>
