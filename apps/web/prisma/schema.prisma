@@ -33,6 +33,7 @@ model User {
   followerMilestones Int  @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  lastSeenAt    DateTime?
 
   // Auth.js required relations
   accounts Account[]
@@ -446,6 +447,7 @@ model Notification {
 }
 
 enum NotificationType {
+  POST_PUBLISHED
   FOLLOW
   LIKE_POST
   LIKE_COMMENT
