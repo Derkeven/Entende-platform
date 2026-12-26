@@ -14,11 +14,11 @@ export function formatRelativeTime(date: Date | string): string {
   const diffHours = Math.floor(diffMins / 60)
   const diffDays = Math.floor(diffHours / 24)
 
-  if (diffSecs < 60) return "just now"
-  if (diffMins < 60) return `${diffMins}m`
-  if (diffHours < 24) return `${diffHours}h`
-  if (diffDays < 7) return `${diffDays}d`
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  if (diffSecs < 60) return "agora"
+  if (diffMins < 60) return `${diffMins} min`
+  if (diffHours < 24) return `${diffHours} h`
+  if (diffDays < 7) return `${diffDays} d`
+  return d.toLocaleDateString("pt-PT", { day: "numeric", month: "short" })
 }
 
 export function extractHashtags(text: string): string[] {
