@@ -34,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Entende — Ideias em movimento",
-    description: "Um espaço para pensar, debater e descobrir outras perspetivas.",
+    title: "Verdes — ideias em movimento",
+    description: "A comunidade de Me Façam Entender para partilhar ideias e descobrir outras perspetivas.",
   },
   robots: {
     index: true,
