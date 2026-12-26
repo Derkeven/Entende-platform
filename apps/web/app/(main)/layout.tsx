@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import dynamic from "next/dynamic"
@@ -18,6 +19,8 @@ const ComposeModal = dynamic(
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [composing, setComposing] = useState(false)
   const { data: session } = useSession()
+  const pathname = usePathname()
+  const isMessaging = pathname === "/messages" || pathname.startsWith("/messages/")
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,7 +38,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* Mobile FAB compose */}
-      {session && <button
+      {session && !isMessaging && <button
         onClick={() => setComposing(true)}
         aria-label="Publicar uma ideia"
         className="fixed bottom-20 right-4 z-50 md:hidden h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 flex items-center justify-center hover:shadow-xl active:scale-95 transition-all"
