@@ -86,7 +86,7 @@ export function CommentComposer({
           disabled={!content.trim() || addComment.isPending}
           onClick={submit}
         >
-          {addComment.isPending ? <Loader2 className="h-3 w-3 animate-spin" />  : "Enviar"}
+          {addComment.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : "Enviar"}
         </Button>
       </div>
     </div>
