@@ -218,7 +218,7 @@ function ReactionButton({
     >
       {showPicker && !disabled && (
         <div
-          className="absolute bottom-full left-0 z-50 mb-3 w-[min( min(92vw, 430px), 430px)] rounded-2xl border border-border/80 bg-popover/95 p-2.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150"
+          className="absolute bottom-full left-0 z-50 mb-3 w-[min(92vw,430px)] rounded-2xl border border-border/80 bg-popover/95 p-2.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150"
           onMouseEnter={openPicker}
           onMouseLeave={closePicker}
         >
@@ -268,13 +268,7 @@ function ReactionButton({
             ? "bg-primary/10 text-primary"
             : "text-muted-foreground hover:bg-accent hover:text-primary"
         )}
-        onClick={() => {
-          if (isLiked && reactionType) {
-            onReact(reactionType as ReactionType)
-          } else {
-            setShowPicker((value) => !value)
-          }
-        }}
+        onClick={() => setShowPicker((value) => !value)}
         disabled={disabled}
       >
         <span className={cn("text-[19px] leading-none", isLiked && "animate-in zoom-in-50 duration-200")}>
