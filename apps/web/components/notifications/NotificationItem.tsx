@@ -20,16 +20,16 @@ const NOTIFICATION_ICONS: Record<string, React.ReactNode> = {
 }
 
 const NOTIFICATION_MESSAGES: Record<string, string> = {
-  FOLLOW: "started following you",
-  FRIEND_REQUEST: "sent you a friend request",
-  FRIEND_ACCEPTED: "accepted your friend request",
-  LIKE_POST: "liked your post",
-  LIKE_COMMENT: "liked your comment",
-  COMMENT: "commented on your post",
-  REPLY: "replied to your comment",
-  MENTION_POST: "mentioned you in a post",
-  MENTION_COMMENT: "mentioned you in a comment",
-  SHARE: "shared your post",
+  FOLLOW: "começou a seguir-te",
+  FRIEND_REQUEST: "enviou-te um pedido de amizade",
+  FRIEND_ACCEPTED: "aceitou o teu pedido de amizade",
+  LIKE_POST: "destacou a tua publicação",
+  LIKE_COMMENT: "reagiu ao teu comentário",
+  COMMENT: "comentou a tua publicação",
+  REPLY: "respondeu ao teu comentário",
+  MENTION_POST: "mencionou-te numa publicação",
+  MENTION_COMMENT: "mencionou-te num comentário",
+  SHARE: "partilhou a tua publicação",
 }
 
 interface NotificationItemProps {
@@ -86,8 +86,8 @@ export function NotificationItem({ notification, onRead }: NotificationItemProps
 
       <div className="min-w-0 flex-1">
         <p className="text-sm">
-          <span className="font-medium">{actor?.name ?? "Someone"}</span>{" "}
-          <span className="text-muted-foreground">{NOTIFICATION_MESSAGES[type] ?? "interacted with you"}</span>
+          <span className="font-medium">{actor?.name ?? "Alguém"}</span>{" "}
+          <span className="text-muted-foreground">{NOTIFICATION_MESSAGES[type] ?? "interagiu contigo"}</span>
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">{formatRelativeTime(createdAt)}</p>
       </div>
