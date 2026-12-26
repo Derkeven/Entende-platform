@@ -1,50 +1,53 @@
-# Fala!
+# Fala! — ideias em movimento
 
-**Ideias em movimento. Conversas com propósito.**
+**Uma plataforma social para conversar, publicar ideias e debater com propósito.**
 
-**Fala!** é uma plataforma social para partilhar ideias, participar em conversas, conhecer outras perspetivas e transformar curiosidade em debate. É o espaço comunitário do universo **Me Faça Entender**, mas tem identidade, navegação e experiência próprias.
+Fala! é o espaço de comunidade do universo **Me Faça Entender**. Aqui, as pessoas podem partilhar pensamentos, descobrir outras perspetivas, participar em debates e construir conversas que continuam para além de uma publicação.
 
-Enquanto o Me Faça Entender explica e organiza conhecimento, o Fala! dá às pessoas espaço para questionar, responder, discordar com respeito e construir conversas que merecem continuar.
+O Fala! é um produto independente: tem identidade, navegação e experiência próprias. O Me Faça Entender mantém-se como a plataforma de conhecimento, explicações e descoberta; o Fala! é o lugar onde as ideias se transformam em conversas.
 
-## O que encontras no Fala!
+## O que é o Fala!
 
-- **Feed de ideias:** publicações e conversas recomendadas, com uma área para acompanhar as pessoas que escolheste.
-- **Publicações:** partilha texto, imagens, ligações e ideias com a comunidade.
-- **Comentários e respostas:** conversas encadeadas para desenvolver argumentos e continuar o diálogo.
-- **Reações e partilhas:** formas próprias de reagir, guardar e divulgar publicações.
-- **Perfis e relações:** acompanha pessoas, descobre novos participantes e gere a tua presença.
-- **Explorar e tendências:** pesquisa temas, pessoas e conversas em destaque.
-- **Debates:** perguntas organizadas por temas para comparar perspetivas e iniciar discussões.
-- **Experiência de visitante:** durante o período inicial de acesso público, visitantes podem consultar conteúdos públicos; participar exige uma conta.
+Uma rede social centrada em ideias — não apenas num feed de publicações. A experiência combina:
 
-## Debates: visão do produto
+- **Feed e publicações:** partilhar textos, imagens, ligações, perguntas e sondagens.
+- **Conversas:** comentários, respostas encadeadas, reações, partilhas e conteúdos guardados.
+- **Debates:** explorar temas, apresentar posições diferentes e conversar com regras claras.
+- **Comunidade:** seguir pessoas, descobrir perfis, temas em destaque e tendências.
+- **Mensagens e notificações:** acompanhar respostas e conversas relevantes.
+- **Biblioteca pessoal:** organizar livros, filmes e séries, lugares e objetivos no perfil.
+- **Pesquisa e descoberta:** encontrar pessoas, publicações, hashtags e assuntos.
 
-O Fala! está a evoluir para ser também um espaço de debates estruturados. A visão inclui sessões públicas ou privadas, posições e participantes, pedidos para falar, turnos cronometrados, moderação, perguntas da audiência, transcrições e sínteses dos argumentos.
+## Acesso e participação
 
-Os formatos de debate em direto por áudio/vídeo e as ferramentas avançadas de moderação são objetivos de desenvolvimento; não devem ser confundidos com funcionalidades já disponíveis em produção.
+A experiência pública pode permitir leitura e descoberta sem conta durante o período inicial de lançamento. As ações de participação — publicar, comentar, reagir, guardar e enviar mensagens — exigem uma conta e sessão autenticada. O modo de visitante não deve permitir contornar essas restrições.
 
 ## Relação com Me Faça Entender
 
-- **Me Faça Entender:** aprendizagem, explicações, artigos, curiosidades e descoberta.
-- **Fala!:** comunidade, publicações, comentários, reações, partilha e debates.
-- Os dois projectos podem encaminhar pessoas e conteúdos entre si, mantendo experiências e identidades próprias.
+- **Me Faça Entender:** explica temas, publica conteúdos educativos e ajuda a compreender o mundo.
+- **Fala!:** recebe as conversas, opiniões, publicações e debates que nascem dessas ideias.
 
-Site principal: https://me-faca-entender.vercel.app
+Os dois produtos podem encaminhar utilizadores um para o outro, mas não devem parecer a mesma aplicação nem partilhar automaticamente a mesma identidade visual.
 
 ## Tecnologia
 
-O projecto é construído com:
-
 - Next.js 15 e React
 - TypeScript
-- tRPC e Zod para APIs e validação
-- Prisma e PostgreSQL para dados
-- NextAuth para autenticação
+- tRPC
+- Prisma e PostgreSQL
+- pgvector para pesquisa semântica
 - Redis e BullMQ para filas e tarefas em segundo plano
 - Socket.IO para funcionalidades em tempo real
-- Tailwind CSS e componentes de interface acessíveis
+- NextAuth para autenticação
 
-A aplicação web está preparada para publicação na Vercel. Alguns serviços externos — por exemplo, armazenamento de imagens, mapas, email e integrações de autenticação — dependem das respectivas credenciais e configuração.
+## Estrutura do repositório
+
+```text
+apps/web/             Aplicação web Next.js
+apps/socket-server/   Serviço de comunicação em tempo real
+deployment/           Configuração de execução com Docker
+e2e/                  Testes de ponta a ponta
+```
 
 ## Desenvolvimento local
 
@@ -55,53 +58,21 @@ git clone https://github.com/Derkeven/Entende-platform.git
 cd Entende-platform
 pnpm install
 cp .env.example apps/web/.env.local
-```
-
-Configura as variáveis necessárias no ficheiro de ambiente e inicia os serviços de base de dados/cache definidos pelo projecto. Depois:
-
-```bash
-pnpm db:push
-pnpm db:seed
+docker compose up -d
+pnpm db:migrate
 pnpm dev
 ```
 
-A aplicação web fica disponível em http://localhost:3000.
+Consulta `SETUP.md` e os ficheiros de configuração para preparar as variáveis de ambiente e serviços opcionais. Nunca publiques chaves, palavras-passe ou ficheiros `.env` no GitHub.
 
-## Comandos úteis
+## Princípios do produto
 
-```bash
-pnpm dev
-pnpm build
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:e2e
-pnpm db:studio
-```
+1. Conversas respeitosas, mesmo quando há discordância.
+2. Controlo do utilizador sobre o que publica e partilha.
+3. Moderação e ferramentas de denúncia para proteger a comunidade.
+4. Acessibilidade, desempenho e boa experiência em telemóvel.
+5. Funcionalidades essenciais sem dependência obrigatória de serviços pagos; integrações externas devem ser opcionais e avaliadas antes de serem ativadas.
 
-## Estrutura principal
+## Estado
 
-```
-apps/web/             Aplicação Next.js
-  app/                Páginas e rotas
-  components/         Componentes de interface
-  lib/                Autenticação, dados e utilitários
-  server/             Routers, serviços, eventos e tarefas
-  prisma/             Modelo de dados e seed
-apps/socket-server/   Serviço de comunicação em tempo real
-deployment/           Configuração de execução com Docker
-docs/                 Documentação do produto e arquitectura
-e2e/                  Testes de ponta a ponta
-```
-
-## Princípios
-
-1. Conversas com respeito, mesmo quando há desacordo.
-2. Descoberta aberta, sem prender as pessoas a bolhas.
-3. Privacidade, segurança e moderação responsável.
-4. Transparência sobre o que já funciona e o que ainda está em desenvolvimento.
-5. Uma experiência rápida, acessível e pensada também para telemóveis.
-
-## Estado do projecto
-
-O Fala! encontra-se em desenvolvimento activo. A interface, a experiência de participação e o sistema de debates continuam a ser refinados. A identidade visual final será aplicada numa etapa própria, a partir do design aprovado.
+Projeto em desenvolvimento. O nome público passa a ser **Fala!**. A identidade visual definitiva será aplicada depois de aprovada a referência de design final.
