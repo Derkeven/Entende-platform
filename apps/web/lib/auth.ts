@@ -1,4 +1,5 @@
 import NextAuth from "next-auth"
+import authConfig from "@/auth.config"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import Google from "next-auth/providers/google"
 import GitHub from "next-auth/providers/github"
@@ -8,24 +9,8 @@ import { db } from "@/lib/db"
 import { loginSchema } from "@/lib/validators/auth"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(db),
-  session: { strategy: "jwt" },
-  trustHost: true,
-  pages: {
-    signIn: "/login",
-    error: "/login",
-  },
-  cookies: {
-    csrfToken: {
-      name: process.env.NEXTAUTH_URL?.startsWith("https") ? "__Host-next-auth.csrf-token" : "next-auth.csrf-token",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: !!process.env.NEXTAUTH_URL?.startsWith("https"),
-      },
-    },
-  },
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
