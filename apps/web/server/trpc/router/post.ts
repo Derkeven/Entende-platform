@@ -422,7 +422,7 @@ export const postRouter = router({
   toggleLike: authedProcedure
     .input(z.object({
       postId: z.string(),
-      reactionType: z.enum(["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS"]).default("LIKE"),
+      reactionType: z.enum(["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS", "DESTAQUE", "AGRADECER", "REFLETIR", "APOIAR", "IRONIA", "DISCORDAR", "INDICAR", "APLAUSO"]).default("LIKE"),
     }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id
@@ -543,7 +543,7 @@ export const postRouter = router({
   toggleCommentReaction: authedProcedure
     .input(z.object({
       commentId: z.string(),
-      reactionType: z.enum(["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS"]).default("LIKE"),
+      reactionType: z.enum(["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL", "CURIOUS", "DESTAQUE", "AGRADECER", "REFLETIR", "APOIAR", "IRONIA", "DISCORDAR", "INDICAR", "APLAUSO"]).default("LIKE"),
     }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id
