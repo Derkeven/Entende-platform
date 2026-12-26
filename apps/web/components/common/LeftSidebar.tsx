@@ -87,7 +87,7 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
     <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-16 shrink-0 flex-col border-r border-border/70 bg-background/80 md:flex lg:w-64">
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-5 lg:px-3">
         <div className="mb-4 hidden px-3 lg:block">
-          <p className="entende-eyebrow">VERDES · ME FAÇAM ENTENDER</p>
+          <p className="entende-eyebrow">DORVAN · ME FAÇA ENTENDER</p>
           <p className="mt-1 text-xs text-muted-foreground">O teu espaço de ideias</p>
         </div>
         {navItems.map(navLink)}
