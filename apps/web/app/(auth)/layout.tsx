@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <header className="flex items-center justify-between">
           <DorvanBrand />
-          <span className="hidden rounded-full border border-[#eaded6] bg-white/65 px-4 py-2 text-[11px] font-medium text-[#8a7772] sm:inline-flex">Um espaço para boas conversas</span>
+          <span className="hidden rounded-full border border-[#eaded6] bg-white/65 px-4 py-2 text-[11px] font-medium text-[#8a7772] sm:inline-flex">Um espaço para partilhar e descobrir</span>
         </header>
         <div className="grid flex-1 items-center gap-8 lg:grid-cols-[1fr_440px] lg:gap-16">
           <section className="hidden max-w-xl py-12 lg:block">
