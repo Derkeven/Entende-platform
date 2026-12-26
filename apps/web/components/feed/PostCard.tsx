@@ -97,6 +97,7 @@ interface Post {
   isShared: boolean
   isBookmarked?: boolean
   reactionType?: string | null
+  reactionCounts?: Record<string, number>
   viewCount?: number
   isPinned?: boolean
   scheduledAt?: Date | string | null
@@ -180,12 +181,14 @@ function ReactionButton({
   isLiked,
   likeCount,
   reactionType,
+  reactionCounts,
   onReact,
   disabled,
 }: {
   isLiked: boolean
   likeCount: number
   reactionType: string | null
+  reactionCounts?: Record<string, number>
   onReact: (type: ReactionType) => void
   disabled: boolean
 }) {
@@ -251,6 +254,11 @@ function ReactionButton({
                   <span className="w-full truncate text-center text-[9px] font-semibold text-muted-foreground group-hover:text-foreground">
                     {item.label}
                   </span>
+                  {(reactionCounts?.[item.type] ?? 0) > 0 && (
+                    <span className="text-[9px] tabular-nums text-muted-foreground/80">
+                      {reactionCounts?.[item.type]}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -509,6 +517,7 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
           isLiked={isLiked}
           likeCount={likeCount}
           reactionType={reactionType}
+          reactionCounts={post.reactionCounts}
           onReact={(type) => session && toggleLike.mutate({ postId: post.id, reactionType: type })}
           disabled={!session}
         />
