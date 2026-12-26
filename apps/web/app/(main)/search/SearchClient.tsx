@@ -180,22 +180,36 @@ function PostsTab({ query }: { query: string }) {
   const isHashtag = query.startsWith("#")
   const q = isHashtag ? query.slice(1) : query
 
-  if (!q) {
-    return (
-      <div className="py-16 text-center space-y-2">
-        <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-          <Search className="h-6 w-6 text-primary" />
-        </div>
-        <p className="text-sm font-medium">Pesquisa publicações por assunto</p>
-        <p className="text-xs text-muted-foreground">or use <span className="font-mono">#hashtag</span> to find posts by tag</p>
-      </div>
-    )
-  }
+  if (!q) return <PersonalizedPosts />
 
   if (isHashtag) return <HashtagPostFeed tag={q} />
   return <KeywordPostFeed q={q} />
 }
 
+function PersonalizedPosts() {
+  const { data, isLoading } = trpc.search.personalizedPosts.useQuery({ limit: 12 }, { staleTime: 60_000 })
+  if (isLoading) return <div className="rounded-xl border bg-card divide-y"><PostCardSkeleton /><PostCardSkeleton /></div>
+  const posts = data?.posts ?? []
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="text-sm font-semibold">Sugestões para ti</h3>
+        <p className="text-xs text-muted-foreground">Ajustadas com base nas tuas pesquisas privadas e nos teus interesses.</p>
+      </div>
+      {posts.length ? (
+        <div className="rounded-xl border bg-card divide-y">
+          {posts.map((post) => <PostCard key={post.id} post={post} />)}
+        </div>
+      ) : (
+        <div className="py-12 text-center space-y-2">
+          <Search className="mx-auto h-6 w-6 text-muted-foreground" />
+          <p className="text-sm font-medium">Começa por pesquisar um assunto</p>
+          <p className="text-xs text-muted-foreground">À medida que exploras o Fala!, vamos ajustar estas sugestões aos teus interesses.</p>
+        </div>
+      )}
+    </section>
+  )
+}
 function KeywordPostFeed({ q }: { q: string }) {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     trpc.post.search.useInfiniteQuery(
