@@ -90,7 +90,7 @@ export default function PostsPage() {
         </div>
       </header>
 
-      <section className="border-b border-border/70 py-4">
+      <section className="border-b border-border/70 bg-card/70 px-5 py-3 md:px-8">\n        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">\n          <p className="text-xs text-muted-foreground">Verdes faz parte do universo <strong className="font-semibold text-foreground">Me Faça Entender</strong>.</p>\n          <a href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender-me-facam.vercel.app"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-75">Conhecer o projeto principal <ArrowUpRight className="h-3.5 w-3.5" /></a>\n        </div>\n      </section>\n\n      <section className="border-b border-border/70 py-4">
         <div className="mb-3 flex items-center justify-between px-5 md:px-8">
           <div>
             <p className="text-sm font-semibold">Acontece agora</p>
