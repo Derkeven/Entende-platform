@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
 import { PostCardSkeleton } from "@/components/ui/skeleton"
 
-export default function BookmarksPage() {
+export default function GuardadosPage() {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    trpc.post.getBookmarks.useInfiniteQuery(
+    trpc.post.getGuardados.useInfiniteQuery(
       { limit: 20 },
       { getNextPageParam: (last) => last.nextCursor }
     )
@@ -20,7 +20,7 @@ export default function BookmarksPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2 pb-1">
         <Bookmark className="h-5 w-5" />
-        <h1 className="text-xl font-bold">Bookmarks</h1>
+        <h1 className="text-xl font-bold">Guardados</h1>
       </div>
 
       {isLoading ? (
@@ -35,8 +35,8 @@ export default function BookmarksPage() {
             <Bookmark className="h-7 w-7 text-primary" />
           </div>
           <div>
-            <p className="font-medium">No bookmarks yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Save posts you want to read later</p>
+            <p className="font-medium">Ainda não guardaste publicações</p>
+            <p className="text-sm text-muted-foreground mt-1">Guarda ideias para voltares a elas mais tarde</p>
           </div>
         </div>
       ) : (
