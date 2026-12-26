@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { FalaBrand } from "@/components/brand/FalaBrand"
+import { FalaBrand } from "@/components/brand/DorvanBrand"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -31,7 +31,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="dorvan-auth-card w-full border-0 shadow-none">
+    <Card className="fala-auth-card w-full border-0 shadow-none">
       <CardHeader className="space-y-3 px-7 pb-5 pt-8 sm:px-9">
         <div className="mb-2 lg:hidden"><FalaBrand compact /></div>
         <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#c06e67]">Que bom ter-te de volta</p>
@@ -44,15 +44,15 @@ export default function LoginPage() {
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <div className="space-y-2">
             <Label htmlFor="email">Endereço de e-mail</Label>
-            <Input id="email" type="email" autoComplete="email" placeholder="nome@exemplo.com" className="dorvan-auth-input" {...register("email")} />
+            <Input id="email" type="email" autoComplete="email" placeholder="nome@exemplo.com" className="fala-auth-input" {...register("email")} />
             {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between"><Label htmlFor="password">Palavra-passe</Label></div>
-            <Input id="password" type="password" autoComplete="current-password" placeholder="A tua palavra-passe" className="dorvan-auth-input" {...register("password")} />
+            <Input id="password" type="password" autoComplete="current-password" placeholder="A tua palavra-passe" className="fala-auth-input" {...register("password")} />
             {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
           </div>
-          <Button type="submit" className="dorvan-auth-submit w-full" disabled={isSubmitting}>{isSubmitting ? "A entrar..." : "Entrar na comunidade"}</Button>
+          <Button type="submit" className="fala-auth-submit w-full" disabled={isSubmitting}>{isSubmitting ? "A entrar..." : "Entrar na comunidade"}</Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-8 pt-3 sm:px-9">
