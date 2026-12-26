@@ -269,7 +269,7 @@ function ReactionButton({
 
       <button
         type="button"
-        aria-label={isLiked ? `Alterar reação: ${activeLabel}` : "Escolher reação"}
+        aria-label={isLiked ? `Remover ou alterar reação: ${activeLabel}` : "Aplicar reação Destaque"}
         aria-expanded={showPicker}
         className={cn(
           "flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-all duration-200 active:scale-95",
