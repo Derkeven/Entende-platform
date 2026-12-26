@@ -88,6 +88,7 @@ model User {
 
   // Saved searches
   savedSearches SavedSearch[]
+  searchHistory SearchHistory[]
 
   // Close Friends
   closeFriendsGiven    CloseFriend[] @relation("CloseFriendGiver")
@@ -1013,4 +1014,19 @@ model PostImpression {
   @@unique([postId, viewerId])
   @@index([postId, createdAt(sort: Desc)])
   @@map("post_impressions")
+}
+
+
+// Private search history — visible only to its owner
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  tab       String   @default("people")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("search_history")
 }
