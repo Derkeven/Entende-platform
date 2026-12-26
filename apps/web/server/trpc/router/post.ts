@@ -665,7 +665,7 @@ export const postRouter = router({
         include: {
           author: { select: { id: true, name: true, username: true, avatarUrl: true } },
           _count: { select: { likes: true, replies: true } },
-          likes: { where: { userId }, select: { id: true }, take: 1 },
+          likes: { where: { userId }, select: { id: true, reactionType: true }, take: 1 },
         },
         orderBy,
         take: input.limit + 1,
