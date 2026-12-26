@@ -69,50 +69,50 @@ describe("formatRelativeTime", () => {
   it("returns 'just now' for times under 60 seconds ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T12:00:30Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("just now")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("agora")
   })
 
   it("returns minutes for 1–59 minutes ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T12:30:00Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("30m")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("30 min")
   })
 
   it("returns hours for 1–23 hours ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T15:00:00Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("3h")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("3 h")
   })
 
   it("returns days for 1–6 days ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-04T12:00:00Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("3d")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("3 d")
   })
 
   it("returns a formatted date for 7+ days ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-20T12:00:00Z"))
     const result = formatRelativeTime(new Date("2024-06-01T12:00:00Z"))
-    expect(result).toMatch(/Jun/)
     expect(result).toMatch(/1/)
+    expect(result).toMatch(/06|Jun/i)
   })
 
   it("accepts a string date input", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T12:00:30Z"))
-    expect(formatRelativeTime("2024-06-01T12:00:00Z")).toBe("just now")
+    expect(formatRelativeTime("2024-06-01T12:00:00Z")).toBe("agora")
   })
 
   it("returns exactly '1m' for exactly 60 seconds ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T12:01:00Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("1m")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("1 min")
   })
 
   it("returns exactly '1h' for exactly 60 minutes ago", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2024-06-01T13:00:00Z"))
-    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("1h")
+    expect(formatRelativeTime(new Date("2024-06-01T12:00:00Z"))).toBe("1 h")
   })
 })
