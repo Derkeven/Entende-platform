@@ -393,7 +393,7 @@ export function ProfileClient({ username }: { username: string }) {
                 {hasMoreFollowers && (
                   <div className="flex justify-center pt-2">
                     <Button variant="ghost" size="sm" onClick={() => fetchMoreFollowers()} disabled={isFetchingMoreFollowers} className="text-primary">
-                      {isFetchingMoreFollowers ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                      {isFetchingMoreFollowers ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
                     </Button>
                   </div>
                 )}
@@ -418,7 +418,7 @@ export function ProfileClient({ username }: { username: string }) {
                 </div>
                 <p className="font-medium">Ainda não acompanhas ninguém</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Discover people to follow!" : `@${username} isn't following anyone yet.`}
+                  {isCurrentUser ? "Descobre pessoas para acompanhar!" : `@${username} ainda não acompanha ninguém.`}
                 </p>
               </div>
             ) : (
