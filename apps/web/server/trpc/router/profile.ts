@@ -79,7 +79,7 @@ export const profileRouter = router({
 
   // ─── Formação académica ────────────────────────────────────────────────
 
-  getFormação académicas: publicProcedure
+  getEducations: publicProcedure
     .input(z.object({ userId: z.string() }))
     .query(({ ctx, input }) =>
       ctx.db.education.findMany({
@@ -88,7 +88,7 @@ export const profileRouter = router({
       })
     ),
 
-  addFormação académica: authedProcedure
+  addEducation: authedProcedure
     .input(
       z.object({
         school: z.string().min(1).max(100),
@@ -102,7 +102,7 @@ export const profileRouter = router({
       ctx.db.education.create({ data: { userId: ctx.session.user.id, ...input } })
     ),
 
-  updateFormação académica: authedProcedure
+  updateEducation: authedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -120,7 +120,7 @@ export const profileRouter = router({
       return ctx.db.education.update({ where: { id }, data: rest })
     }),
 
-  deleteFormação académica: authedProcedure
+  deleteEducation: authedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const edu = await ctx.db.education.findUnique({ where: { id: input.id } })
