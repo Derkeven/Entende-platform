@@ -16,14 +16,14 @@
     --card-foreground: 0 0% 9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 9%;
-    --primary: 354 78% 52%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 47 94% 54%;
+    --primary-foreground: 224 54% 15%;
     --secondary: 0 0% 94%;
     --secondary-foreground: 0 0% 12%;
     --muted: 0 0% 95%;
     --muted-foreground: 0 0% 42%;
-    --accent: 354 65% 95%;
-    --accent-foreground: 354 75% 34%;
+    --accent: 47 100% 92%;
+    --accent-foreground: 224 54% 20%;
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 88%;
@@ -46,13 +46,13 @@
     --card-foreground: 0 0% 96%;
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 96%;
-    --primary: 354 82% 61%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 47 94% 58%;
+    --primary-foreground: 224 54% 15%;
     --secondary: 0 0% 16%;
     --secondary-foreground: 0 0% 96%;
     --muted: 0 0% 14%;
     --muted-foreground: 0 0% 68%;
-    --accent: 354 32% 18%;
+    --accent: 47 35% 18%;
     --accent-foreground: 0 0% 96%;
     --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 100%;
@@ -201,13 +201,25 @@ main a,main button{touch-action:manipulation}
 }
 
 
-.fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(225,35,52,.10),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(0,0,0,.05),transparent 34%),#fafafa}
-.fala-auth-card{overflow:hidden;border-radius:28px!important;background:rgba(255,255,255,.86)!important;box-shadow:0 28px 90px rgba(65,45,45,.10)!important;backdrop-filter:blur(18px)}
-.fala-auth-input{height:48px;border-radius:13px!important;border-color:#e8ddd5!important;background:#fffdfa!important;color:#302a30!important;box-shadow:none!important}
-.fala-auth-input:focus{border-color:#d68178!important;box-shadow:0 0 0 3px rgba(214,129,120,.13)!important}
-.fala-auth-submit{height:49px;border-radius:14px!important;background:#df2638!important;color:white!important;font-weight:700!important;box-shadow:0 9px 22px rgba(223,38,56,.18)!important;transition:transform .2s,filter .2s}
+.fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(248,197,27,.16),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(0,0,0,.05),transparent 34%),#f7f8fb}
+.fala-auth-card{overflow:hidden;border-radius:28px!important;background:rgba(255,255,255,.86)!important;box-shadow:0 28px 90px rgba(17,27,58,.12)!important;backdrop-filter:blur(18px)}
+.fala-auth-input{height:48px;border-radius:13px!important;border-color:#e7e9ef!important;background:#ffffff!important;color:#111b3a!important;box-shadow:none!important}
+.fala-auth-input:focus{border-color:#d4a900!important;box-shadow:0 0 0 3px rgba(248,197,27,.22)!important}
+.fala-auth-submit{height:49px;border-radius:14px!important;background:#f8c51b!important;color:#111b3a!important;font-weight:700!important;box-shadow:0 9px 22px rgba(248,197,27,.18)!important;transition:transform .2s,filter .2s}
 .fala-auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
-.dark .fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(223,38,56,.18),transparent 34%),#090909}
+.dark .fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(248,197,27,.22),transparent 34%),#090909}
 .dark .fala-auth-card{background:rgba(38,34,40,.94)!important}
-.dark .fala-auth-input{background:#242128!important;border-color:#484047!important;color:#fff8f2!important}
+.dark .fala-auth-input{background:#171d2e!important;border-color:#424b61!important;color:#ffffff!important}
 @media(max-width:640px){.fala-auth-shell{padding-top:20px}.fala-auth-card{border-radius:23px!important}}
+
+
+/* Fala! — assinatura cinematográfica azul-marinho e amarelo */
+.cinematic-progress{position:fixed;inset:0 auto auto 0;width:100%;height:3px;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#111b3a 0%,#f8c51b 72%,#ffe58a 100%);z-index:9999;pointer-events:none;box-shadow:0 1px 12px rgba(248,197,27,.35)}
+main h1,main h2,main h3,main article,main section>div{will-change:transform}
+main article{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
+main article:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(17,27,58,.10)}
+.fala-auth-shell{background:radial-gradient(ellipse at 14% 12%,rgba(248,197,27,.16),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(17,27,58,.06),transparent 34%),#f7f8fb}
+.fala-auth-input:focus{border-color:#d4a900!important;box-shadow:0 0 0 3px rgba(248,197,27,.22)!important}
+.fala-auth-submit{background:#f8c51b!important;color:#111b3a!important;box-shadow:0 9px 22px rgba(248,197,27,.22)!important}
+.fala-auth-submit:hover{filter:brightness(1.04);transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.cinematic-progress{display:none}main article{transition:none!important}}

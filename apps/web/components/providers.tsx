@@ -7,6 +7,7 @@ import superjson from "superjson"
 import { SessionProvider } from "next-auth/react"
 import { ThemeProvider } from "next-themes"
 import { trpc } from "@/lib/trpc/client"
+import { CinematicMotion } from "@/components/ui/cinematic-motion"
 
 function getBaseUrl() {
   if (typeof window !== "undefined") return ""
@@ -43,7 +44,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <SessionProvider>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <trpc.Provider client={trpcClient} queryClient={queryClient}>
-          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          <QueryClientProvider client={queryClient}><CinematicMotion />{children}</QueryClientProvider>
         </trpc.Provider>
       </ThemeProvider>
     </SessionProvider>
