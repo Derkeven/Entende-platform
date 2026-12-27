@@ -92,11 +92,11 @@ export function ProfileClient({ username }: { username: string }) {
   }
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "posts", label: "Posts" },
-    { key: "professional", label: "Professional" },
-    { key: "followers", label: "Followers" },
-    { key: "following", label: "Following" },
+    { key: "overview", label: "Visão geral" },
+    { key: "posts", label: "Publicações" },
+    { key: "professional", label: "Profissional" },
+    { key: "followers", label: "Seguidores" },
+    { key: "following", label: "A seguir" },
   ]
 
   return (
@@ -124,7 +124,7 @@ export function ProfileClient({ username }: { username: string }) {
             {isCurrentUser ? (
               <Button variant="outline" size="sm" onClick={() => setShowEditModal(true)} className="gap-1.5 rounded-full">
                 <Pencil className="h-3.5 w-3.5" />
-                Edit profile
+                Editar perfil
               </Button>
             ) : (
               <>
@@ -165,7 +165,7 @@ export function ProfileClient({ username }: { username: string }) {
                           }}
                         >
                           <VolumeX className="h-4 w-4" />
-                          {blockStatus?.isMuted ? "Unmute" : "Mute"} @{user.username}
+                          {blockStatus?.isMuted ? "Reativar" : "Silenciar"} @{user.username}
                         </button>
                         <button
                           className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-destructive hover:bg-accent transition-colors"
@@ -179,7 +179,7 @@ export function ProfileClient({ username }: { username: string }) {
                           }}
                         >
                           <Ban className="h-4 w-4" />
-                          {blockStatus?.isBlocked ? "Unblock" : "Block"} @{user.username}
+                          {blockStatus?.isBlocked ? "Desbloquear" : "Bloquear"} @{user.username}
                         </button>
                       </div>
                     )}
@@ -225,22 +225,22 @@ export function ProfileClient({ username }: { username: string }) {
           )}
           <span className="flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            Joined {formatRelativeTime(user.createdAt)}
+            Entrou {formatRelativeTime(user.createdAt)}
           </span>
         </div>
 
         <div className="flex gap-4 mt-3 text-sm">
           <button onClick={() => setTab("following")} className={`hover:underline ${tab === "following" ? "font-semibold" : ""}`}>
             <span className="font-bold tabular-nums">{user._count.sentFollows}</span>{" "}
-            <span className="text-muted-foreground">Following</span>
+            <span className="text-muted-foreground">A seguir</span>
           </button>
           <button onClick={() => setTab("followers")} className={`hover:underline ${tab === "followers" ? "font-semibold" : ""}`}>
             <span className="font-bold tabular-nums">{user._count.receivedFollows}</span>{" "}
-            <span className="text-muted-foreground">Followers</span>
+            <span className="text-muted-foreground">Seguidores</span>
           </button>
           <span>
             <span className="font-bold tabular-nums">{user._count.posts}</span>{" "}
-            <span className="text-muted-foreground">Posts</span>
+            <span className="text-muted-foreground">Publicações</span>
           </span>
         </div>
       </div>
@@ -284,7 +284,7 @@ export function ProfileClient({ username }: { username: string }) {
               <div className="rounded-xl border bg-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Users className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold">Followed by people you follow</h3>
+                  <h3 className="text-sm font-semibold">Seguidores em comum</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {mutualFollowers.map((u) => (
@@ -332,9 +332,9 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Feather className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">No posts yet</p>
+                <p className="font-medium">Ainda não existem publicações</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Share your first thought!" : `@${username} hasn't posted yet.`}
+                  {isCurrentUser ? "Partilha a tua primeira ideia!" : `@${username} ainda não publicou nada.`}
                 </p>
               </div>
             ) : (
@@ -370,9 +370,9 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Users className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">No followers yet</p>
+                <p className="font-medium">Ainda não existem seguidores</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Share content to attract followers!" : `@${username} doesn't have followers yet.`}
+                  {isCurrentUser ? "Partilha ideias para atrair seguidores!" : `@${username} ainda não tem seguidores.`}
                 </p>
               </div>
             ) : (
@@ -393,7 +393,7 @@ export function ProfileClient({ username }: { username: string }) {
                 {hasMoreFollowers && (
                   <div className="flex justify-center pt-2">
                     <Button variant="ghost" size="sm" onClick={() => fetchMoreFollowers()} disabled={isFetchingMoreFollowers} className="text-primary">
-                      {isFetchingMoreFollowers ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                      {isFetchingMoreFollowers ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
                     </Button>
                   </div>
                 )}
@@ -416,9 +416,9 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <UserPlus className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">Not following anyone yet</p>
+                <p className="font-medium">Ainda não segue ninguém</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Discover people to follow!" : `@${username} isn't following anyone yet.`}
+                  {isCurrentUser ? "Descobre pessoas para acompanhar!" : `@${username} ainda não acompanha ninguém.`}
                 </p>
               </div>
             ) : (
@@ -439,7 +439,7 @@ export function ProfileClient({ username }: { username: string }) {
                 {hasMoreFollowing && (
                   <div className="flex justify-center pt-2">
                     <Button variant="ghost" size="sm" onClick={() => fetchMoreFollowing()} disabled={isFetchingMoreFollowing} className="text-primary">
-                      {isFetchingMoreFollowing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                      {isFetchingMoreFollowing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
                     </Button>
                   </div>
                 )}
