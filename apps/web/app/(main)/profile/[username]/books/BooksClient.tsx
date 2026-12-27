@@ -22,7 +22,7 @@ export function BooksClient({ username }: BooksClientProps) {
   }
 
   if (!user) {
-    return <p className="text-center text-muted-foreground py-12">User not found.</p>
+    return <p className="text-center text-muted-foreground py-12">Utilizador não encontrado.</p>
   }
 
   const isOwner = session?.user?.id === user.id
@@ -30,7 +30,7 @@ export function BooksClient({ username }: BooksClientProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">📚 {isOwner ? "My Books" : `${user.name}'s Books`}</h1>
+        <h1 className="text-xl font-bold">📚 {isOwner ? "Os meus livros" : `Livros de ${user.name}`}</h1>
       </div>
       <BookShelf userId={user.id} isOwner={isOwner} />
     </div>
