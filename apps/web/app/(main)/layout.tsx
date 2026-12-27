@@ -73,8 +73,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <div className="mx-auto max-w-[1280px] flex">
         <LeftSidebar onCompose={() => setComposing(true)} />
 
-        <main className="flex-1 min-w-0 min-h-[calc(100vh-3.5rem)] pb-20 md:pb-0">
-          {children}
+        <main className="fala-main-content flex-1 min-w-0 min-h-[calc(100vh-3.5rem)] pb-20 md:pb-0">
+          <div key={pathname} className="fala-page-transition">{children}</div>
         </main>
 
         {session && <RightSidebar />}
