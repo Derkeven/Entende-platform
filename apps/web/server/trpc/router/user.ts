@@ -285,18 +285,18 @@ export const userRouter = router({
     if (!user) throw new TRPCError({ code: "NOT_FOUND" })
 
     const checks = [
-      { label: "Bio",          done: !!user.bio },
-      { label: "Avatar",       done: !!user.avatarUrl },
-      { label: "Cover photo",  done: !!user.coverUrl },
-      { label: "Location",     done: !!user.location },
-      { label: "Website",      done: !!user.website },
-      { label: "Experience",   done: user.experiences.length > 0 },
-      { label: "Education",    done: user.educations.length > 0 },
-      { label: "Skills",       done: user.skills.length > 0 },
-      { label: "Books",        done: user.bookEntries.length > 0 },
-      { label: "Movies",       done: user.movieEntries.length > 0 },
-      { label: "Places",       done: user.places.length > 0 },
-      { label: "Goals",        done: user.goals.length > 0 },
+      { label: "Apresentação",          done: !!user.bio },
+      { label: "Fotografia de perfil",       done: !!user.avatarUrl },
+      { label: "Fotografia de capa",  done: !!user.coverUrl },
+      { label: "Localização",     done: !!user.location },
+      { label: "Site pessoal",      done: !!user.website },
+      { label: "Experiência profissional",   done: user.experiences.length > 0 },
+      { label: "Formação",    done: user.educations.length > 0 },
+      { label: "Competências",       done: user.skills.length > 0 },
+      { label: "Livros",        done: user.bookEntries.length > 0 },
+      { label: "Filmes",       done: user.movieEntries.length > 0 },
+      { label: "Lugares",       done: user.places.length > 0 },
+      { label: "Objetivos",        done: user.goals.length > 0 },
     ]
 
     const score = Math.round((checks.filter((c) => c.done).length / checks.length) * 100)
