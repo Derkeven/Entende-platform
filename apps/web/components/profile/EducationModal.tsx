@@ -62,18 +62,18 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 mx-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-lg">{isEdit ? "Edit Education" : "Add Education"}</h2>
+          <h2 className="font-semibold text-lg">{isEdit ? "Editar formação" : "Adicionar formação"}</h2>
           <button onClick={onClose}><X className="h-5 w-5 text-muted-foreground" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="text-sm font-medium">School *</label>
+            <label className="text-sm font-medium">Instituição *</label>
             <input
               type="text"
               value={form.school}
               onChange={(e) => setForm((f) => ({ ...f, school: e.target.value }))}
-              placeholder="e.g. MIT"
+              placeholder="Ex.: Universidade Agostinho Neto"
               className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               required
             />
@@ -81,22 +81,22 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium">Degree</label>
+              <label className="text-sm font-medium">Grau ou curso</label>
               <input
                 type="text"
                 value={form.degree}
                 onChange={(e) => setForm((f) => ({ ...f, degree: e.target.value }))}
-                placeholder="e.g. B.S."
+                placeholder="Ex.: Licenciatura"
                 className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Field of study</label>
+              <label className="text-sm font-medium">Área de estudo</label>
               <input
                 type="text"
                 value={form.field}
                 onChange={(e) => setForm((f) => ({ ...f, field: e.target.value }))}
-                placeholder="e.g. Computer Science"
+                placeholder="Ex.: Engenharia Informática"
                 className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -104,7 +104,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium">Start year *</label>
+              <label className="text-sm font-medium">Ano de início *</label>
               <input
                 type="number"
                 value={form.startYear}
@@ -116,7 +116,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
               />
             </div>
             <div>
-              <label className="text-sm font-medium">End year</label>
+              <label className="text-sm font-medium">Ano de conclusão</label>
               <input
                 type="number"
                 value={form.isCurrent ? "" : form.endYear}
@@ -136,14 +136,14 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
               onChange={(e) => setForm((f) => ({ ...f, isCurrent: e.target.checked }))}
               className="rounded"
             />
-            I currently study here
+            Ainda estudo aqui
           </label>
 
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
             <Button type="submit" className="flex-1" disabled={isPending}>
               {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEdit ? "Save" : "Add"}
+              {isEdit ? "Guardar" : "Adicionar"}
             </Button>
           </div>
         </form>
