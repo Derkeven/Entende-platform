@@ -5,7 +5,7 @@ import { GraduationCap, Plus, Pencil, Trash2 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
-import { EducationModal } from "./EducationModal"
+import { Formação académicaModal } from "./EducationModal"
 
 interface EducationSectionProps {
   userId: string
@@ -43,7 +43,7 @@ export function EducationSection({ userId }: EducationSectionProps) {
 
       {(!educations || educations.length === 0) ? (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? "Add your education background." : "No education listed."}
+          {isOwner ? "Adiciona a tua formação académica." : "Ainda não há formação indicada."}
         </p>
       ) : (
         <div className="space-y-4">
@@ -62,7 +62,7 @@ export function EducationSection({ userId }: EducationSectionProps) {
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {edu.startYear} – {edu.endYear ?? "Present"}
+                      {edu.startYear} – {edu.endYear ?? "Presente"}
                     </p>
                   </div>
                   {isOwner && (
