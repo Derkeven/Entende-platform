@@ -25,10 +25,10 @@ export default function RegisterPage() {
     try {
       await registerMutation.mutateAsync(data)
       const result = await signIn("credentials", { email: data.email, password: data.password, redirect: false })
-      if (result?.error) { setServerError("A conta foi criada. Entra agora com o teu e-mail e palavra-passe."); router.push("/login"); return }
+      if (result?.error) { setServerError("A conta foi criada. Entra agora com o teu e-mail e palavra-passe."); router.push("/login" + window.location.search); return }
       const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
       const destination = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/posts"
-      router.push(destination)
+      window.location.assign(destination)
       router.refresh()
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message) : ""
