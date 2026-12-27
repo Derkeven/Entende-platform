@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
 
-interface SkillsSectionProps {
+interface CompetênciasSectionProps {
   userId: string
 }
 
@@ -64,7 +64,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
             value={newSkill}
             onChange={(e) => setNewSkill(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd() }}
-            placeholder="e.g. React, Product Management"
+            placeholder="Ex.: Comunicação, programação, liderança"
             maxLength={50}
             className="flex-1 px-3 py-1.5 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             autoFocus
@@ -80,13 +80,13 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
 
       {(!skills || skills.length === 0) ? (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? "Add skills to let others endorse your expertise." : "No skills listed."}
+          {isOwner ? "Adiciona competências para que outras pessoas possam reconhecer o teu conhecimento." : "Ainda não foram indicadas competências."}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {skills.map((us) => {
             const endorseCount = us._count.endorsements
-            const didEndorse = us.endorsements.length > 0
+            const didReconhecer competência = us.endorsements.length > 0
             return (
               <div
                 key={us.id}
@@ -100,7 +100,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
                   <button
                     onClick={() => endorseSkill.mutate({ userSkillId: us.id })}
                     className={`ml-0.5 transition-colors ${didEndorse ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
-                    title={didEndorse ? "Remove endorsement" : "Endorse"}
+                    title={didEndorse ? "Retirar reconhecimento" : "Endorse"}
                   >
                     <ThumbsUp className="h-3 w-3" />
                   </button>
