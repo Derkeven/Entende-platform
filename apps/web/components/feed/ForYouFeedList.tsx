@@ -10,7 +10,7 @@ export function ForYouFeedList() {
   const { data, isLoading, isError, refetch, isFetching } =
     trpc.post.getForYouFeed.useQuery(
       { limit: 20 },
-      { staleTime: 60_000 }
+      { staleTime: 8_000, refetchInterval: 20_000, refetchIntervalInBackground: false }
     )
 
   if (isLoading) {

@@ -21,7 +21,7 @@ interface EditProfileModalProps {
 
 async function uploadToCloudinary(file: File): Promise<string> {
   const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
-  if (!sigRes.ok) throw new Error("Failed to get upload signature")
+  if (!sigRes.ok) throw new Error("Não foi possível preparar o envio da imagem.")
   const { signature, timestamp, cloudName, apiKey, folder } = await sigRes.json()
 
   const formData = new FormData()
@@ -35,7 +35,7 @@ async function uploadToCloudinary(file: File): Promise<string> {
     method: "POST",
     body: formData,
   })
-  if (!uploadRes.ok) throw new Error("Upload failed")
+  if (!uploadRes.ok) throw new Error("O envio da imagem falhou.")
   const { secure_url } = await uploadRes.json()
   return secure_url
 }
@@ -75,7 +75,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
       const url = await uploadToCloudinary(file)
       setForm((f) => ({ ...f, [type === "avatar" ? "avatarUrl" : "coverUrl"]: url }))
     } catch {
-      alert("Upload failed. Please try again.")
+      alert("O envio da imagem falhou.. Please try again.")
     } finally {
       setter(false)
     }
@@ -97,7 +97,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-background rounded-xl shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="font-semibold text-lg">Edit profile</h2>
+          <h2 className="font-semibold text-lg">Editar perfil</h2>
           <button onClick={onClose}><X className="h-5 w-5 text-muted-foreground" /></button>
         </div>
 
@@ -150,7 +150,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
                   : <Camera className="h-4 w-4 text-white" />}
               </button>
             </div>
-            <p className="text-sm text-muted-foreground">Click avatar to change photo</p>
+            <p className="text-sm text-muted-foreground">Toca na fotografia para a alterar.</p>
           </div>
           <input
             ref={avatarInputRef}
@@ -162,10 +162,10 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
 
           {/* Fields */}
           {[
-            { label: "Name *", key: "name", placeholder: "Your name", type: "text", required: true },
-            { label: "Bio", key: "bio", placeholder: "Tell people about yourself...", type: "textarea" },
-            { label: "Location", key: "location", placeholder: "e.g. New York, NY", type: "text" },
-            { label: "Website", key: "website", placeholder: "https://yoursite.com", type: "url" },
+            { label: "Nome *", key: "name", placeholder: "O teu nome", type: "text", required: true },
+            { label: "Apresentação", key: "bio", placeholder: "Conta um pouco sobre ti...", type: "textarea" },
+            { label: "Localização", key: "location", placeholder: "Ex.: Huambo, Angola", type: "text" },
+            { label: "Site", key: "website", placeholder: "https://oteusite.com", type: "url" },
           ].map(({ label, key, placeholder, type, required }) => (
             <div key={key}>
               <label className="text-sm font-medium">{label}</label>
@@ -192,10 +192,10 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
           ))}
 
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
             <Button type="submit" className="flex-1" disabled={updateProfile.isPending || uploadingAvatar || uploadingCover}>
               {updateProfile.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              Save changes
+              Guardar alterações
             </Button>
           </div>
         </form>

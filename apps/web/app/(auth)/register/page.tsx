@@ -40,12 +40,12 @@ export default function RegisterPage() {
     <Card className="fala-auth-card w-full border-0 shadow-none">
       <CardHeader className="space-y-3 px-7 pb-4 pt-7 sm:px-9">
         <div className="mb-1 lg:hidden"><FalaBrand compact /></div>
-        <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#c06e67]">O teu lugar começa aqui</p>
-        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#302a30] dark:text-[#fff8f2]">Cria o teu espaço.</CardTitle>
+        <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#b58a00]">O teu lugar começa aqui</p>
+        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#111b3a] dark:text-[#f8fafc]">Cria o teu espaço.</CardTitle>
         <CardDescription className="text-sm leading-6">Uma conta tua, para partilhares ideias e encontrares novas perspetivas.</CardDescription>
       </CardHeader>
       <CardContent className="px-7 sm:px-9">
-        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e8ddd5] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Criar conta com Google</Button>}
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Criar conta com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           {serverError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">{serverError}</div>}
           <div className="space-y-1.5">
@@ -80,7 +80,7 @@ export default function RegisterPage() {
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-7 pt-4 sm:px-9">
-        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Já tens conta? <Link href="/login" className="font-semibold text-[#c45f61] hover:underline">Iniciar sessão</Link></p><p className="text-xs text-muted-foreground">Ainda não queres registar-te? <Link href="/posts" className="font-semibold text-[#c45f61] hover:underline">Explorar como visitante</Link></p></div>
+        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Já tens conta? <Link href="/login" className="font-semibold text-[#a67c00] hover:underline">Iniciar sessão</Link></p><p className="text-xs text-muted-foreground">Ainda não queres registar-te? <Link href="/posts" className="font-semibold text-[#a67c00] hover:underline">Explorar como visitante</Link></p></div>
       </CardFooter>
     </Card>
   )

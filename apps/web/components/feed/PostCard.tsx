@@ -423,7 +423,7 @@ export const PostCard = memo(function PostCard({ post, style }: PostCardProps) {
 
   return (
     <article
-      className="entende-editorial-card mx-3 my-3 p-4 space-y-4 md:mx-4"
+      className="entende-editorial-card fala-post-enter mx-3 my-3 p-4 space-y-4 md:mx-4"
       style={style}
     >
       {isOwner && scheduledDate && post.isPublished === false && (
