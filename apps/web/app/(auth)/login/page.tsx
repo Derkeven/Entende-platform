@@ -23,7 +23,9 @@ export default function LoginPage() {
     try {
       const result = await signIn("credentials", { email: data.email, password: data.password, redirect: false })
       if (result?.error) { setError("O e-mail ou a palavra-passe não estão corretos."); return }
-      router.push("/posts")
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
+      const destination = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/posts"
+      router.push(destination)
       router.refresh()
     } catch {
       setError("Não foi possível iniciar sessão neste momento. Tenta novamente.")
@@ -39,7 +41,7 @@ export default function LoginPage() {
         <CardDescription className="text-sm leading-6">Continua as conversas e as ideias que te interessam.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-7 sm:px-9">
-        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Continuar com Google</Button>}
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: new URLSearchParams(window.location.search).get("callbackUrl") || "/posts" })}>Continuar com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <div className="space-y-2">
