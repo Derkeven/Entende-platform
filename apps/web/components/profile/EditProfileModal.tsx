@@ -21,8 +21,8 @@ interface EditProfileModalProps {
 
 async function uploadToCloudinary(file: File): Promise<string> {
   const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
-  if (!sigRes.ok) throw new Error("Não foi possível preparar o envio da imagem.")
-  const { signature, timestamp, cloudName, apiKey, folder } = await sigRes.json()
+  if (!sigRes.ok) { const data = await sigRes.json().catch(() => ({})); throw new Error(data.error ?? "Não foi possível preparar o envio da imagem.") }
+  const { signature, timestamp, cloudName, apiKey, folder, eager } = await sigRes.json()
 
   const formData = new FormData()
   formData.append("file", file)
@@ -30,12 +30,13 @@ async function uploadToCloudinary(file: File): Promise<string> {
   formData.append("timestamp", timestamp)
   formData.append("api_key", apiKey)
   formData.append("folder", folder)
+  if (eager) formData.append("eager", eager)
 
   const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
     method: "POST",
     body: formData,
   })
-  if (!uploadRes.ok) throw new Error("O envio da imagem falhou.")
+  if (!uploadRes.ok) { const data = await uploadRes.json().catch(() => ({})); throw new Error(data?.error?.message ?? "O envio da imagem falhou.") }
   const { secure_url } = await uploadRes.json()
   return secure_url
 }
@@ -75,7 +76,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
       const url = await uploadToCloudinary(file)
       setForm((f) => ({ ...f, [type === "avatar" ? "avatarUrl" : "coverUrl"]: url }))
     } catch {
-      alert("O envio da imagem falhou.. Please try again.")
+      alert(error instanceof Error ? error.message : "O envio da imagem falhou. Tenta novamente.")
     } finally {
       setter(false)
     }
@@ -102,7 +103,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          {/* Cover photo */}
+          {/* Fotografia de capa */}
           <div>
             <p className="text-sm font-medium mb-2">Cover photo</p>
             <div className="relative h-28 rounded-lg bg-gradient-to-br from-primary/20 to-muted overflow-hidden group">
