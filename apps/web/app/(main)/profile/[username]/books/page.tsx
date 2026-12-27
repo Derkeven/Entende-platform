@@ -7,7 +7,7 @@ import { BooksClient } from "./BooksClient"
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params
-  return { title: `${username}'s Books` }
+  return { title: `${username} — livros` }
 }
 
 export default async function BooksPage({ params }: { params: Promise<{ username: string }> }) {
