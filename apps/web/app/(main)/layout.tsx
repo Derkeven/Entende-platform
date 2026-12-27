@@ -11,6 +11,7 @@ import { LeftSidebar } from "@/components/common/LeftSidebar"
 import { RightSidebar } from "@/components/common/RightSidebar"
 import { MobileBottomNav } from "@/components/common/MobileBottomNav"
 import { trpc } from "@/lib/trpc/client"
+import { ProfileOnboarding } from "@/components/profile/ProfileOnboarding"
 
 const ComposeModal = dynamic(
   () => import("@/components/common/ComposeModal").then((m) => ({ default: m.ComposeModal })),
@@ -92,6 +93,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <MobileBottomNav />
 
       <ComposeModal open={composing} onClose={() => setComposing(false)} />
+      {session && <ProfileOnboarding />}
     </div>
   )
 }
