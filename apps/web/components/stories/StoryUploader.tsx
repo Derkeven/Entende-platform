@@ -35,7 +35,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       // Get Cloudinary signature
       const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
       const sigData = await sigRes.json()
-      if (!sigRes.ok) throw new Error(sigData.error ?? "Failed to get upload signature")
+      if (!sigRes.ok) throw new Error(sigData.error ?? "Não foi possível preparar o envio.")
       const { signature, timestamp, cloudName, apiKey, folder } = sigData
       if (!signature || !timestamp || !cloudName || !apiKey || !folder) {
         throw new Error("O servidor não preparou correctamente o envio do story. Tenta novamente.")
@@ -59,7 +59,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
       })
       if (!uploadRes.ok) {
         const errData = await uploadRes.json().catch(() => ({}))
-        throw new Error(errData?.error?.message ?? "Cloudinary upload failed")
+        throw new Error(errData?.error?.message ?? "O envio da imagem ou vídeo falhou.")
       }
       const { secure_url } = await uploadRes.json()
       setMediaUrl(secure_url)
@@ -98,7 +98,7 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
             {mediaType === "VIDEO" ? (
               <video src={preview} className="h-full w-full object-cover" autoPlay muted loop playsInline />
             ) : (
-              <Image src={preview} alt="Story preview" fill className="object-cover" sizes="320px" />
+              <Image src={preview} alt="Pré-visualização do story" fill className="object-cover" sizes="320px" />
             )}
             {uploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/50">
