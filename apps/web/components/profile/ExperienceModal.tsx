@@ -70,7 +70,7 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 mx-4 space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-lg">{isEdit ? "Edit Experience" : "Add Experience"}</h2>
+          <h2 className="font-semibold text-lg">{isEdit ? "Editar experiência" : "Adicionar experiência"}</h2>
           <button onClick={onClose}><X className="h-5 w-5 text-muted-foreground" /></button>
         </div>
 
@@ -95,7 +95,7 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium">Start *</label>
+              <label className="text-sm font-medium">Início *</label>
               <input
                 type="month"
                 value={form.startDate}
@@ -105,7 +105,7 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
               />
             </div>
             <div>
-              <label className="text-sm font-medium">End</label>
+              <label className="text-sm font-medium">Fim</label>
               <input
                 type="month"
                 value={form.isCurrent ? "" : form.endDate}
@@ -139,10 +139,10 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
             <Button type="submit" className="flex-1" disabled={isPending}>
               {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEdit ? "Save" : "Add"}
+              {isEdit ? "Guardar" : "Adicionar"}
             </Button>
           </div>
         </form>
