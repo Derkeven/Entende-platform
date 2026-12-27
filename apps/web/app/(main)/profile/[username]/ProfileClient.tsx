@@ -309,10 +309,10 @@ export function ProfileClient({ username }: { username: string }) {
             <SkillsSection userId={user.id} />
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "Books", href: `/profile/${username}/books`, emoji: "\uD83D\uDCDA", desc: "Reading list & reviews" },
-                { label: "Movies", href: `/profile/${username}/movies`, emoji: "\uD83C\uDFAC", desc: "Watchlist & ratings" },
-                { label: "Places", href: `/profile/${username}/places`, emoji: "\uD83D\uDDFA\uFE0F", desc: "Travel map" },
-                { label: "Goals", href: `/profile/${username}/goals`, emoji: "\uD83C\uDFAF", desc: "Achievements & targets" },
+                { label: "Livros", href: `/profile/${username}/books`, emoji: "\uD83D\uDCDA", desc: "Lista de leitura e avaliações" },
+                { label: "Filmes e séries", href: `/profile/${username}/movies`, emoji: "\uD83C\uDFAC", desc: "Lista para ver e avaliações" },
+                { label: "Lugares", href: `/profile/${username}/places`, emoji: "\uD83D\uDDFA\uFE0F", desc: "Mapa de viagens" },
+                { label: "Objetivos", href: `/profile/${username}/goals`, emoji: "\uD83C\uDFAF", desc: "Conquistas e metas" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className="rounded-xl border bg-card p-4 hover:bg-accent/50 transition-colors hover:shadow-sm">
                   <div className="text-2xl mb-1">{item.emoji}</div>
