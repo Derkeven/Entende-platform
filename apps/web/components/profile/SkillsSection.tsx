@@ -48,7 +48,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Zap className="h-5 w-5 text-muted-foreground" />
-          <h3 className="font-semibold">Skills</h3>
+          <h3 className="font-semibold">Competências</h3>
         </div>
         {isOwner && (
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowInput(true)}>
@@ -64,7 +64,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
             value={newSkill}
             onChange={(e) => setNewSkill(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd() }}
-            placeholder="e.g. React, Product Management"
+            placeholder="Ex.: programação, gestão de projetos"
             maxLength={50}
             className="flex-1 px-3 py-1.5 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             autoFocus
@@ -80,7 +80,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
 
       {(!skills || skills.length === 0) ? (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? "Add skills to let others endorse your expertise." : "No skills listed."}
+          {isOwner ? "Adiciona competências para que outras pessoas possam reconhecer o teu conhecimento." : "Ainda não foram indicadas competências."}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -100,7 +100,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
                   <button
                     onClick={() => endorseSkill.mutate({ userSkillId: us.id })}
                     className={`ml-0.5 transition-colors ${didEndorse ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
-                    title={didEndorse ? "Remove endorsement" : "Endorse"}
+                    title={didEndorse ? "Retirar reconhecimento" : "Reconhecer competência"}
                   >
                     <ThumbsUp className="h-3 w-3" />
                   </button>
