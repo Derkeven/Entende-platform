@@ -76,7 +76,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
       const url = await uploadToCloudinary(file)
       setForm((f) => ({ ...f, [type === "avatar" ? "avatarUrl" : "coverUrl"]: url }))
     } catch {
-      alert(error instanceof Error ? error.message : "O envio da imagem falhou. Tenta novamente.")
+      alert("O envio da imagem falhou.. Please try again.")
     } finally {
       setter(false)
     }
