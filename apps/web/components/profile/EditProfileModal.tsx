@@ -103,9 +103,9 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          {/* Fotografia de capa */}
+          {/* Cover photo */}
           <div>
-            <p className="text-sm font-medium mb-2">Cover photo</p>
+            <p className="text-sm font-medium mb-2">Fotografia de capa</p>
             <div className="relative h-28 rounded-lg bg-gradient-to-br from-primary/20 to-muted overflow-hidden group">
               {form.coverUrl && (
                 <Image src={form.coverUrl} alt="Cover" fill className="object-cover" sizes="500px" />
