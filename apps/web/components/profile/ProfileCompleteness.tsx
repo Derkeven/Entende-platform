@@ -12,7 +12,7 @@ export function ProfileCompleteness() {
   return (
     <div className="rounded-lg border bg-card p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-sm">Profile completeness</h3>
+        <h3 className="font-semibold text-sm">Perfil completo</h3>
         <span className="text-sm font-bold text-primary">{data.percent}%</span>
       </div>
 

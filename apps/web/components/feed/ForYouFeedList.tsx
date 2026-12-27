@@ -63,7 +63,7 @@ export function ForYouFeedList() {
           disabled={isFetching}
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          Actualizar
         </Button>
       </div>
 

@@ -32,7 +32,7 @@ export function EducationSection({ userId }: EducationSectionProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-5 w-5 text-muted-foreground" />
-          <h3 className="font-semibold">Education</h3>
+          <h3 className="font-semibold">Formação</h3>
         </div>
         {isOwner && (
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing("new")}>
@@ -43,7 +43,7 @@ export function EducationSection({ userId }: EducationSectionProps) {
 
       {(!educations || educations.length === 0) ? (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? "Add your education background." : "No education listed."}
+          {isOwner ? "Adiciona a tua formação académica." : "Ainda não foi indicada formação académica."}
         </p>
       ) : (
         <div className="space-y-4">
@@ -62,7 +62,7 @@ export function EducationSection({ userId }: EducationSectionProps) {
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {edu.startYear} – {edu.endYear ?? "Present"}
+                      {edu.startYear} – {edu.endYear ?? "Atualmente"}
                     </p>
                   </div>
                   {isOwner && (

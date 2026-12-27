@@ -22,19 +22,14 @@ export function ComposeModal({ open, onClose }: ComposeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end md:items-start md:justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-5"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       {/* Sheet on mobile, top-centered card on desktop */}
       <div role="dialog"
       aria-modal="true"
       aria-label="Nova publicação"
-      className="
-        w-full max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-background shadow-2xl
-        md:rounded-2xl md:mt-16 md:max-h-[calc(100dvh-5rem)] md:max-w-xl md:mx-4
-        animate-in slide-in-from-bottom duration-300
-        md:animate-in md:fade-in md:zoom-in-95
-      ">
+      className="w-full max-w-xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <button
