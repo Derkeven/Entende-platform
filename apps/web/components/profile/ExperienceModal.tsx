@@ -70,15 +70,15 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 mx-4 space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-lg">{isEdit ? "Editar experiência" : "Adicionar experiência"}</h2>
+          <h2 className="font-semibold text-lg">{isEdit ? "Edit Experience" : "Add Experience"}</h2>
           <button onClick={onClose}><X className="h-5 w-5 text-muted-foreground" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {[
-            { label: "Title *", key: "title", placeholder: "e.g. Software Engineer" },
-            { label: "Company *", key: "company", placeholder: "e.g. Acme Corp" },
-            { label: "Location", key: "location", placeholder: "e.g. San Francisco, CA" },
+            { label: "Cargo *", key: "title", placeholder: "Ex.: Engenheiro de software" },
+            { label: "Empresa *", key: "company", placeholder: "Ex.: Nome da empresa" },
+            { label: "Localização", key: "location", placeholder: "Ex.: Luanda, Angola" },
           ].map(({ label, key, placeholder }) => (
             <div key={key}>
               <label className="text-sm font-medium">{label}</label>
@@ -95,7 +95,7 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium">Início *</label>
+              <label className="text-sm font-medium">Start *</label>
               <input
                 type="month"
                 value={form.startDate}
@@ -105,7 +105,7 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Fim</label>
+              <label className="text-sm font-medium">End</label>
               <input
                 type="month"
                 value={form.isCurrent ? "" : form.endDate}
@@ -123,15 +123,15 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
               onChange={(e) => setForm((f) => ({ ...f, isCurrent: e.target.checked, endDate: "" }))}
               className="rounded"
             />
-            I currently work here
+            Trabalho atualmente nesta empresa
           </label>
 
           <div>
-            <label className="text-sm font-medium">Description</label>
+            <label className="text-sm font-medium">Descrição</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="Describe your role and achievements..."
+              placeholder="Descreve as tuas funções e conquistas..."
               rows={3}
               maxLength={1000}
               className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring resize-none"
@@ -139,10 +139,10 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
             <Button type="submit" className="flex-1" disabled={isPending}>
               {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEdit ? "Guardar" : "Adicionar"}
+              {isEdit ? "Save" : "Add"}
             </Button>
           </div>
         </form>
