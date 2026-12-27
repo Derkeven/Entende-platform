@@ -86,7 +86,7 @@ export function ProfileClient({ username }: { username: string }) {
   if (isError || !user) {
     return (
       <div className="text-center py-20">
-        <p className="text-muted-foreground">User not found.</p>
+        <p className="text-muted-foreground">Não foi possível encontrar este perfil.</p>
       </div>
     )
   }
@@ -137,7 +137,7 @@ export function ProfileClient({ username }: { username: string }) {
                     className="gap-1.5 rounded-full"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
-                    Message
+                    Mensagem
                   </Button>
                 )}
                 {!blockStatus?.isBlocked && <FollowButton userId={user.id} size="default" />}
@@ -274,7 +274,7 @@ export function ProfileClient({ username }: { username: string }) {
       </div>
 
       <div className="mt-4 space-y-4">
-        {/* Overview */}
+        {/* Visão geral */}
         {tab === "overview" && (
           <div className="space-y-4">
             <ActivityHeatmap userId={user.id} />
@@ -324,7 +324,7 @@ export function ProfileClient({ username }: { username: string }) {
           </div>
         )}
 
-        {/* Posts */}
+        {/* Publicações */}
         {tab === "posts" && (
           <>
             {posts.length === 0 ? (
@@ -347,7 +347,7 @@ export function ProfileClient({ username }: { username: string }) {
           </>
         )}
 
-        {/* Professional */}
+        {/* Profissional */}
         {tab === "professional" && (
           <div className="space-y-4">
             <ExperienceSection userId={user.id} />
@@ -356,7 +356,7 @@ export function ProfileClient({ username }: { username: string }) {
           </div>
         )}
 
-        {/* Followers */}
+        {/* Seguidores */}
         {tab === "followers" && (
           <>
             {!followers ? (
@@ -402,7 +402,7 @@ export function ProfileClient({ username }: { username: string }) {
           </>
         )}
 
-        {/* Following */}
+        {/* A seguir */}
         {tab === "following" && (
           <>
             {!following ? (
