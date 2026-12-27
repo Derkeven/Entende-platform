@@ -5,7 +5,7 @@ import { Briefcase, Plus, Pencil, Trash2, Building2 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
-import { ExperiênciaModal } from "./ExperienceModal"
+import { ExperienceModal } from "./ExperienceModal"
 
 interface ExperienceSectionProps {
   userId: string
@@ -38,7 +38,7 @@ export function ExperienceSection({ userId }: ExperienceSectionProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Briefcase className="h-5 w-5 text-muted-foreground" />
-          <h3 className="font-semibold">Experience</h3>
+          <h3 className="font-semibold">Experiência</h3>
         </div>
         {isOwner && (
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing("new")}>
