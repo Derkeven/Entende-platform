@@ -97,7 +97,7 @@ export function StoryViewer({ group, onClose }: StoryViewerProps) {
           {group.stories.map((_, i) => (
             <div key={i} className="flex-1 h-0.5 bg-white/30 rounded-full overflow-hidden">
               <div
-                className="h-full bg-white transition-none"
+                className="h-full bg-white transition-[width] duration-100 ease-linear"
                 style={{
                   width: i < currentIndex ? "100%" : i === currentIndex ? `${progress}%` : "0%",
                 }}
@@ -138,7 +138,7 @@ export function StoryViewer({ group, onClose }: StoryViewerProps) {
           ) : (
             <Image
               src={current.mediaUrl}
-              alt="Story"
+              alt="Imagem do story"
               fill
               className="object-cover"
               sizes="384px"
@@ -158,12 +158,12 @@ export function StoryViewer({ group, onClose }: StoryViewerProps) {
         <button
           className="absolute left-0 top-0 h-full w-1/3 z-10"
           onClick={goPrev}
-          aria-label="Previous story"
+          aria-label="Story anterior"
         />
         <button
           className="absolute right-0 top-0 h-full w-1/3 z-10"
           onClick={goNext}
-          aria-label="Next story"
+          aria-label="Próximo story"
         />
 
         {/* Nav icons (visible on wider views) */}
