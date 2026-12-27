@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
 
-interface CompetênciasSectionProps {
+interface SkillsSectionProps {
   userId: string
 }
 
@@ -48,7 +48,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Zap className="h-5 w-5 text-muted-foreground" />
-          <h3 className="font-semibold">Skills</h3>
+          <h3 className="font-semibold">Competências</h3>
         </div>
         {isOwner && (
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowInput(true)}>
@@ -70,10 +70,10 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
             autoFocus
           />
           <Button size="sm" onClick={handleAdd} disabled={addSkill.isPending || !newSkill.trim()}>
-            Add
+            Adicionar
           </Button>
           <Button variant="ghost" size="sm" onClick={() => { setShowInput(false); setNewSkill("") }}>
-            Cancel
+            Cancelar
           </Button>
         </div>
       )}
@@ -86,7 +86,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
         <div className="flex flex-wrap gap-2">
           {skills.map((us) => {
             const endorseCount = us._count.endorsements
-            const didReconhecer competência = us.endorsements.length > 0
+            const didEndorse = us.endorsements.length > 0
             return (
               <div
                 key={us.id}
@@ -100,7 +100,7 @@ export function SkillsSection({ userId }: SkillsSectionProps) {
                   <button
                     onClick={() => endorseSkill.mutate({ userSkillId: us.id })}
                     className={`ml-0.5 transition-colors ${didEndorse ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
-                    title={didEndorse ? "Retirar reconhecimento" : "Endorse"}
+                    title={didEndorse ? "Retirar reconhecimento" : "Reconhecer competência"}
                   >
                     <ThumbsUp className="h-3 w-3" />
                   </button>
