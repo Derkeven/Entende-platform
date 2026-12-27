@@ -15,7 +15,9 @@ export function FeedList() {
       {
         getNextPageParam: (lastPage) => lastPage.nextCursor,
         initialCursor: undefined,
-        staleTime: 30_000,
+        staleTime: 5_000,
+        refetchInterval: 15_000,
+        refetchIntervalInBackground: false,
       }
     )
 
@@ -49,7 +51,7 @@ export function FeedList() {
   if (isError) {
     return (
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center text-sm text-destructive">
-        Failed to load posts. Please refresh the page.
+        Não foi possível carregar as publicações. Actualiza a página e tenta novamente.
       </div>
     )
   }
