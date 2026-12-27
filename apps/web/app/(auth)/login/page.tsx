@@ -25,7 +25,7 @@ export default function LoginPage() {
       if (result?.error) { setError("O e-mail ou a palavra-passe não estão corretos."); return }
       const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
       const destination = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/posts"
-      router.push(destination)
+      window.location.assign(destination)
       router.refresh()
     } catch {
       setError("Não foi possível iniciar sessão neste momento. Tenta novamente.")
@@ -58,7 +58,7 @@ export default function LoginPage() {
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-8 pt-3 sm:px-9">
-        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href="/register" className="font-semibold text-[#a67c00] hover:underline">Criar a minha conta</Link></p><p className="text-xs text-muted-foreground">Só queres espreitar? <Link href="/posts" className="font-semibold text-[#a67c00] hover:underline">Entrar como visitante</Link></p></div>
+        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href={"/register" + (typeof window !== "undefined" && window.location.search ? window.location.search : "")} className="font-semibold text-[#a67c00] hover:underline">Criar a minha conta</Link></p><p className="text-xs text-muted-foreground">Só queres espreitar? <Link href="/posts" className="font-semibold text-[#a67c00] hover:underline">Entrar como visitante</Link></p></div>
       </CardFooter>
     </Card>
   )
