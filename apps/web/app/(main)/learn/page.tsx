@@ -101,6 +101,39 @@ export default function LearnPage() {
         <article className="fala-study-card rounded-2xl border bg-card p-4"><Brain className="mb-3 h-5 w-5 text-primary" /><h2 className="text-sm font-semibold">Rever para memorizar</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Fecha o texto, tenta explicar com as tuas palavras e volta aos pontos difíceis.</p></article>
         <article className="fala-study-card rounded-2xl border bg-card p-4"><Lightbulb className="mb-3 h-5 w-5 text-primary" /><h2 className="text-sm font-semibold">Aprender a explicar</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Se conseguires ensinar uma ideia de forma simples, estás mais perto de a dominar.</p></article>
       </section>
+
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Continua a descoberta</p><h2 className="mt-1 text-xl font-bold">Aprender também é explorar.</h2></div>
+          <span className="text-xs text-muted-foreground">Fontes abertas e oficiais</span>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          <a className="fala-study-card group rounded-2xl border bg-card p-4 transition hover:-translate-y-1 hover:border-primary/40" href="https://www.gutenberg.org/browse/languages/pt" target="_blank" rel="noreferrer">
+            <BookOpenText className="mb-3 h-5 w-5 text-primary transition-transform group-hover:-rotate-6 group-hover:scale-110" />
+            <h3 className="text-sm font-semibold">Biblioteca aberta</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Explora livros em português disponibilizados gratuitamente pelo Project Gutenberg.</p>
+            <span className="mt-3 block text-xs font-semibold text-primary">Explorar livros ↗</span>
+          </a>
+          <a className="fala-study-card group rounded-2xl border bg-card p-4 transition hover:-translate-y-1 hover:border-primary/40" href="https://www.khanacademy.org/" target="_blank" rel="noreferrer">
+            <Brain className="mb-3 h-5 w-5 text-primary transition-transform group-hover:-rotate-6 group-hover:scale-110" />
+            <h3 className="text-sm font-semibold">Desenvolver competências</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Descobre aulas gratuitas de matemática, ciência, programação e outras áreas.</p>
+            <span className="mt-3 block text-xs font-semibold text-primary">Encontrar aulas ↗</span>
+          </a>
+          <a className="fala-study-card group rounded-2xl border bg-card p-4 transition hover:-translate-y-1 hover:border-primary/40" href="https://charts.youtube.com/" target="_blank" rel="noreferrer">
+            <Sparkles className="mb-3 h-5 w-5 text-primary transition-transform group-hover:rotate-6 group-hover:scale-110" />
+            <h3 className="text-sm font-semibold">Música em destaque</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Consulta tendências musicais por mercado e descobre sons de diferentes países e línguas.</p>
+            <span className="mt-3 block text-xs font-semibold text-primary">Ver tendências ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <blockquote className="fala-study-card rounded-2xl border border-primary/25 bg-primary/5 p-5 md:p-6">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Uma pausa para pensar</p>
+        <p className="mt-3 text-xl font-semibold leading-snug md:text-2xl">“A compreensão começa quando temos coragem de fazer a pergunta que ainda não sabemos responder.”</p>
+        <p className="mt-3 text-xs text-muted-foreground">Uma reflexão do Me Faça Entender.</p>
+      </blockquote>
     </div>
   )
 }
