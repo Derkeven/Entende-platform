@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useState } from "react"
-import { MapPin, Link2, Calendar, BadgeCheck, Loader2, Pencil, MessageSquare, MoreHorizontal, VolumeX, Ban, Users, UserPlus, Feather } from "lucide-react"
+import { MapPin, Link2, Calendar, BadgeCheck, Loader2, Pencil, Enviar mensagemSquare, MoreHorizontal, VolumeX, Ban, Users, UserPlus, Feather } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { skipToken } from "@tanstack/react-query"
@@ -86,17 +86,17 @@ export function ProfileClient({ username }: { username: string }) {
   if (isError || !user) {
     return (
       <div className="text-center py-20">
-        <p className="text-muted-foreground">User not found.</p>
+        <p className="text-muted-foreground">Utilizador não encontrado.</p>
       </div>
     )
   }
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "posts", label: "Posts" },
-    { key: "professional", label: "Professional" },
-    { key: "followers", label: "Followers" },
-    { key: "following", label: "Following" },
+    { key: "overview", label: "Visão geral" },
+    { key: "posts", label: "Publicações" },
+    { key: "professional", label: "Profissional" },
+    { key: "followers", label: "Seguidores" },
+    { key: "following", label: "A seguir" },
   ]
 
   return (
@@ -124,7 +124,7 @@ export function ProfileClient({ username }: { username: string }) {
             {isCurrentUser ? (
               <Button variant="outline" size="sm" onClick={() => setShowEditModal(true)} className="gap-1.5 rounded-full">
                 <Pencil className="h-3.5 w-3.5" />
-                Edit profile
+                Editar perfil
               </Button>
             ) : (
               <>
@@ -136,8 +136,8 @@ export function ProfileClient({ username }: { username: string }) {
                     disabled={getOrCreateConv.isPending || blockStatus?.isBlockedByThem}
                     className="gap-1.5 rounded-full"
                   >
-                    <MessageSquare className="h-3.5 w-3.5" />
-                    Message
+                    <Enviar mensagemSquare className="h-3.5 w-3.5" />
+                    Enviar mensagem
                   </Button>
                 )}
                 {!blockStatus?.isBlocked && <FollowButton userId={user.id} size="default" />}
@@ -165,7 +165,7 @@ export function ProfileClient({ username }: { username: string }) {
                           }}
                         >
                           <VolumeX className="h-4 w-4" />
-                          {blockStatus?.isMuted ? "Unmute" : "Mute"} @{user.username}
+                          {blockStatus?.isMuted ? "Reativar som" : "Silenciar"} @{user.username}
                         </button>
                         <button
                           className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-destructive hover:bg-accent transition-colors"
@@ -179,7 +179,7 @@ export function ProfileClient({ username }: { username: string }) {
                           }}
                         >
                           <Ban className="h-4 w-4" />
-                          {blockStatus?.isBlocked ? "Unblock" : "Block"} @{user.username}
+                          {blockStatus?.isBlocked ? "Desbloquear" : "Bloquear"} @{user.username}
                         </button>
                       </div>
                     )}
@@ -225,22 +225,22 @@ export function ProfileClient({ username }: { username: string }) {
           )}
           <span className="flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            Joined {formatRelativeTime(user.createdAt)}
+            Na plataforma {formatRelativeTime(user.createdAt)}
           </span>
         </div>
 
         <div className="flex gap-4 mt-3 text-sm">
           <button onClick={() => setTab("following")} className={`hover:underline ${tab === "following" ? "font-semibold" : ""}`}>
             <span className="font-bold tabular-nums">{user._count.sentFollows}</span>{" "}
-            <span className="text-muted-foreground">Following</span>
+            <span className="text-muted-foreground">A seguir</span>
           </button>
           <button onClick={() => setTab("followers")} className={`hover:underline ${tab === "followers" ? "font-semibold" : ""}`}>
             <span className="font-bold tabular-nums">{user._count.receivedFollows}</span>{" "}
-            <span className="text-muted-foreground">Followers</span>
+            <span className="text-muted-foreground">Seguidores</span>
           </button>
           <span>
             <span className="font-bold tabular-nums">{user._count.posts}</span>{" "}
-            <span className="text-muted-foreground">Posts</span>
+            <span className="text-muted-foreground">Publicações</span>
           </span>
         </div>
       </div>
@@ -284,7 +284,7 @@ export function ProfileClient({ username }: { username: string }) {
               <div className="rounded-xl border bg-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Users className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold">Followed by people you follow</h3>
+                  <h3 className="text-sm font-semibold">Seguido por pessoas que acompanhas</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {mutualFollowers.map((u) => (
@@ -309,10 +309,10 @@ export function ProfileClient({ username }: { username: string }) {
             <SkillsSection userId={user.id} />
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "Books", href: `/profile/${username}/books`, emoji: "\uD83D\uDCDA", desc: "Reading list & reviews" },
-                { label: "Movies", href: `/profile/${username}/movies`, emoji: "\uD83C\uDFAC", desc: "Watchlist & ratings" },
-                { label: "Places", href: `/profile/${username}/places`, emoji: "\uD83D\uDDFA\uFE0F", desc: "Travel map" },
-                { label: "Goals", href: `/profile/${username}/goals`, emoji: "\uD83C\uDFAF", desc: "Achievements & targets" },
+                { label: "Livros", href: `/profile/${username}/books`, emoji: "\uD83D\uDCDA", desc: "Lista de leitura e avaliações" },
+                { label: "Filmes", href: `/profile/${username}/movies`, emoji: "\uD83C\uDFAC", desc: "Lista para ver e avaliações" },
+                { label: "Lugares", href: `/profile/${username}/places`, emoji: "\uD83D\uDDFA\uFE0F", desc: "Mapa de viagens" },
+                { label: "Objetivos", href: `/profile/${username}/goals`, emoji: "\uD83C\uDFAF", desc: "Conquistas e metas" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className="rounded-xl border bg-card p-4 hover:bg-accent/50 transition-colors hover:shadow-sm">
                   <div className="text-2xl mb-1">{item.emoji}</div>
@@ -332,9 +332,9 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Feather className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">No posts yet</p>
+                <p className="font-medium">Ainda não há publicações</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Share your first thought!" : `@${username} hasn't posted yet.`}
+                  {isCurrentUser ? "Partilha a tua primeira ideia!" : `@${username} ainda não publicou.`}
                 </p>
               </div>
             ) : (
@@ -370,9 +370,9 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Users className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">No followers yet</p>
+                <p className="font-medium">Ainda não tens seguidores</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCurrentUser ? "Share content to attract followers!" : `@${username} doesn't have followers yet.`}
+                  {isCurrentUser ? "Partilha conteúdos para encontrares seguidores!" : `@${username} ainda não tem seguidores.`}
                 </p>
               </div>
             ) : (
@@ -416,7 +416,7 @@ export function ProfileClient({ username }: { username: string }) {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <UserPlus className="h-7 w-7 text-primary" />
                 </div>
-                <p className="font-medium">Not following anyone yet</p>
+                <p className="font-medium">Ainda não acompanhas ninguém</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   {isCurrentUser ? "Discover people to follow!" : `@${username} isn't following anyone yet.`}
                 </p>
