@@ -22,7 +22,7 @@ export function ComposeModal({ open, onClose }: ComposeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end md:items-start md:justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-5"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       {/* Sheet on mobile, top-centered card on desktop */}
