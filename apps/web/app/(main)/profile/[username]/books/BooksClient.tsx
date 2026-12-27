@@ -30,7 +30,7 @@ export function BooksClient({ username }: BooksClientProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">📚 {isOwner ? "Os meus livros" : `Livros de ${user.name}`}</h1>
+        <h1 className="text-xl font-bold">📚 {isOwner ? "Os meus livros" : `${user.name} — livros`}</h1>
       </div>
       <BookShelf userId={user.id} isOwner={isOwner} />
     </div>
