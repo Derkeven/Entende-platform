@@ -50,9 +50,10 @@ export async function POST(request: Request) {
     detailed: "Explica com mais contexto e subtítulos, sem repetir ideias."
   }
 
-  const endpoint = baseUrl.replace(/\/$/, "").endsWith("/chat/completions")
-    ? baseUrl
-    : `${baseUrl.replace(/\/$/, "")}/chat/completions`
+  const normalizedBase = baseUrl.replace(/\/$/, "");
+  const endpoint = normalizedBase.endsWith("/v1/chat/completions")
+    ? normalizedBase
+    : `${normalizedBase}/v1/chat/completions`
 
   try {
     const response = await fetch(endpoint, {
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${token}`
       },
       body: JSON.stringify({
-        model: process.env.NEON_AI_GATEWAY_MODEL || "openai/gpt-4.1-mini",
+        model: process.env.NEON_AI_GATEWAY_MODEL || "gpt-5-4-mini",
         temperature: 0.35,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
