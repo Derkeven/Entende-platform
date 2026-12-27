@@ -34,12 +34,12 @@ export default function LoginPage() {
     <Card className="fala-auth-card w-full border-0 shadow-none">
       <CardHeader className="space-y-3 px-7 pb-5 pt-8 sm:px-9">
         <div className="mb-2 lg:hidden"><FalaBrand compact /></div>
-        <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#c06e67]">Que bom ter-te de volta</p>
-        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#302a30] dark:text-[#fff8f2]">Entra no Fala!.</CardTitle>
+        <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#b58a00]">Que bom ter-te de volta</p>
+        <CardTitle className="text-[32px] font-semibold tracking-[-.055em] text-[#111b3a] dark:text-[#f8fafc]">Entra no Fala!.</CardTitle>
         <CardDescription className="text-sm leading-6">Continua as conversas e as ideias que te interessam.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-7 sm:px-9">
-        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="h-12 w-full rounded-xl border-[#e8ddd5] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Continuar com Google</Button>}
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Continuar com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <div className="space-y-2">
@@ -56,7 +56,7 @@ export default function LoginPage() {
         </form>
       </CardContent>
       <CardFooter className="justify-center px-7 pb-8 pt-3 sm:px-9">
-        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href="/register" className="font-semibold text-[#c45f61] hover:underline">Criar a minha conta</Link></p><p className="text-xs text-muted-foreground">Só queres espreitar? <Link href="/posts" className="font-semibold text-[#c45f61] hover:underline">Entrar como visitante</Link></p></div>
+        <div className="space-y-3 text-center"><p className="text-sm text-muted-foreground">Ainda não tens conta? <Link href="/register" className="font-semibold text-[#a67c00] hover:underline">Criar a minha conta</Link></p><p className="text-xs text-muted-foreground">Só queres espreitar? <Link href="/posts" className="font-semibold text-[#a67c00] hover:underline">Entrar como visitante</Link></p></div>
       </CardFooter>
     </Card>
   )
