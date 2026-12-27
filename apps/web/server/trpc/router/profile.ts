@@ -77,9 +77,9 @@ export const profileRouter = router({
       return { success: true }
     }),
 
-  // ─── Education ────────────────────────────────────────────────
+  // ─── Formação académica ────────────────────────────────────────────────
 
-  getEducations: publicProcedure
+  getFormação académicas: publicProcedure
     .input(z.object({ userId: z.string() }))
     .query(({ ctx, input }) =>
       ctx.db.education.findMany({
@@ -88,7 +88,7 @@ export const profileRouter = router({
       })
     ),
 
-  addEducation: authedProcedure
+  addFormação académica: authedProcedure
     .input(
       z.object({
         school: z.string().min(1).max(100),
@@ -102,7 +102,7 @@ export const profileRouter = router({
       ctx.db.education.create({ data: { userId: ctx.session.user.id, ...input } })
     ),
 
-  updateEducation: authedProcedure
+  updateFormação académica: authedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -120,7 +120,7 @@ export const profileRouter = router({
       return ctx.db.education.update({ where: { id }, data: rest })
     }),
 
-  deleteEducation: authedProcedure
+  deleteFormação académica: authedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const edu = await ctx.db.education.findUnique({ where: { id: input.id } })
@@ -208,14 +208,14 @@ export const profileRouter = router({
     ])
 
     const checks = [
-      { label: "Profile photo", done: !!user?.avatarUrl },
-      { label: "Cover photo", done: !!user?.coverUrl },
-      { label: "Bio", done: !!user?.bio },
-      { label: "Location", done: !!user?.location },
+      { label: "Fotografia de perfil", done: !!user?.avatarUrl },
+      { label: "Fotografia de capa", done: !!user?.coverUrl },
+      { label: "Apresentação", done: !!user?.bio },
+      { label: "Localização", done: !!user?.location },
       { label: "Website", done: !!user?.website },
-      { label: "Work experience", done: expCount > 0 },
-      { label: "Education", done: eduCount > 0 },
-      { label: "Skills (3+)", done: skillCount >= 3 },
+      { label: "Experiência profissional", done: expCount > 0 },
+      { label: "Formação académica", done: eduCount > 0 },
+      { label: "Competências (3+)", done: skillCount >= 3 },
     ]
 
     const percent = Math.round((checks.filter((c) => c.done).length / checks.length) * 100)
