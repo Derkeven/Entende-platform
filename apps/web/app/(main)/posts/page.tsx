@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
 import {
@@ -44,6 +44,15 @@ export default function PostsPage() {
   const [promptIndex, setPromptIndex] = useState(0)
   const [selectedSide, setSelectedSide] = useState<"A" | "B" | null>(null)
   const activeTab = TABS.find((item) => item.key === tab)!
+
+  // Alterna automaticamente as perguntas em destaque, como um pequeno palco de debate.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPromptIndex((value) => (value + 1) % PROMPTS.length)
+      setSelectedSide(null)
+    }, 7000)
+    return () => window.clearInterval(timer)
+  }, [])
   const prompt = PROMPTS[promptIndex]
 
   return (
@@ -83,12 +92,13 @@ export default function PostsPage() {
 
           <div className="relative mx-auto w-full max-w-[470px]">
             <div className="absolute -inset-5 rounded-[2.5rem] bg-primary/10 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card/95 p-5 shadow-2xl shadow-primary/10 sm:p-6">
+            <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card/95 p-5 shadow-2xl shadow-primary/10 sm:p-6 fala-prompt-stage">
+              <div className="absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-muted"><div key={promptIndex} className="fala-prompt-progress" /></div>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-primary"><Flame className="h-4 w-4" /> Pergunta em destaque</div>
-                <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] text-muted-foreground">Debate aberto</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-[10px] text-muted-foreground"><i className="fala-live-dot" /> Em rotação</span>
               </div>
-              <p className="mt-6 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">{prompt.category}</p>
+              <div key={promptIndex} className="fala-prompt-slide"><p className="mt-6 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">{prompt.category}</p>
               <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{prompt.question}</h2>
               <div className="mt-5 grid grid-cols-2 gap-2">
                 <button type="button" aria-pressed={selectedSide === "A"} onClick={() => setSelectedSide(selectedSide === "A" ? null : "A")} className={cn("min-w-0 rounded-2xl border p-3 text-left transition", selectedSide === "A" ? "border-primary bg-primary/15 ring-2 ring-primary/30" : "border-primary/25 bg-primary/[.07] hover:border-primary/60")}><span className="text-[9px] font-bold uppercase tracking-wider text-primary">Perspetiva A {selectedSide === "A" ? "· Selecionada" : ""}</span><p className="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">{prompt.a}</p></button>
@@ -102,7 +112,7 @@ export default function PostsPage() {
                   Explorar argumentos <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">Uma boa discussão começa por ouvir argumentos diferentes. Não precisas de vencer a conversa para aprender com ela.</p>
+              <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">Uma boa discussão começa por ouvir argumentos diferentes. Não precisas de vencer a conversa para aprender com ela.</p></div>
             </div>
             <div className="absolute -bottom-4 -left-3 hidden rounded-2xl border border-border bg-background px-4 py-3 shadow-lg sm:block">
               <p className="text-[9px] font-bold uppercase tracking-[.16em] text-muted-foreground">A ideia central</p>
