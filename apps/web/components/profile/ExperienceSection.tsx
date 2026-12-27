@@ -13,8 +13,8 @@ interface ExperienceSectionProps {
 
 function formatDateRange(start: Date | string, end: Date | string | null, isCurrent: boolean) {
   const fmt = (d: Date | string) =>
-    new Date(d).toLocaleDateString("en-US", { month: "short", year: "numeric" })
-  return `${fmt(start)} – ${isCurrent ? "Present" : end ? fmt(end) : ""}`
+    new Date(d).toLocaleDateString("pt-PT", { month: "short", year: "numeric" })
+  return `${fmt(start)} – ${isCurrent ? "Atualmente" : end ? fmt(end) : ""}`
 }
 
 export function ExperienceSection({ userId }: ExperienceSectionProps) {
@@ -38,7 +38,7 @@ export function ExperienceSection({ userId }: ExperienceSectionProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Briefcase className="h-5 w-5 text-muted-foreground" />
-          <h3 className="font-semibold">Experience</h3>
+          <h3 className="font-semibold">Experiência profissional</h3>
         </div>
         {isOwner && (
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing("new")}>
@@ -49,7 +49,7 @@ export function ExperienceSection({ userId }: ExperienceSectionProps) {
 
       {(!experiences || experiences.length === 0) ? (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? "Add your work experience to showcase your career." : "No experience listed."}
+          {isOwner ? "Adiciona a tua experiência profissional para apresentares o teu percurso." : "Ainda não foi indicada experiência profissional."}
         </p>
       ) : (
         <div className="space-y-4">
