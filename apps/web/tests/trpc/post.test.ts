@@ -682,12 +682,16 @@ describe("postRouter.getComments sort", () => {
     expect(callArgs.orderBy).toEqual({ createdAt: "desc" })
   })
 
-  it("orders by likes when sort=top", async () => {
+  it("prioritizes pinned comments, then likes and recency when sort=top", async () => {
     const ctx = makeCtx()
     ;(ctx.db.comment.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([mockComment("c1")])
     await createCaller(ctx).getComments({ postId: "post-1", sort: "top" })
     const callArgs = (ctx.db.comment.findMany as ReturnType<typeof vi.fn>).mock.calls[0][0]
-    expect(callArgs.orderBy).toEqual({ likes: { _count: "desc" } })
+    expect(callArgs.orderBy).toEqual([
+      { isPinned: "desc" },
+      { likes: { _count: "desc" } },
+      { createdAt: "desc" },
+    ])
   })
 })
 
