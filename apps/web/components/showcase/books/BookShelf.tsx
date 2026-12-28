@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils"
 
 const TABS = [
   { key: "ALL", label: "All" },
-  { key: "READING", label: "Reading" },
-  { key: "WANT_TO_READ", label: "Want to Read" },
-  { key: "READ", label: "Read" },
+  { key: "READING", label: "A ler" },
+  { key: "WANT_TO_READ", label: "Quero ler" },
+  { key: "READ", label: "Lidos" },
   { key: "DID_NOT_FINISH", label: "DNF" },
 ] as const
 
@@ -69,7 +69,7 @@ export function BookShelf({ userId, isOwner }: BookShelfProps) {
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-muted-foreground/30 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
         >
           <BookOpen className="h-4 w-4" />
-          {showSearch ? "Close search" : "Add a book"}
+          {showSearch ? "Fechar pesquisa" : "Adicionar livro"}
         </button>
       )}
 
@@ -111,7 +111,7 @@ export function BookShelf({ userId, isOwner }: BookShelfProps) {
         <div className="py-12 text-center rounded-lg border border-dashed">
           <BookOpen className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {isOwner ? "No books here yet. Search above to add some!" : "Nothing in this category yet."}
+            {isOwner ? "Ainda não há livros nesta lista. Pesquisa acima para adicionar." : "Ainda não há livros nesta categoria."}
           </p>
         </div>
       ) : (

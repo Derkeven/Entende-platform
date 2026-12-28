@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import {
   Home, Search, Bell, MessageSquare, Bookmark, BookOpen, Film, MapPin,
-  Target, LogOut, Feather, Sun, Moon, Library, TrendingUp, Compass, MessagesSquare,
+  Target, LogOut, Feather, Sun, Moon, Library, TrendingUp, Compass, MessagesSquare, Sparkles,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
@@ -38,6 +38,7 @@ export function LeftSidebar({ onCompose }: LeftSidebarProps) {
     { href: "/posts", icon: Home, label: "Início" },
     { href: "/debates", icon: MessagesSquare, label: "Debates" },
     { href: "/search", icon: Compass, label: "Explorar" },
+    { href: "/learn", icon: Sparkles, label: "Estudar e compreender" },
     { href: "/trending", icon: TrendingUp, label: "Em destaque" },
     { href: "/notifications", icon: Bell, label: "Notificações", badge: notifCount?.count },
     { href: "/messages", icon: MessageSquare, label: "Mensagens", badge: msgCount?.count },

@@ -76,9 +76,9 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {[
-            { label: "Title *", key: "title", placeholder: "e.g. Software Engineer" },
-            { label: "Company *", key: "company", placeholder: "e.g. Acme Corp" },
-            { label: "Location", key: "location", placeholder: "e.g. San Francisco, CA" },
+            { label: "Cargo *", key: "title", placeholder: "Ex.: Engenheiro de software" },
+            { label: "Empresa *", key: "company", placeholder: "Ex.: Nome da empresa" },
+            { label: "Localização", key: "location", placeholder: "Ex.: Luanda, Angola" },
           ].map(({ label, key, placeholder }) => (
             <div key={key}>
               <label className="text-sm font-medium">{label}</label>
@@ -123,15 +123,15 @@ export function ExperienceModal({ userId, experience, onClose }: ExperienceModal
               onChange={(e) => setForm((f) => ({ ...f, isCurrent: e.target.checked, endDate: "" }))}
               className="rounded"
             />
-            I currently work here
+            Trabalho atualmente nesta empresa
           </label>
 
           <div>
-            <label className="text-sm font-medium">Description</label>
+            <label className="text-sm font-medium">Descrição</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="Describe your role and achievements..."
+              placeholder="Descreve as tuas funções e conquistas..."
               rows={3}
               maxLength={1000}
               className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring resize-none"

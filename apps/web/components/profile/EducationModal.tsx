@@ -73,7 +73,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
               type="text"
               value={form.school}
               onChange={(e) => setForm((f) => ({ ...f, school: e.target.value }))}
-              placeholder="e.g. MIT"
+              placeholder="Ex.: Universidade Agostinho Neto"
               className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               required
             />
@@ -86,7 +86,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
                 type="text"
                 value={form.degree}
                 onChange={(e) => setForm((f) => ({ ...f, degree: e.target.value }))}
-                placeholder="e.g. B.S."
+                placeholder="Ex.: Licenciatura"
                 className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -96,7 +96,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
                 type="text"
                 value={form.field}
                 onChange={(e) => setForm((f) => ({ ...f, field: e.target.value }))}
-                placeholder="e.g. Computer Science"
+                placeholder="Ex.: Engenharia Informática"
                 className="mt-1 w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -136,7 +136,7 @@ export function EducationModal({ userId, education, onClose }: EducationModalPro
               onChange={(e) => setForm((f) => ({ ...f, isCurrent: e.target.checked }))}
               className="rounded"
             />
-            I currently study here
+            Ainda estudo nesta instituição
           </label>
 
           <div className="flex gap-3 pt-2">

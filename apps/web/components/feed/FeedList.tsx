@@ -71,7 +71,7 @@ export function FeedList() {
   }
 
   return (
-    <div className="rounded-xl border bg-card divide-y">
+    <div className="fala-feed-list rounded-xl border bg-card divide-y">
       {posts.map((post, i) => (
         <PostCard key={post.id} post={post} style={{ animationDelay: `${Math.min(i, 5) * 50}ms` }} />
       ))}
