@@ -58,6 +58,7 @@ function makePostCtx(sessionUserId: string | null = "user-1"): Context {
       delete: vi.fn(),
     },
     like: {
+      groupBy: vi.fn().mockResolvedValue([]),
       findUnique: vi.fn().mockResolvedValue(null),
       findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn().mockResolvedValue({}),
