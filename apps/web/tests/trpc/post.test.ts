@@ -80,6 +80,7 @@ function makeCtx(sessionUserId: string | null = "user-1"): Context {
       delete: vi.fn(),
     },
     like: {
+      groupBy: vi.fn().mockResolvedValue([]),
       findUnique: vi.fn().mockResolvedValue(null),
       findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn().mockResolvedValue({}),
@@ -1063,8 +1064,9 @@ describe("postRouter.removePostTag", () => {
 // ─── 2026-03-26: Trending Posts ───────────────────────────────────────────────
 
 describe("postRouter.getTrending", () => {
-  it("throws UNAUTHORIZED when unauthenticated", async () => {
-    await expect(createCaller(makeCtx(null)).getTrending({})).rejects.toMatchObject({ code: "UNAUTHORIZED" })
+  it("allows visitors to browse trending public posts", async () => {
+    const result = await createCaller(makeCtx(null)).getTrending({})
+    expect(result.posts).toEqual([])
   })
 
   it("returns trending posts sorted by engagement", async () => {
