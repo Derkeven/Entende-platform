@@ -64,7 +64,7 @@ function makeCtx(sessionUserId: string | null = "user-1"): Context {
     block: { findMany: vi.fn().mockResolvedValue([]), findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn(), deleteMany: vi.fn() },
     mute: { findMany: vi.fn().mockResolvedValue([]), findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn(), deleteMany: vi.fn() },
     post: { findMany: vi.fn().mockResolvedValue([]), findUnique: vi.fn().mockResolvedValue(null), create: vi.fn(), delete: vi.fn() },
-    like: { findUnique: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockResolvedValue({}), delete: vi.fn().mockResolvedValue({}) },
+    like: { groupBy: vi.fn().mockResolvedValue([]), findUnique: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockResolvedValue({}), delete: vi.fn().mockResolvedValue({}) },
     share: { findUnique: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockResolvedValue({}), delete: vi.fn().mockResolvedValue({}) },
     bookmark: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({}), delete: vi.fn().mockResolvedValue({}), findMany: vi.fn().mockResolvedValue([]) },
     comment: { create: vi.fn(), findUnique: vi.fn().mockResolvedValue(null), delete: vi.fn().mockResolvedValue({}), findMany: vi.fn().mockResolvedValue([]) },
