@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     select: { id: true, mimeType: true, size: true },
   })
 
-  return NextResponse.json({ id: asset.id, url: `/api/media/${asset.id}`, mimeType: asset.mimeType, size: asset.size }, {
+  return NextResponse.json({ id: asset.id, url: new URL(`/api/media/${asset.id}`, request.url).toString(), mimeType: asset.mimeType, size: asset.size }, {
     headers: { "Cache-Control": "no-store" },
   })
 }
