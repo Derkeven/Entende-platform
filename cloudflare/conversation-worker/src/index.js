@@ -72,7 +72,7 @@ export class ConversationRoom extends DurableObject {
         this.send(ws, "error", "Espera um instante antes de enviar outra mensagem.");
         return;
       }
-      const text = typeof packet.data === "string" ? packet.data.replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, "").trim().slice(0, 2000) : "";
+      const text = typeof packet.data === "string" ? Array.from(packet.data).filter((char) => { const code = char.charCodeAt(0); return code >= 32 || code === 9 || code === 10 || code === 13; }).join("").trim().slice(0, 2000) : "";
       if (!text) return;
       member.lastMessageAt = now;
       ws.serializeAttachment(member);
