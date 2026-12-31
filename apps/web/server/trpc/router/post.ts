@@ -350,7 +350,7 @@ export const postRouter = router({
     .input(z.object({
       posts: z.array(z.object({
         content: z.string().min(1).max(2000).optional(),
-        mediaUrls: z.array(z.string().url()).max(4).optional(),
+        mediaUrls: z.array(z.string().url().or(z.string().regex(/^\/(?!\/).+/))).max(4).optional(),
       })).min(2).max(10),
       visibility: z.enum(["PUBLIC", "FOLLOWERS", "PRIVATE"]).default("PUBLIC"),
     }))
@@ -983,7 +983,7 @@ export const postRouter = router({
   saveDraft: authedProcedure
     .input(z.object({
       content: z.string().max(2000).optional(),
-      mediaUrls: z.array(z.string().url()).max(4).optional(),
+      mediaUrls: z.array(z.string().url().or(z.string().regex(/^\/(?!\/).+/))).max(4).optional(),
       visibility: z.enum(["PUBLIC", "FOLLOWERS", "PRIVATE"]).default("PUBLIC"),
       existingDraftId: z.string().optional(),
     }))
