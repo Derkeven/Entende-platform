@@ -135,7 +135,7 @@ function ConversationRoomContent() {
     socket.onmessage = (event) => {
       try {
         const packet = JSON.parse(String(event.data)) as SignalPacket
-        if (packet.event === "conversation:state") setRoom(packet.data as RoomState)
+        if (packet.event === "conversation:state") { roomRef.current = packet.data as RoomState; setRoom(roomRef.current) }
         if (packet.event === "conversation:message") setMessages((old) => [...old, packet.data as Message].slice(-200))
         if (packet.event === "conversation:ended") { setStatus("Conversa encerrada"); setError(packet.data?.reason || "O anfitrião encerrou a conversa."); localStream.current?.getTracks().forEach((track) => track.stop()) }
         if (packet.event === "conversation:connected") { mySocketId.current = packet.data.id; setStatus("Dentro da sala") }
