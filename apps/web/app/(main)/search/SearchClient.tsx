@@ -130,6 +130,7 @@ export function SearchClient() {
       {tab === "hashtags" && (
         <HashtagsTab query={debouncedQuery} onHashtagClick={handleHashtagClick} />
       )}
+      {tab === "questions" && <QuestionsTab query={debouncedQuery} />}
     </div>
   )
 }
@@ -290,6 +291,19 @@ function PostFeed({
       )}
     </div>
   )
+}
+
+function QuestionsTab({ query }: { query: string }) {
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    trpc.post.searchQuestions.useInfiniteQuery(
+      { q: query || "?", limit: 10 },
+      { enabled: query.trim().length >= 1, getNextPageParam: (last) => last.nextCursor, staleTime: 30_000 }
+    )
+  const posts = data?.pages.flatMap((page) => page.posts) ?? []
+  if (!query.trim()) return <EmptyState icon={Search} text="Escreve um tema ou uma dúvida para encontrar perguntas da comunidade." />
+  if (isLoading) return <div className="rounded-xl border bg-card divide-y"><PostCardSkeleton /><PostCardSkeleton /></div>
+  if (!posts.length) return <EmptyState icon={Search} text={`Ainda não encontrámos perguntas sobre "${query}". Experimenta palavras mais simples ou um tema relacionado.`} />
+  return <PostFeed posts={posts} onLoadMore={fetchNextPage} hasMore={!!hasNextPage} loading={isFetchingNextPage} />
 }
 
 // ─── Hashtags tab ─────────────────────────────────────────────────────────────
