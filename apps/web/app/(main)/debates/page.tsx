@@ -92,6 +92,10 @@ export default function DebatesPage() {
           </div>
         </section>
 
+        <section className="fala-debate-map mt-6 overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-label="Diagrama de uma sessão de debate">
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">O percurso de um debate</p><h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Uma ideia. Várias perspetivas.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Uma boa sessão organiza a participação, dá espaço aos argumentos e termina com reflexão.</p></div><span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">Mapa da conversa</span></div>
+          <div className="fala-debate-flow mt-6"><div><b>01</b><strong>Propor</strong><small>Apresentar a questão.</small></div><i>→</i><div><b>02</b><strong>Escutar</strong><small>Ouvir os diferentes lados.</small></div><i>→</i><div><b>03</b><strong>Debater</strong><small>Trocar razões e evidências.</small></div><i>→</i><div><b>04</b><strong>Reflectir</strong><small>Rever o que aprendemos.</small></div></div>
+        </section>
         <DebateStudio />
 
         <section className="mt-9">
