@@ -43,11 +43,21 @@ function ConversationRoomContent() {
   const [error, setError] = useState("")
   const [raised, setRaised] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [clock, setClock] = useState(Date.now())
+  const [judgeTarget, setJudgeTarget] = useState("")
+  const [judgeScore, setJudgeScore] = useState("8")
+  const [judgeNote, setJudgeNote] = useState("")
   const [localMedia, setLocalMedia] = useState<MediaStream | null>(null)
   const [remoteMedia, setRemoteMedia] = useState<RemoteMedia[]>([])
   const [micEnabled, setMicEnabled] = useState(true)
   const [cameraEnabled, setCameraEnabled] = useState(true)
   const localVideoRef = useRef<HTMLVideoElement | null>(null)
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const turnSecondsLeft = room?.turn?.endsAt ? Math.max(0, Math.ceil((room.turn.endsAt - clock) / 1000)) : null
+  const myRole = room?.participants.find((person) => person.socketId === mySocketId.current)?.role
 
   useEffect(() => {
     const storageKey = `fala:host-room:${roomId}`
@@ -283,7 +293,7 @@ function ConversationRoomContent() {
         "",
         ...(data.messages || []).map((message: Message) => `[${new Date(message.createdAt).toLocaleTimeString("pt-PT")}] ${message.sender}: ${message.text}`)
       ];
-      const blob = new Blob([lines.join("\\n")], { type: "text/plain;charset=utf-8" });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = objectUrl;
@@ -303,7 +313,7 @@ function ConversationRoomContent() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
           <div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Radio className="h-4 w-4"/> Estúdio de conversas</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">{room?.title || "Conversa ao vivo"}</h1><p className="mt-1 text-xs text-muted-foreground">{status} · Sala {roomId.slice(0, 8)}</p>
             {room && <p className="mt-1 text-[11px] text-muted-foreground">{({duelo:"Debate A × B",mesa:"Mesa-redonda",painel:"Painel",aquario:"Aquário",entrevista:"Entrevista",relay:"Conversa em cadeia",livre:"Conversa livre"} as Record<string,string>)[room.format || "livre"]} · {room.timerSeconds ? `${room.timerSeconds}s por intervenção` : "Sem limite de tempo"} · {room.judge ? "Juiz ativo" : "Sem juiz"}</p>}
-            {room?.turn && <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">Turno de {room.turn.participantName} · {turnSecondsLeft}s</p>}</div>
+            {room?.turn && <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">Turno de {room.turn.participantName} · {turnSecondsLeft === null ? "sem limite" : `${turnSecondsLeft}s`}</p>}</div>
           <div className="flex flex-wrap gap-2">
             <button onClick={copyInvite} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary/50"><Copy className="h-4 w-4"/>{copied ? "Link copiado" : "Convidar pessoas"}</button>
             {isHost ? <button onClick={endRoom} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground">Encerrar conversa</button> : <a href="/debates" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold"><DoorOpen className="h-4 w-4"/> Sair</a>}
