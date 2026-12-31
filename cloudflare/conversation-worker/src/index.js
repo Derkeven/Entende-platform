@@ -298,7 +298,7 @@ export default {
     if (url.pathname === "/health") return Response.json({ ok: true, service: "fala-conversations" });
     const match = url.pathname.match(/^\/rooms\/([a-zA-Z0-9-]+)(?:\/history)?$/);
     if (!match) return new Response("Not found", { status: 404 });
-    const token = url.searchParams.get("token") || request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "");
+    const token = url.searchParams.get("token") || request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
     if (!token || !env.AUTH_SECRET) return new Response("Invite token required", { status: 401 });
     const claims = await verifyToken(token, env.AUTH_SECRET);
     if (!claims || claims.roomId !== match[1]) return new Response("Invalid or expired invite", { status: 401 });
