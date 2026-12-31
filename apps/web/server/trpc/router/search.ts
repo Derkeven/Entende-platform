@@ -140,7 +140,15 @@ export const searchRouter = router({
         take: 5,
         select: { query: true },
       })
-      const personalQuery = history.map((item) => item.query).join(" ")
+      const interests = await ctx.db.savedSearch.findMany({
+        where: { userId, name: "interest" },
+        select: { query: true },
+        take: 12,
+      })
+      const personalQuery = [
+        ...interests.map((item) => item.query.replace(/^interest:/, "")),
+        ...history.map((item) => item.query),
+      ].join(" ")
       const results = personalQuery
         ? await searchSimilarPosts(ctx.db, personalQuery, { limit: input.limit })
         : await getRecommendedPosts(ctx.db, userId, { limit: input.limit })
