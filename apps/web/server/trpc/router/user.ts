@@ -64,16 +64,24 @@ export const userRouter = router({
       if (!Number.isFinite(birthDate.getTime()) || age < 13 || age > 120) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Indica uma data de nascimento válida. É necessário ter pelo menos 13 anos." })
       }
-      return ctx.db.user.update({
-        where: { id: ctx.session.user.id },
-        data: {
-          birthDate,
-          phone: input.phone?.trim() || null,
-          ...(input.location?.trim() ? { location: input.location.trim() } : {}),
-          interests: [...new Set(input.interests)],
-        },
-        select: { id: true, birthDate: true, interests: true },
-      })
+      const interests = [...new Set(input.interests.map((item) => item.trim()).filter(Boolean))]
+      await ctx.db.$transaction([
+        ctx.db.user.update({
+          where: { id: ctx.session.user.id },
+          data: {
+            birthDate,
+            phone: input.phone?.trim() || null,
+            ...(input.location?.trim() ? { location: input.location.trim() } : {}),
+            interests,
+          },
+        }),
+        ctx.db.savedSearch.deleteMany({ where: { userId: ctx.session.user.id, name: "interest" } }),
+        ctx.db.savedSearch.createMany({
+          data: interests.map((interest) => ({ userId: ctx.session.user.id, name: "interest", query: "interest:" + interest })),
+          skipDuplicates: true,
+        }),
+      ])
+      return { id: ctx.session.user.id, birthDate, interests }
     }),
 
   getByUsername: publicProcedure
