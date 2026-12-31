@@ -76,10 +76,14 @@ export class ConversationRoom extends DurableObject {
       await this.broadcastState();
     } else if (packet.event === "conversation:promote" && member.role === "host") {
       const targetId = String(packet.data || "");
-      for (const client of this.ctx.getWebSockets()) {
-        const target = client.deserializeAttachment();
-        if (target.socketId === targetId && target.role !== "host") { target.role = "speaker"; client.serializeAttachment(target); }
+      const targetSocket = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
+      if (!targetSocket) return;
+      const targetMember = targetSocket.deserializeAttachment();
+      if (targetMember.role === "viewer" && this.members().filter((m) => m.role !== "viewer").length >= room.capacity) {
+        this.send(ws, "error", "A sala já atingiu o limite de participantes com a palavra.");
+        return;
       }
+      if (targetMember.role !== "host") { targetMember.role = "speaker"; targetSocket.serializeAttachment(targetMember); }
       await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== targetId) });
       await this.broadcastState();
     } else if (packet.event === "conversation:remove" && member.role === "host") {
