@@ -1,7 +1,8 @@
+import { DurableObject } from "cloudflare:workers"
 export interface Env { ROOMS: DurableObjectNamespace; AUTH_SECRET: string }
 type Role = "host" | "speaker" | "viewer"
 type Member = { id: string; userId: string | null; name: string; role: Role; joinedAt: number }
-type Room = { id: string; title: string; audience: "public" | "invite"; capacity: number; createdAt: number; ended: boolean; hands: string[] }
+type Room = { id: string; title: string; mode: "text"; audience: "public" | "invite"; capacity: number; createdAt: number; ended: boolean; hands: string[] }
 
 function decodePart(value: string): Uint8Array {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/")
@@ -51,7 +52,7 @@ export class ConversationRoom extends DurableObject<Env> {
       const raw = request.headers.get("x-room-settings")
       let settings = { title: "Conversa ao vivo", audience: "public" as "public" | "invite", capacity: 8 }
       try { if (raw) settings = { ...settings, ...JSON.parse(raw) } } catch { /* defaults */ }
-      await this.ctx.storage.put<Room>("room", { id: roomId, title: String(settings.title).slice(0, 120), audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] })
+      await this.ctx.storage.put<Room>("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] })
     }
     const room = await this.ctx.storage.get<Room>("room")
     if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 })
