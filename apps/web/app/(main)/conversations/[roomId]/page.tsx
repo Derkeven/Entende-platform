@@ -102,7 +102,7 @@ function ConversationRoomContent() {
       if (packet.event === "webrtc:ice") {
         const peer = peers.current.get(from)
         if (peer?.remoteDescription) await peer.addIceCandidate(packet.data.candidate as RTCIceCandidateInit)
-        else pendingIce.current.set(from, [...(pendingIce.current.get(from) || []), packet.data.candidate])
+        else pendingIce.current.set(from, [...(pendingIce.current.get(from) || []), packet.data.candidate as RTCIceCandidateInit])
         return
       }
       const peer = makePeer(participant)
@@ -138,8 +138,8 @@ function ConversationRoomContent() {
         const packet = JSON.parse(String(event.data)) as SignalPacket
         if (packet.event === "conversation:state") { roomRef.current = packet.data as RoomState; setRoom(roomRef.current) }
         if (packet.event === "conversation:message") setMessages((old) => [...old, packet.data as Message].slice(-200))
-        if (packet.event === "conversation:ended") { setStatus("Conversa encerrada"); setError(packet.data?.reason || "O anfitrião encerrou a conversa."); localStream.current?.getTracks().forEach((track) => track.stop()) }
-        if (packet.event === "conversation:connected") { mySocketId.current = packet.data.id; setStatus("Dentro da sala") }
+        if (packet.event === "conversation:ended") { const reason = packet.data?.reason; setStatus("Conversa encerrada"); setError(typeof reason === "string" ? reason : "O anfitrião encerrou a conversa."); localStream.current?.getTracks().forEach((track) => track.stop()) }
+        if (packet.event === "conversation:connected") { const id = packet.data?.id; if (typeof id === "string") mySocketId.current = id; setStatus("Dentro da sala") }
         if (packet.event === "error") setError(String(packet.data || "Não foi possível concluir a ação."))
         if (packet.event.startsWith("webrtc:")) void handleSignal(packet)
       } catch { /* Ignore malformed frames. */ }
