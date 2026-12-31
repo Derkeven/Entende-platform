@@ -287,3 +287,18 @@ main article:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(17,27,
 .fala-page-transition :is(button,a,[role="button"]):not(:disabled):active{transform:scale(.985)}
 @keyframes falaAmbientDrift{from{transform:translate3d(-12px,-8px,0) scale(.94);opacity:.55}to{transform:translate3d(18px,22px,0) scale(1.08);opacity:1}}
 @media(prefers-reduced-motion:reduce){.fala-main-content:before,.fala-main-content:after,.fala-page-transition{animation:none!important}.fala-page-transition :is(button,a,[role="button"]){transition:none!important}}
+
+
+/* Fala! — diagramas editoriais para tornar as conversas visíveis */
+.fala-conversation-flow,.fala-debate-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.fala-conversation-flow>div,.fala-debate-flow>div{min-width:0;display:grid;gap:7px;padding:15px;border:1px solid hsl(var(--border));border-radius:18px;background:hsl(var(--background));transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.fala-conversation-flow>div:hover,.fala-debate-flow>div:hover{transform:translateY(-4px);border-color:hsl(var(--primary)/.5);box-shadow:0 15px 35px hsl(var(--foreground)/.07)}
+.fala-conversation-flow>div>b,.fala-debate-flow>div>b{font-size:10px;letter-spacing:.15em;color:hsl(var(--primary));text-transform:uppercase}
+.fala-conversation-flow>div>strong,.fala-debate-flow>div>strong{font-size:14px;letter-spacing:-.02em}
+.fala-conversation-flow>div>small,.fala-debate-flow>div>small{font-size:11px;line-height:1.5;color:hsl(var(--muted-foreground))}
+.fala-conversation-flow>i,.fala-debate-flow>i{font-style:normal;color:hsl(var(--primary));font-size:20px}
+.fala-flow-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:hsl(var(--primary)/.12);color:hsl(var(--primary))}
+.fala-flow-icon svg{width:18px;height:18px}
+.fala-debate-flow>div>b{font-size:10px}
+@media(max-width:720px){.fala-conversation-flow,.fala-debate-flow{grid-template-columns:1fr 1fr;gap:9px}.fala-conversation-flow>i,.fala-debate-flow>i{display:none}.fala-conversation-flow>div,.fala-debate-flow>div{padding:12px}.fala-conversation-flow>div>small,.fala-debate-flow>div>small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.fala-conversation-flow>div,.fala-debate-flow>div{transition:none!important}}
