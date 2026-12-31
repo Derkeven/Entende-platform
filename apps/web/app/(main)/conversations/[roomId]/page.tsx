@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-import { io } from "socket.io-client"
-import type { Socket } from "socket.io-client"
+
 import { Copy, DoorOpen, MessageCircle, Radio, Send, ShieldCheck, Users } from "lucide-react"
 
 type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer"; joinedAt: number }
@@ -22,7 +21,7 @@ export default function ConversationRoomPage() {
   const capacity = Number(search.get("capacity") || 8)
   const token = hostToken || inviteToken
   const isHost = Boolean(hostToken)
-  const socketRef = useRef<Socket | null>(null)
+  const socketRef = useRef<WebSocket | null>(null)
   const [room, setRoom] = useState<RoomState | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState("")
@@ -33,25 +32,34 @@ export default function ConversationRoomPage() {
 
   useEffect(() => {
     if (!token) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta"); return }
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL
-    if (!socketUrl) { setError("O servidor de conversas ainda não está configurado. Falta definir NEXT_PUBLIC_SOCKET_URL."); setStatus("Serviço indisponível"); return }
-    const socket = io(socketUrl, { auth: { token }, transports: ["websocket", "polling"], reconnectionAttempts: 5 })
+    const endpoint = process.env.NEXT_PUBLIC_CONVERSATION_WS_URL
+    if (!endpoint) { setError("O serviço gratuito de conversas ainda não está configurado no ambiente da aplicação."); setStatus("Serviço indisponível"); return }
+    const base = new URL(endpoint)
+    base.protocol = base.protocol === "https:" ? "wss:" : "ws:"
+    base.pathname = `/rooms/${roomId}`
+    base.search = ""
+    base.searchParams.set("token", token)
+    const socket = new WebSocket(base.toString())
     socketRef.current = socket
-    socket.on("connect", () => {
-      setStatus("Ligado")
-      const event = isHost ? "conversation:create" : "conversation:join"
-      const payload = isHost ? { title, mode, audience, capacity } : {}
-      socket.emit(event, payload, (result: { ok: boolean; room?: RoomState; error?: string }) => {
-        if (!result?.ok) { setError(result?.error || "Não foi possível entrar na sala."); return }
-        if (result.room) setRoom(result.room)
-      })
-    })
-    socket.on("connect_error", (e) => { setStatus("Falha na ligação"); setError(e.message || "Não foi possível ligar ao servidor.") })
-    socket.on("conversation:state", (next: RoomState) => setRoom(next))
-    socket.on("conversation:message", (message: Message) => setMessages((old) => [...old, message].slice(-200)))
-    socket.on("conversation:ended", (event: { reason?: string }) => { setStatus("Conversa encerrada"); setError(event.reason || "O anfitrião encerrou a conversa.") })
-    return () => { socket.disconnect(); socketRef.current = null }
-  }, [token, isHost, title, mode, audience, capacity])
+    socket.onopen = () => setStatus("Ligado")
+    socket.onmessage = (event) => {
+      try {
+        const packet = JSON.parse(String(event.data)) as { event: string; data: unknown }
+        if (packet.event === "conversation:state") setRoom(packet.data as RoomState)
+        if (packet.event === "conversation:message") setMessages((old) => [...old, packet.data as Message].slice(-200))
+        if (packet.event === "conversation:ended") { setStatus("Conversa encerrada"); setError((packet.data as { reason?: string }).reason || "O anfitrião encerrou a conversa.") }
+        if (packet.event === "conversation:connected") setStatus("Dentro da sala")
+        if (packet.event === "error") setError(String(packet.data || "Não foi possível entrar na sala."))
+      } catch { /* ignore malformed frames */ }
+    }
+    socket.onerror = () => { setStatus("Falha na ligação"); setError("Não foi possível ligar ao serviço de conversas. Verifica a configuração e tenta novamente.") }
+    socket.onclose = (event) => {
+      if (event.code === 4001) setError("O anfitrião removeu-te desta conversa.")
+      if (event.code !== 1000 && event.code !== 4001) setStatus("Ligação terminada")
+      socketRef.current = null
+    }
+    return () => { socket.close(1000, "Navegação"); socketRef.current = null }
+  }, [token, roomId])
 
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return ""
@@ -64,7 +72,7 @@ export default function ConversationRoomPage() {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
-    socketRef.current?.emit("conversation:message", text)
+    socketRef.current?.send(JSON.stringify({ event: "conversation:message", data: text }))
     setDraft("")
   }
   async function copyInvite() {
@@ -72,11 +80,11 @@ export default function ConversationRoomPage() {
     catch { setError("Não foi possível copiar automaticamente. Copia o endereço do navegador.") }
   }
   function toggleHand() {
-    const next = !raised; setRaised(next); socketRef.current?.emit("conversation:hand", next)
+    const next = !raised; setRaised(next); socketRef.current?.send(JSON.stringify({ event: "conversation:hand", data: next }))
   }
-  function promote(id: string) { socketRef.current?.emit("conversation:promote", id) }
-  function remove(id: string) { socketRef.current?.emit("conversation:remove", id) }
-  function endRoom() { socketRef.current?.emit("conversation:end"); setStatus("A encerrar…") }
+  function promote(id: string) { socketRef.current?.send(JSON.stringify({ event: "conversation:promote", data: id })) }
+  function remove(id: string) { socketRef.current?.send(JSON.stringify({ event: "conversation:remove", data: id })) }
+  function endRoom() { socketRef.current?.send(JSON.stringify({ event: "conversation:end" })); setStatus("A encerrar…") }
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 text-foreground">
