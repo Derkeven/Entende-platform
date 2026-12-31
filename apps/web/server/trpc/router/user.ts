@@ -51,6 +51,31 @@ export const userRouter = router({
       return { interests: values }
     }),
 
+  saveOnboarding: authedProcedure
+    .input(z.object({
+      birthDate: z.string().datetime(),
+      phone: z.string().max(30).optional().or(z.literal("")),
+      location: z.string().max(100).optional().or(z.literal("")),
+      interests: z.array(z.string().min(1).max(40)).min(1).max(8),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const birthDate = new Date(input.birthDate)
+      const age = Math.floor((Date.now() - birthDate.getTime()) / 31_557_600_000)
+      if (!Number.isFinite(birthDate.getTime()) || age < 13 || age > 120) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Indica uma data de nascimento válida. É necessário ter pelo menos 13 anos." })
+      }
+      return ctx.db.user.update({
+        where: { id: ctx.session.user.id },
+        data: {
+          birthDate,
+          phone: input.phone?.trim() || null,
+          ...(input.location?.trim() ? { location: input.location.trim() } : {}),
+          interests: [...new Set(input.interests)],
+        },
+        select: { id: true, birthDate: true, interests: true },
+      })
+    }),
+
   getByUsername: publicProcedure
     .input(z.object({ username: z.string() }))
     .query(async ({ ctx, input }) => {
@@ -132,6 +157,9 @@ export const userRouter = router({
         website: true,
         isVerified: true,
         pronouns: true,
+        birthDate: true,
+        phone: true,
+        interests: true,
         createdAt: true,
       },
     })
