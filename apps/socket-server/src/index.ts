@@ -49,6 +49,7 @@ io.use(async (socket, next) => {
     socket.data.roomId = roomId
     socket.data.role = role ?? "member"
     socket.data.displayName = typeof payload.name === "string" ? payload.name.slice(0, 60) : "Convidado"
+    socket.data.invited = payload.invited === true
     next()
   } catch {
     next(new Error("Sessão expirada ou convite inválido"))
@@ -90,7 +91,7 @@ io.on("connection", (socket) => {
     const room = getRoom(socket)
     if (!room) { ack?.({ ok: false, error: "Esta sala já não está disponível. Peça ao anfitrião um novo convite." }); return }
     const role = socket.data.role as Participant["role"]
-    if (room.settings.audience === "invite" && role === "viewer" && !socket.data.userId) { ack?.({ ok: false, error: "Esta conversa é apenas para convidados." }); return }
+    if (room.settings.audience === "invite" && role === "viewer" && !socket.data.userId && !socket.data.invited) { ack?.({ ok: false, error: "Esta conversa é apenas para convidados." }); return }
     if (room.participants.size >= room.settings.capacity && role !== "viewer") { ack?.({ ok: false, error: "A sala atingiu o limite de participantes." }); return }
     socket.join(room.id)
     room.participants.set(socket.id, { socketId: socket.id, userId: socket.data.userId, name: String(socket.data.displayName || "Convidado"), role, joinedAt: Date.now() })
