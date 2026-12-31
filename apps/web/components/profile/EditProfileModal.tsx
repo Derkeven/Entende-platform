@@ -19,26 +19,14 @@ interface EditProfileModalProps {
   onClose: () => void
 }
 
-async function uploadToCloudinary(file: File): Promise<string> {
-  const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
-  if (!sigRes.ok) { const data = await sigRes.json().catch(() => ({})); throw new Error(data.error ?? "Não foi possível preparar o envio da imagem.") }
-  const { signature, timestamp, cloudName, apiKey, folder, eager } = await sigRes.json()
-
+async function uploadMedia(file: File): Promise<string> {
   const formData = new FormData()
   formData.append("file", file)
-  formData.append("signature", signature)
-  formData.append("timestamp", timestamp)
-  formData.append("api_key", apiKey)
-  formData.append("folder", folder)
-  if (eager) formData.append("eager", eager)
-
-  const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-    method: "POST",
-    body: formData,
-  })
-  if (!uploadRes.ok) { const data = await uploadRes.json().catch(() => ({})); throw new Error(data?.error?.message ?? "O envio da imagem falhou.") }
-  const { secure_url } = await uploadRes.json()
-  return secure_url
+  formData.append("visibility", "PUBLIC")
+  const response = await fetch("/api/media/upload", { method: "POST", body: formData })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok || !data.url) throw new Error(data.error ?? "Não foi possível guardar a imagem.")
+  return data.url as string
 }
 
 export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
@@ -73,7 +61,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
     const setter = type === "avatar" ? setUploadingAvatar : setUploadingCover
     setter(true)
     try {
-      const url = await uploadToCloudinary(file)
+      const url = await uploadMedia(file)
       setForm((f) => ({ ...f, [type === "avatar" ? "avatarUrl" : "coverUrl"]: url }))
     } catch (error) {
       alert(error instanceof Error ? error.message : "O envio da imagem falhou. Tenta novamente.")
@@ -123,7 +111,7 @@ export function EditProfileModal({ user, onClose }: EditProfileModalProps) {
             <input
               ref={coverInputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f, "cover") }}
             />
