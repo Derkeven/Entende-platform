@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Search, Bell, Feather, MessageSquare, TrendingUp, MessagesSquare } from "lucide-react"
+import { Home, Search, Bell, MessageSquare, TrendingUp, MessagesSquare } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/UserAvatar"
 import { trpc } from "@/lib/trpc/client"
