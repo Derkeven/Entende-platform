@@ -44,7 +44,10 @@ export class ConversationRoom extends DurableObject {
       const room = await this.ctx.storage.get("room");
       if (!room || room.id !== roomId) return new Response("Transcrição indisponível", { status: 404 });
       if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Acesso não autorizado", { status: 403 });
-      return Response.json({ room: { id: room.id, title: room.title, format: room.format, createdAt: room.createdAt, endedAt: room.endedAt || null }, messages: await this.ctx.storage.get("messages") || [] }, { headers: { "Cache-Control": "no-store" } });
+      const origin = request.headers.get("Origin") || "";
+      const corsHeaders = { "Cache-Control": "no-store", "Vary": "Origin" };
+      if (["https://fala-me-facam.vercel.app", "https://fala-git-main-me-facam.vercel.app"].includes(origin)) corsHeaders["Access-Control-Allow-Origin"] = origin;
+      return Response.json({ room: { id: room.id, title: room.title, format: room.format, createdAt: room.createdAt, endedAt: room.endedAt || null }, messages: await this.ctx.storage.get("messages") || [] }, { headers: corsHeaders });
     }
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
     if (role === "host") {
@@ -255,10 +258,16 @@ export class ConversationRoom extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const allowedHistoryOrigin = ["https://fala-me-facam.vercel.app", "https://fala-git-main-me-facam.vercel.app"].includes(origin);
+    if (url.pathname.endsWith("/history") && request.method === "OPTIONS") {
+      if (!allowedHistoryOrigin) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Authorization", "Access-Control-Max-Age": "86400", "Vary": "Origin" } });
+    }
     if (url.pathname === "/health") return Response.json({ ok: true, service: "fala-conversations" });
     const match = url.pathname.match(/^\/rooms\/([a-zA-Z0-9-]+)(?:\/history)?$/);
     if (!match) return new Response("Not found", { status: 404 });
-    const token = url.searchParams.get("token");
+    const token = url.searchParams.get("token") || request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "");
     if (!token || !env.AUTH_SECRET) return new Response("Invite token required", { status: 401 });
     const claims = await verifyToken(token, env.AUTH_SECRET);
     if (!claims || claims.roomId !== match[1]) return new Response("Invalid or expired invite", { status: 401 });
