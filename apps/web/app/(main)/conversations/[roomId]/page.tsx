@@ -59,7 +59,7 @@ export default function ConversationRoomPage() {
       socketRef.current = null
     }
     return () => { socket.close(1000, "Navegação"); socketRef.current = null }
-  }, [token, roomId])
+  }, [token, roomId, title, mode, audience, capacity])
 
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return ""
@@ -76,8 +76,14 @@ export default function ConversationRoomPage() {
     setDraft("")
   }
   async function copyInvite() {
-    try { await navigator.clipboard.writeText(inviteUrl); setCopied(true); window.setTimeout(() => setCopied(false), 1800) }
-    catch { setError("Não foi possível copiar automaticamente. Copia o endereço do navegador.") }
+    try {
+      if (navigator.share) await navigator.share({ title: room?.title || "Conversa no Fala!", text: "Entra nesta conversa no Fala!", url: inviteUrl })
+      else await navigator.clipboard.writeText(inviteUrl)
+      setCopied(true); window.setTimeout(() => setCopied(false), 1800)
+    } catch (shareError) {
+      if (shareError instanceof Error && shareError.name === "AbortError") return
+      try { await navigator.clipboard.writeText(inviteUrl); setCopied(true) } catch { setError("Não foi possível partilhar automaticamente. Copia o endereço do navegador.") }
+    }
   }
   function toggleHand() {
     const next = !raised; setRaised(next); socketRef.current?.send(JSON.stringify({ event: "conversation:hand", data: next }))
@@ -105,7 +111,7 @@ export default function ConversationRoomPage() {
               {messages.length === 0 && <div className="m-auto max-w-xs text-center text-sm text-muted-foreground">A sala está aberta. Dá início à conversa com uma mensagem ou convida alguém através do link.</div>}
               {messages.map((m) => <article key={m.id} className="max-w-[90%] rounded-2xl border border-border bg-card p-3"><div className="flex items-center gap-2 text-[11px]"><strong>{m.sender}</strong><span className="text-muted-foreground">{m.role === "host" ? "Anfitrião" : m.role === "viewer" ? "Público" : "Participante"}</span><time className="ml-auto text-muted-foreground">{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div><p className="mt-1 whitespace-pre-wrap break-words text-sm">{m.text}</p></article>)}
             </div>
-            <form onSubmit={sendMessage} className="mt-3 flex gap-2"><input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" /><button disabled={!draft.trim()} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/> Enviar</button></form>
+            <form onSubmit={sendMessage} className="mt-3 flex gap-2"><input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" /><button disabled={!draft.trim() || status!=="Dentro da sala"} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/> Enviar</button></form>
             {!isHost && <button onClick={toggleHand} className="mt-3 rounded-full border border-primary/30 px-4 py-2 text-xs font-semibold text-primary">{raised ? "Retirar pedido de palavra" : "Pedir a palavra"}</button>}
           </section>
 
