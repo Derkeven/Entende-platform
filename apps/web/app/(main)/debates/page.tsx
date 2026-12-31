@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowUpRight, MessagesSquare, Sparkles, Users, Brain, Cpu, GraduationCap, Globe2, Landmark, Palette } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -29,6 +30,10 @@ const FORMATS = [
  {id:"livre",name:"Conversa livre",desc:"Todos podem falar, ouvir, pedir a palavra e reagir.",roles:["Participantes","Anfitrião"]},
 ]
 function DebateStudio(){
+ const router=useRouter()
+ const [title,setTitle]=useState("Debate aberto à comunidade")
+ const [starting,setStarting]=useState(false)
+ const [startError,setStartError]=useState("")
  const [format,setFormat]=useState("duelo")
  const [media,setMedia]=useState("video")
  const [judge,setJudge]=useState(true)
@@ -39,6 +44,7 @@ function DebateStudio(){
  const [show,setShow]=useState(false)
  const current=FORMATS.find(item=>item.id===format)??FORMATS[0]
  const togglePermission=(from:string,to:string)=>setPermissions(old=>({...old,[from]:(old[from]??[]).includes(to)?(old[from]??[]).filter(v=>v!==to):[...(old[from]??[]),to]}))
+ const startConversation=async()=>{setStarting(true);setStartError("");try{const response=await fetch("/api/conversations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,mode:media,audience,capacity:Number(capacity)})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível criar a sala.");const query=new URLSearchParams({host:data.hostToken,invite:data.inviteToken,title:data.settings.title,mode:data.settings.mode,audience:data.settings.audience,capacity:String(data.settings.capacity)});router.push("/conversations/"+data.roomId+"?"+query.toString())}catch(error){setStartError(error instanceof Error?error.message:"Erro ao iniciar a conversa.")}finally{setStarting(false)}}
  return <section className="mt-6 overflow-hidden rounded-[1.7rem] border border-primary/20 bg-card shadow-lg">
   <div className="border-b border-border bg-gradient-to-r from-primary/10 via-card to-card p-5 sm:p-7">
    <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.18em] text-primary"><Sparkles className="h-4 w-4"/> Estúdio de conversas</p>
@@ -65,10 +71,10 @@ function DebateStudio(){
     {format==="relay"?<div className="mt-4 space-y-2">{["A","B","C"].map((person,index)=><div key={person} className="flex items-center gap-2 rounded-xl border border-border bg-card p-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-xs font-black">{person}</span><span className="text-xs font-semibold">{person} pode comunicar com</span><span className="ml-auto text-xs font-bold text-primary">{index===0?"B":index===1?"A e C":"B"}</span></div>)}</div>:<div className="mt-4 space-y-2">{current.roles.map(role=><div key={role} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><span className="text-xs font-semibold">{role}</span><span className="text-[10px] text-muted-foreground">{format==="duelo"&&role==="Juiz"?"Avalia argumentos":format==="aquario"&&role==="Observador"?"Ouve até ser convidado":"Permissões definidas pelo anfitrião"}</span></div>)}</div>}
     <button type="button" onClick={()=>setShow(v=>!v)} className="mt-4 w-full rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 text-xs font-bold text-primary">{show?"Ocultar matriz de comunicação":"Personalizar quem fala com quem"}</button>
     {show&&<div className="mt-3 overflow-x-auto"><table className="w-full min-w-[270px] text-center text-xs"><thead><tr><th className="p-2 text-left">Pessoa</th>{["A","B","C"].map(v=><th key={v} className="p-2">{v}</th>)}</tr></thead><tbody>{["A","B","C"].map(from=><tr key={from} className="border-t border-border"><th className="p-2 text-left">{from}</th>{["A","B","C"].map(to=><td key={to} className="p-2"><input aria-label={from+" pode falar com "+to} type="checkbox" disabled={from===to} checked={from!==to&&(permissions[from]??[]).includes(to)} onChange={()=>togglePermission(from,to)} className="h-4 w-4 accent-primary"/></td>)}</tr>)}</tbody></table><p className="mt-2 text-[10px] text-muted-foreground">A matriz é uma pré-configuração visual; a aplicação destas permissões numa sala ao vivo depende do serviço de comunicação em tempo real.</p></div>}
-    <div className="mt-5 rounded-xl bg-card p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Resumo da tua sessão</p><p className="mt-2 text-sm font-bold">{current.name}</p><p className="mt-1 text-xs text-muted-foreground">{media==="video"?"Videochamada":media==="audio"?"Sala de voz":"Conversa por texto"} · {timer==="0"?"Sem limite":timer+" s por intervenção"} · até {capacity} pessoas</p><p className="mt-1 text-xs text-muted-foreground">{judge?"Com juiz/avaliação":"Sem juiz"} · {audience==="public"?"Pública":audience==="invite"?"Só convidados":"Seguidores e convidados"}</p></div>
+    <div className="mt-5 rounded-xl bg-card p-3"><label className="block text-xs font-semibold text-muted-foreground">Título da conversa<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={120} className="mt-1.5 w-full rounded-xl border border-border bg-background p-2.5 text-sm text-foreground"/></label><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Resumo da tua sessão</p><p className="mt-2 text-sm font-bold">{current.name}</p><p className="mt-1 text-xs text-muted-foreground">{media==="video"?"Videochamada":media==="audio"?"Sala de voz":"Conversa por texto"} · {timer==="0"?"Sem limite":timer+" s por intervenção"} · até {capacity} pessoas</p><p className="mt-1 text-xs text-muted-foreground">{judge?"Com juiz/avaliação":"Sem juiz"} · {audience==="public"?"Pública":audience==="invite"?"Só convidados":"Seguidores e convidados"}</p><button type="button" disabled={starting||!title.trim()} onClick={startConversation} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">{starting?"A criar sala…":"Iniciar conversa e gerar convite"}</button>{startError&&<p role="alert" className="mt-2 text-xs text-destructive">{startError}</p>}</div>
    </div>
   </div>
-  <div className="border-t border-border bg-muted/20 px-5 py-4 sm:px-7"><p className="text-xs leading-5 text-muted-foreground">Este estúdio já permite desenhar e rever os formatos. A criação de salas persistentes, chamadas de áudio/vídeo e controlo de microfones em tempo real ainda exige infraestrutura de sinalização e media, que não está ligada ao projeto.</p></div>
+  <div className="border-t border-border bg-muted/20 px-5 py-4 sm:px-7"><p className="text-xs leading-5 text-muted-foreground">As salas usam ligação em tempo real para mensagens, presença, pedidos de palavra e moderação. O anfitrião tem de permanecer ligado para manter a sala ativa.</p></div>
  </section>
 }
 
