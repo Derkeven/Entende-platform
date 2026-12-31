@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 import { isGuestAccessActive } from "@/lib/guest-access"
 
 const guestReadable = (pathname: string) =>
-  pathname === "/" || ["/posts", "/trending", "/post"].some((path) => pathname === path || pathname.startsWith(path + "/"))
+  pathname === "/" || ["/posts", "/trending", "/post", "/conversations"].some((path) => pathname === path || pathname.startsWith(path + "/"))
 
 const { auth } = NextAuth(authConfig)
 export default auth((req) => {
