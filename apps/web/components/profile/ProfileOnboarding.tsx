@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { CalendarDays, MapPin, Phone, Sparkles, X } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 import { Button } from "@/components/ui/button"
@@ -20,6 +20,14 @@ export function ProfileOnboarding() {
   const [location, setLocation] = useState("")
   const [interests, setInterests] = useState<string[]>([])
   const [error, setError] = useState("")
+
+  useEffect(() => {
+    if (!me) return
+    if (me.birthDate) setBirthDate(new Date(me.birthDate).toISOString().slice(0, 10))
+    if (me.phone) setPhone(me.phone)
+    if (me.location) setLocation(me.location)
+    if (Array.isArray(me.interests)) setInterests(me.interests)
+  }, [me])
 
   const save = trpc.user.saveOnboarding.useMutation({
     onSuccess: async () => {
