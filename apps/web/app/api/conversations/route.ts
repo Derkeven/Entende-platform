@@ -16,7 +16,6 @@ export async function POST(request: Request) {
   const roomId = randomUUID()
   const name = session.user.name || session.user.email?.split("@")[0] || "Anfitrião"
   const secret = new TextEncoder().encode(secretValue)
-  const base = new SignJWT({ roomId, name: name.slice(0, 60) }).setProtectedHeader({ alg: "HS256" })
   const hostToken = await new SignJWT({ id: session.user.id, roomId, role: "host", name: name.slice(0, 60) })
     .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("12h").sign(secret)
   const inviteToken = await new SignJWT({ roomId, role: "viewer", invited: true, name: "Convidado" })
