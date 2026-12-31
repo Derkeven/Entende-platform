@@ -202,8 +202,8 @@ test.describe("Phase 2 — Trending Feed", () => {
   test("trending page shows trending heading", async ({ page }) => {
     await page.goto("http://localhost:3000/trending")
     await page.waitForTimeout(2_000)
-    const heading = page.getByRole("heading", { name: /trending/i })
-      .or(page.getByText(/trending/i).first())
+    const heading = page.getByRole("heading", { name: /em destaque/i })
+      .or(page.getByText(/em destaque/i).first())
     await expect(heading).toBeVisible({ timeout: 5_000 })
   })
 
