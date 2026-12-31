@@ -52,8 +52,8 @@ export class ConversationRoom extends DurableObject {
     if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 });
     if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Esta sala é apenas para convidados", { status: 403 });
     const connectedMembers = this.members();
-    if (connectedMembers.length >= 32) return new Response("A sala atingiu o limite de espectadores e participantes", { status: 429 });
-    if (role !== "viewer" && connectedMembers.filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
+    if (role !== "host" && connectedMembers.length >= 32) return new Response("A sala atingiu o limite de espectadores e participantes", { status: 429 });
+    if (role === "speaker" && connectedMembers.filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const member = { socketId: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
