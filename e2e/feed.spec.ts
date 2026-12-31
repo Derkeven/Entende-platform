@@ -7,7 +7,7 @@ test.describe("Feed", () => {
   })
 
   test("shows feed after login", async ({ page }) => {
-    await expect(page).toHaveURL(/\/feed/)
+    await expect(page).toHaveURL(/\/posts/)
     await expect(page.getByRole("main")).toBeVisible()
   })
 
@@ -27,7 +27,7 @@ test.describe("Feed", () => {
     const exploreTab = page.getByRole("button", { name: /explore/i })
     if (await exploreTab.isVisible()) {
       await exploreTab.click()
-      await expect(page).toHaveURL(/\/feed/)
+      await expect(page).toHaveURL(/\/posts/)
     }
   })
 
