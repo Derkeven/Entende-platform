@@ -19,7 +19,7 @@ test.describe("Auth — extras", () => {
       (await googleBtn.isVisible({ timeout: 5_000 }).catch(() => false)) ||
       (await githubBtn.isVisible({ timeout: 5_000 }).catch(() => false))
     // At minimum the login form must render
-    await expect(page.getByLabel(/email/i)).toBeVisible()
+    await expect(page.locator("#email")).toBeVisible()
     if (hasOAuth) {
       await expect(googleBtn.or(githubBtn).first()).toBeVisible()
     }
