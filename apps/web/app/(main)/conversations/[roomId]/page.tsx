@@ -1,30 +1,33 @@
 "use client"
 
-import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-
-import { Copy, DoorOpen, MessageCircle, Radio, Send, ShieldCheck, Users } from "lucide-react"
+import { Camera, CameraOff, Copy, DoorOpen, MessageCircle, Mic, MicOff, Radio, Send, ShieldCheck, Users, Video, VideoOff } from "lucide-react"
 
 type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer"; joinedAt: number }
 type RoomState = { id: string; title: string; mode: "text" | "audio" | "video"; audience: "public" | "invite"; capacity: number; participants: Participant[]; hands: string[]; createdAt: number }
 type Message = { id: string; sender: string; role: string; text: string; createdAt: number }
+type RemoteMedia = { id: string; name: string; stream: MediaStream }
+type SignalPacket = { event: string; data: any }
+
+const RTC_CONFIG: RTCConfiguration = {
+  iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }],
+}
 
 function ConversationRoomContent() {
   const params = useParams<{ roomId: string }>()
   const search = useSearchParams()
   const roomId = params.roomId
   const [credentials] = useState(() => ({ hostToken: search.get("host"), inviteToken: search.get("invite") }))
-  const [hostTokenState, setHostTokenState] = useState<string | null>(credentials.hostToken)
+  const [hostToken, setHostToken] = useState<string | null>(credentials.hostToken)
   const [credentialsReady, setCredentialsReady] = useState(false)
-  const hostToken = hostTokenState
-  const inviteToken = credentials.inviteToken
-  const title = search.get("title") || "Conversa ao vivo"
-  const mode = search.get("mode") || "text"
-  const audience = search.get("audience") || "public"
-  const capacity = Number(search.get("capacity") || 8)
-  const token = credentialsReady ? (hostToken || inviteToken) : null
+  const token = credentialsReady ? (hostToken || credentials.inviteToken) : null
   const isHost = Boolean(hostToken)
   const socketRef = useRef<WebSocket | null>(null)
+  const mySocketId = useRef<string | null>(null)
+  const peers = useRef(new Map<string, RTCPeerConnection>())
+  const pendingIce = useRef(new Map<string, RTCIceCandidateInit[]>())
+  const localStream = useRef<MediaStream | null>(null)
   const [room, setRoom] = useState<RoomState | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState("")
@@ -32,6 +35,11 @@ function ConversationRoomContent() {
   const [error, setError] = useState("")
   const [raised, setRaised] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [localMedia, setLocalMedia] = useState<MediaStream | null>(null)
+  const [remoteMedia, setRemoteMedia] = useState<RemoteMedia[]>([])
+  const [micEnabled, setMicEnabled] = useState(true)
+  const [cameraEnabled, setCameraEnabled] = useState(true)
+  const localVideoRef = useRef<HTMLVideoElement | null>(null)
 
   useEffect(() => {
     const storageKey = `fala:host-room:${roomId}`
@@ -41,19 +49,74 @@ function ConversationRoomContent() {
         const cleanUrl = new URL(window.location.href)
         cleanUrl.searchParams.delete("host")
         window.history.replaceState(window.history.state, "", cleanUrl.toString())
-      } else {
-        setHostTokenState(window.sessionStorage.getItem(storageKey))
-      }
-    } catch {
-      // Keep the initial host token in memory if browser storage is unavailable.
-    }
+      } else setHostToken(window.sessionStorage.getItem(storageKey))
+    } catch { /* Keep credentials in memory when storage is unavailable. */ }
     setCredentialsReady(true)
   }, [credentials.hostToken, roomId])
 
+  const sendSignal = useCallback((event: string, data: unknown) => {
+    const socket = socketRef.current
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ event, data }))
+  }, [])
+
+  const removePeer = useCallback((id: string) => {
+    const peer = peers.current.get(id)
+    if (peer) peer.close()
+    peers.current.delete(id)
+    pendingIce.current.delete(id)
+    setRemoteMedia((current) => current.filter((item) => item.id !== id))
+  }, [])
+
+  const makePeer = useCallback((participant: Participant) => {
+    const existing = peers.current.get(participant.socketId)
+    if (existing) return existing
+    const peer = new RTCPeerConnection(RTC_CONFIG)
+    peers.current.set(participant.socketId, peer)
+    localStream.current?.getTracks().forEach((track) => peer.addTrack(track, localStream.current!))
+    peer.onicecandidate = (event) => {
+      if (event.candidate) sendSignal("webrtc:ice", { target: participant.socketId, candidate: event.candidate.toJSON() })
+    }
+    peer.ontrack = (event) => {
+      const stream = event.streams[0]
+      if (stream) setRemoteMedia((current) => [...current.filter((item) => item.id !== participant.socketId), { id: participant.socketId, name: participant.name, stream }])
+    }
+    peer.onconnectionstatechange = () => {
+      if (["failed", "closed", "disconnected"].includes(peer.connectionState)) removePeer(participant.socketId)
+    }
+    return peer
+  }, [removePeer, sendSignal])
+
+  const handleSignal = useCallback(async (packet: SignalPacket) => {
+    const from = packet.data?.from
+    if (typeof from !== "string") return
+    const participant = room?.participants.find((person) => person.socketId === from)
+    if (!participant || participant.role === "viewer") return
+    try {
+      if (packet.event === "webrtc:ice") {
+        const peer = peers.current.get(from)
+        if (peer?.remoteDescription) await peer.addIceCandidate(packet.data.candidate)
+        else pendingIce.current.set(from, [...(pendingIce.current.get(from) || []), packet.data.candidate])
+        return
+      }
+      const peer = makePeer(participant)
+      await peer.setRemoteDescription(packet.data.description)
+      const queued = pendingIce.current.get(from) || []
+      for (const candidate of queued) await peer.addIceCandidate(candidate)
+      pendingIce.current.delete(from)
+      if (packet.event === "webrtc:offer") {
+        const answer = await peer.createAnswer()
+        await peer.setLocalDescription(answer)
+        sendSignal("webrtc:answer", { target: from, description: peer.localDescription })
+      }
+    } catch {
+      setError("A ligação de áudio/vídeo com um participante falhou. Tenta desligar e voltar a ligar a media.")
+    }
+  }, [makePeer, room, sendSignal])
+
   useEffect(() => {
-    if (!token) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta"); return }
+    if (!token) { if (credentialsReady) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta") } return }
     const endpoint = process.env.NEXT_PUBLIC_CONVERSATION_WS_URL
-    if (!endpoint) { setError("O serviço gratuito de conversas ainda não está configurado no ambiente da aplicação."); setStatus("Serviço indisponível"); return }
+    if (!endpoint) { setError("O serviço de conversas ainda não está configurado."); setStatus("Serviço indisponível"); return }
     const base = new URL(endpoint)
     base.protocol = base.protocol === "https:" ? "wss:" : "ws:"
     base.pathname = `/rooms/${roomId}`
@@ -64,22 +127,50 @@ function ConversationRoomContent() {
     socket.onopen = () => setStatus("Ligado")
     socket.onmessage = (event) => {
       try {
-        const packet = JSON.parse(String(event.data)) as { event: string; data: unknown }
+        const packet = JSON.parse(String(event.data)) as SignalPacket
         if (packet.event === "conversation:state") setRoom(packet.data as RoomState)
         if (packet.event === "conversation:message") setMessages((old) => [...old, packet.data as Message].slice(-200))
-        if (packet.event === "conversation:ended") { setStatus("Conversa encerrada"); setError((packet.data as { reason?: string }).reason || "O anfitrião encerrou a conversa.") }
-        if (packet.event === "conversation:connected") setStatus("Dentro da sala")
-        if (packet.event === "error") setError(String(packet.data || "Não foi possível entrar na sala."))
-      } catch { /* ignore malformed frames */ }
+        if (packet.event === "conversation:ended") { setStatus("Conversa encerrada"); setError(packet.data?.reason || "O anfitrião encerrou a conversa."); localStream.current?.getTracks().forEach((track) => track.stop()) }
+        if (packet.event === "conversation:connected") { mySocketId.current = packet.data.id; setStatus("Dentro da sala") }
+        if (packet.event === "error") setError(String(packet.data || "Não foi possível concluir a ação."))
+        if (packet.event.startsWith("webrtc:")) void handleSignal(packet)
+      } catch { /* Ignore malformed frames. */ }
     }
-    socket.onerror = () => { setStatus("Falha na ligação"); setError("Não foi possível ligar ao serviço de conversas. Verifica a configuração e tenta novamente.") }
+    socket.onerror = () => { setStatus("Falha na ligação"); setError("Não foi possível ligar ao serviço de conversas.") }
     socket.onclose = (event) => {
       if (event.code === 4001) setError("O anfitrião removeu-te desta conversa.")
       if (event.code !== 1000 && event.code !== 4001) setStatus("Ligação terminada")
       socketRef.current = null
     }
-    return () => { socket.close(1000, "Navegação"); socketRef.current = null }
-  }, [token, roomId, title, mode, audience, capacity, isHost])
+    return () => {
+      socket.close(1000, "Navegação")
+      socketRef.current = null
+      peers.current.forEach((peer) => peer.close())
+      peers.current.clear()
+      localStream.current?.getTracks().forEach((track) => track.stop())
+      localStream.current = null
+    }
+  }, [token, roomId, handleSignal, credentialsReady])
+
+  useEffect(() => {
+    if (!localMedia || !localVideoRef.current) return
+    localVideoRef.current.srcObject = localMedia
+  }, [localMedia])
+
+  useEffect(() => {
+    if (!localMedia || !room || !mySocketId.current) return
+    const eligible = room.participants.filter((person) => person.socketId !== mySocketId.current && person.role !== "viewer")
+    const activeIds = new Set(eligible.map((person) => person.socketId))
+    peers.current.forEach((_, id) => { if (!activeIds.has(id)) removePeer(id) })
+    eligible.forEach((person) => {
+      const peer = makePeer(person)
+      if (mySocketId.current! < person.socketId && peer.signalingState === "stable") {
+        void peer.createOffer().then((offer) => peer.setLocalDescription(offer)).then(() => {
+          sendSignal("webrtc:offer", { target: person.socketId, description: peer.localDescription })
+        }).catch(() => setError("Não foi possível iniciar a ligação de media."))
+      }
+    })
+  }, [room, localMedia, makePeer, removePeer, sendSignal])
 
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return ""
@@ -88,11 +179,48 @@ function ConversationRoomContent() {
     return url.toString()
   }, [roomId])
 
+  async function startMedia() {
+    if (room?.mode === "text") return
+    if (!room || !room.participants.some((person) => person.socketId === mySocketId.current && person.role !== "viewer")) {
+      setError("O anfitrião precisa de te conceder a palavra antes de ativares o microfone ou a câmara.")
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: room.mode === "video" })
+      localStream.current = stream
+      setLocalMedia(stream)
+      setMicEnabled(true)
+      setCameraEnabled(room.mode === "video")
+      setError("")
+    } catch (mediaError) {
+      const name = mediaError instanceof Error ? mediaError.name : ""
+      setError(name === "NotAllowedError" ? "Permite o acesso ao microfone/câmara nas definições do navegador." : "Não foi possível aceder ao microfone ou à câmara. Confirma se estão disponíveis.")
+    }
+  }
+
+  function stopMedia() {
+    localStream.current?.getTracks().forEach((track) => track.stop())
+    localStream.current = null
+    setLocalMedia(null)
+    peers.current.forEach((peer) => removePeer(peer.getReceivers().length ? [...peers.current.entries()].find(([, value]) => value === peer)?.[0] || "" : ""))
+    setRemoteMedia([])
+  }
+
+  function toggleMic() {
+    const next = !micEnabled
+    localMedia?.getAudioTracks().forEach((track) => { track.enabled = next })
+    setMicEnabled(next)
+  }
+  function toggleCamera() {
+    const next = !cameraEnabled
+    localMedia?.getVideoTracks().forEach((track) => { track.enabled = next })
+    setCameraEnabled(next)
+  }
   function sendMessage(e: FormEvent) {
     e.preventDefault()
     const text = draft.trim()
-    if (!text) return
-    socketRef.current?.send(JSON.stringify({ event: "conversation:message", data: text }))
+    if (!text || socketRef.current?.readyState !== WebSocket.OPEN) return
+    socketRef.current.send(JSON.stringify({ event: "conversation:message", data: text }))
     setDraft("")
   }
   async function copyInvite() {
@@ -105,12 +233,10 @@ function ConversationRoomContent() {
       try { await navigator.clipboard.writeText(inviteUrl); setCopied(true) } catch { setError("Não foi possível partilhar automaticamente. Copia o endereço do navegador.") }
     }
   }
-  function toggleHand() {
-    const next = !raised; setRaised(next); socketRef.current?.send(JSON.stringify({ event: "conversation:hand", data: next }))
-  }
+  function toggleHand() { const next = !raised; setRaised(next); socketRef.current?.send(JSON.stringify({ event: "conversation:hand", data: next })) }
   function promote(id: string) { socketRef.current?.send(JSON.stringify({ event: "conversation:promote", data: id })) }
   function remove(id: string) { socketRef.current?.send(JSON.stringify({ event: "conversation:remove", data: id })) }
-  function endRoom() { socketRef.current?.send(JSON.stringify({ event: "conversation:end" })); setStatus("A encerrar…") }
+  function endRoom() { stopMedia(); socketRef.current?.send(JSON.stringify({ event: "conversation:end" })); setStatus("A encerrar…") }
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 text-foreground">
@@ -118,12 +244,22 @@ function ConversationRoomContent() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
           <div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Radio className="h-4 w-4"/> Estúdio de conversas</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">{room?.title || "Conversa ao vivo"}</h1><p className="mt-1 text-xs text-muted-foreground">{status} · Sala {roomId.slice(0, 8)}</p></div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={copyInvite} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary/50"><Copy className="h-4 w-4"/>{copied ? "Link copiado" : "Convidar público"}</button>
+            <button onClick={copyInvite} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary/50"><Copy className="h-4 w-4"/>{copied ? "Link copiado" : "Convidar pessoas"}</button>
             {isHost ? <button onClick={endRoom} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground">Encerrar conversa</button> : <a href="/debates" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold"><DoorOpen className="h-4 w-4"/> Sair</a>}
           </div>
         </header>
-
         {error && <div role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">{error}</div>}
+        {room?.mode !== "text" && <section className="mt-6 rounded-3xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 font-semibold"><Video className="h-5 w-5 text-primary"/> {room?.mode === "video" ? "Vídeo e áudio" : "Sala de áudio"}</h2><p className="mt-1 text-xs text-muted-foreground">Ligação direta entre participantes autorizados. O navegador pede permissão para usar os dispositivos.</p></div>
+            {!localMedia ? <button onClick={startMedia} disabled={status !== "Dentro da sala"} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">Ativar {room?.mode === "video" ? "câmara e microfone" : "microfone"}</button> : <div className="flex flex-wrap gap-2"><button onClick={toggleMic} className="rounded-full border border-border p-2" aria-label={micEnabled ? "Desligar microfone" : "Ligar microfone"}>{micEnabled ? <Mic className="h-4 w-4"/> : <MicOff className="h-4 w-4"/>}</button>{room?.mode === "video" && <button onClick={toggleCamera} className="rounded-full border border-border p-2" aria-label={cameraEnabled ? "Desligar câmara" : "Ligar câmara"}>{cameraEnabled ? <Camera className="h-4 w-4"/> : <CameraOff className="h-4 w-4"/>}</button>}<button onClick={stopMedia} className="rounded-full border border-destructive/30 px-3 py-2 text-xs font-semibold text-destructive">Desligar media</button></div>}
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {localMedia && <div className="relative overflow-hidden rounded-2xl bg-muted"><video ref={localVideoRef} autoPlay muted playsInline className="aspect-video w-full object-cover"/><span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-1 text-xs text-white">Tu</span></div>}
+            {remoteMedia.map((item) => <RemoteVideo key={item.id} item={item}/>)}
+            {!localMedia && remoteMedia.length === 0 && <p className="rounded-xl bg-muted/40 p-5 text-sm text-muted-foreground">Ainda não há ligações de media ativas.</p>}
+          </div>
+          <p className="mt-3 text-[11px] text-muted-foreground">A ligação usa WebRTC direto e servidores STUN públicos. Algumas redes restritivas podem impedir a ligação porque não existe TURN de retransmissão nesta configuração gratuita.</p>
+        </section>}
         <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
           <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
             <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="h-5 w-5 text-primary"/> Conversa</h2><span className="text-xs text-muted-foreground">Texto em tempo real</span></div>
@@ -131,10 +267,9 @@ function ConversationRoomContent() {
               {messages.length === 0 && <div className="m-auto max-w-xs text-center text-sm text-muted-foreground">A sala está aberta. Dá início à conversa com uma mensagem ou convida alguém através do link.</div>}
               {messages.map((m) => <article key={m.id} className="max-w-[90%] rounded-2xl border border-border bg-card p-3"><div className="flex items-center gap-2 text-[11px]"><strong>{m.sender}</strong><span className="text-muted-foreground">{m.role === "host" ? "Anfitrião" : m.role === "viewer" ? "Público" : "Participante"}</span><time className="ml-auto text-muted-foreground">{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div><p className="mt-1 whitespace-pre-wrap break-words text-sm">{m.text}</p></article>)}
             </div>
-            <form onSubmit={sendMessage} className="mt-3 flex gap-2"><input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" /><button disabled={!draft.trim() || status!=="Dentro da sala"} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/> Enviar</button></form>
+            <form onSubmit={sendMessage} className="mt-3 flex gap-2"><input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary"/><button disabled={!draft.trim() || status !== "Dentro da sala"} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/> Enviar</button></form>
             {!isHost && <button onClick={toggleHand} className="mt-3 rounded-full border border-primary/30 px-4 py-2 text-xs font-semibold text-primary">{raised ? "Retirar pedido de palavra" : "Pedir a palavra"}</button>}
           </section>
-
           <aside className="space-y-5">
             <section className="rounded-3xl border border-border bg-card p-5">
               <h2 className="flex items-center gap-2 font-semibold"><Users className="h-5 w-5 text-primary"/> Pessoas na sala <span className="ml-auto text-xs text-muted-foreground">{room?.participants.length ?? 0}</span></h2>
@@ -145,7 +280,7 @@ function ConversationRoomContent() {
                 {!room && <p className="text-sm text-muted-foreground">A aguardar ligação à sala…</p>}
               </div>
             </section>
-            <section className="rounded-3xl border border-border bg-muted/30 p-5"><div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary"/> Regras da sala</div><p className="mt-2 text-xs leading-5 text-muted-foreground">O anfitrião pode gerir participantes, conceder a palavra e encerrar a conversa. Mantém o respeito e apresenta argumentos claros.</p><p className="mt-3 text-xs text-muted-foreground">Convite externo ativo enquanto o anfitrião estiver ligado. A sala atual usa mensagens em tempo real.</p></section>
+            <section className="rounded-3xl border border-border bg-muted/30 p-5"><div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary"/> Regras da sala</div><p className="mt-2 text-xs leading-5 text-muted-foreground">O anfitrião pode gerir participantes, conceder a palavra e encerrar a conversa. Mantém o respeito e apresenta argumentos claros.</p><p className="mt-3 text-xs text-muted-foreground">O anfitrião tem de permanecer ligado para manter a sala ativa.</p></section>
           </aside>
         </div>
       </div>
@@ -153,7 +288,12 @@ function ConversationRoomContent() {
   )
 }
 
+function RemoteVideo({ item }: { item: RemoteMedia }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  useEffect(() => { if (videoRef.current) videoRef.current.srcObject = item.stream }, [item.stream])
+  return <div className="relative overflow-hidden rounded-2xl bg-muted"><video ref={videoRef} autoPlay playsInline className="aspect-video w-full object-cover"/><span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-1 text-xs text-white">{item.name}</span></div>
+}
 
 export default function ConversationRoomPage() {
-  return <Suspense fallback={<main className="min-h-screen bg-background p-8 text-center text-sm text-muted-foreground">A preparar a sala…</main>}><ConversationRoomContent /></Suspense>
+  return <Suspense fallback={<main className="min-h-screen bg-background p-8 text-center text-sm text-muted-foreground">A preparar a sala…</main>}><ConversationRoomContent/></Suspense>
 }
