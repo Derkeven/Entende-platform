@@ -104,6 +104,9 @@ export class ConversationRoom extends DurableObject {
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião saiu da sala." });
       for (const client of this.ctx.getWebSockets()) client.close(1000, "Anfitrião saiu");
       await this.ctx.storage.delete("room");
+    } else if (room && member?.socketId) {
+      await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== member.socketId) });
+      await this.broadcastState();
     } else await this.broadcastState();
   }
 }
