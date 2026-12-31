@@ -30,7 +30,8 @@ O segredo de assinatura deve ser igual nos dois ambientes. Nunca o colocar no re
 - Até 8 participantes com papel de fala e 32 ligações totais por sala.
 - Limites básicos de frequência para mensagens e sinalização.
 - O anfitrião tem de manter a ligação ativa. Quando sai, a sala termina.
-- As mensagens não são guardadas como histórico permanente.
+- As últimas 200 mensagens são mantidas enquanto a sala está ativa e recuperadas quando alguém atualiza ou volta a ligar; não existe histórico permanente após o fim da sala.
+- O anfitrião pode atualizar a página e retomar a sala com o token da sessão; uma ligação antiga do anfitrião não encerra a nova sessão.
 - A sala é pública por link ou privada por link assinado; o convite pode ser partilhado externamente.
 - Os formatos avançados, cronómetro, juiz e matriz de fala ainda não são regras aplicadas pelo servidor.
 
