@@ -15,14 +15,14 @@ test.describe("Profile", () => {
   test("profile shows books tab link", async ({ page }) => {
     await page.goto("/profile/alice")
     // The sidebar has a Books link too; check the showcase card inside <main>
-    const booksLink = page.getByRole("main").getByRole("link", { name: /books/i })
+    const booksLink = page.getByRole("main").getByRole("link", { name: /livros/i })
     await expect(booksLink).toBeVisible()
   })
 
   test("books page loads", async ({ page }) => {
     await page.goto("/profile/alice/books")
     // Should show BookShelf or "My Books" heading
-    await expect(page.getByText(/books/i).first()).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText(/livros/i).first()).toBeVisible({ timeout: 8_000 })
   })
 
   test("movies page loads", async ({ page }) => {
