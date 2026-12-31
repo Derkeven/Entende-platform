@@ -28,7 +28,7 @@ export const searchRouter = router({
   recordHistory: authedProcedure
     .input(z.object({
       query: z.string().trim().min(2).max(120),
-      tab: z.enum(["people", "posts", "hashtags"]).default("people"),
+      tab: z.enum(["people", "posts", "hashtags", "questions"]).default("people"),
     }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id
