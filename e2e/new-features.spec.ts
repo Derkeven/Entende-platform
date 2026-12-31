@@ -14,7 +14,7 @@ test.describe("Phase 1 — Post Drafts", () => {
   })
 
   test("feed page is accessible after login", async ({ page }) => {
-    await expect(page).toHaveURL(/\/feed/)
+    await expect(page).toHaveURL(/\/posts/)
     await expect(page.getByRole("main")).toBeVisible()
   })
 
@@ -257,7 +257,7 @@ test.describe("Application Stability — All Features", () => {
   })
 
   test("home feed loads", async ({ page }) => {
-    await expect(page).toHaveURL(/\/feed/)
+    await expect(page).toHaveURL(/\/posts/)
     await expect(page.getByRole("main")).toBeVisible()
   })
 
