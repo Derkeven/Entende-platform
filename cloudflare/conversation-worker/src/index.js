@@ -161,6 +161,18 @@ export class ConversationRoom extends DurableObject {
       await this.ctx.storage.deleteAlarm();
       if (turn) for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:turn:ended", { participantId: turn.participantId, reason: "O anfitrião terminou a intervenção." });
       await this.broadcastState();
+    } else if (packet.event === "conversation:judge:assign" && member.role === "host" && room.judge === true) {
+      const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
+      const target = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
+      const targetMember = target?.deserializeAttachment();
+      if (!targetMember || targetMember.role !== "viewer") { this.send(ws, "error", "Escolhe uma pessoa do público para assumir o papel de juiz."); return; }
+      for (const client of this.ctx.getWebSockets()) {
+        const current = client.deserializeAttachment();
+        if (current?.role === "judge") { current.role = "viewer"; client.serializeAttachment(current); }
+      }
+      targetMember.role = "judge";
+      target.serializeAttachment(targetMember);
+      await this.broadcastState();
     } else if (packet.event === "conversation:judge:score" && member.role === "judge") {
       const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
       const target = this.members().find((person) => person.socketId === targetId && person.role === "speaker");
@@ -243,13 +255,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/health") return Response.json({ ok: true, service: "fala-conversations" });
-    const match = url.pathname.match(/^\/rooms\/([a-zA-Z0-9-]+)$/);
+    const match = url.pathname.match(/^\/rooms\/([a-zA-Z0-9-]+)(?:\/history)?$/);
     if (!match) return new Response("Not found", { status: 404 });
     const token = url.searchParams.get("token");
     if (!token || !env.AUTH_SECRET) return new Response("Invite token required", { status: 401 });
     const claims = await verifyToken(token, env.AUTH_SECRET);
     if (!claims || claims.roomId !== match[1]) return new Response("Invalid or expired invite", { status: 401 });
-    if (!["host", "speaker", "viewer"].includes(claims.role)) return new Response("Invalid role", { status: 403 });
+    if (!["host", "speaker", "viewer", "judge"].includes(claims.role)) return new Response("Invalid role", { status: 403 });
     const stub = env.ROOMS.get(env.ROOMS.idFromName(match[1]));
     const headers = new Headers(request.headers);
     headers.set("x-room-role", claims.role);
