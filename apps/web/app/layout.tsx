@@ -15,12 +15,16 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://fala-me-facam.vercel.app"),
   applicationName: "Fala!",
   title: {
     default: "Fala! — ideias em movimento",
     template: "%s | Fala!",
   },
-  description: "Fala! — a comunidade para partilhar ideias, conversar, debater e descobrir novas perspetivas.",
+  description: "Fala! é uma comunidade para partilhar ideias, conversar, debater e descobrir novas perspetivas.",
+  alternates: {
+    canonical: "/",
+  },
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
@@ -31,6 +35,7 @@ export const metadata: Metadata = {
     title: "Fala! — ideias em movimento",
     description: "A comunidade de Me Faça Entender para partilhar ideias e descobrir outras perspetivas.",
     locale: "pt_PT",
+    url: "https://fala-me-facam.vercel.app/",
   },
   twitter: {
     card: "summary",
@@ -40,6 +45,11 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
   },
 }
 
