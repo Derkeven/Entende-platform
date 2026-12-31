@@ -13,7 +13,7 @@ jobs:
   # ─────────────────────────────────────────────────────────
   ci:
     name: Type Check, Lint & Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -84,7 +84,7 @@ jobs:
   # ─────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: ci
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
 
@@ -184,7 +184,7 @@ jobs:
   # ─────────────────────────────────────────────────────────
   lighthouse:
     name: Lighthouse CI
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: ci
     if: github.event_name == 'push'
 
