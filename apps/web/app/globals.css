@@ -276,3 +276,14 @@ main article:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(17,27,
 @keyframes falaProfileRise{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.fala-page-transition,.fala-page-transition *,.fala-feed-list>article,.fala-profile-card,.fala-study-shell,.fala-study-card{animation:none!important;transition:none!important}.fala-page-transition article:hover img{transform:none}}
 @media(max-width:640px){.fala-page-transition .rounded-xl.border.bg-card:hover{transform:none;box-shadow:none}}
+
+
+/* Ambiente cinematográfico discreto: movimento suave sem competir com o conteúdo */
+.fala-main-content{position:relative;isolation:isolate}
+.fala-main-content:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:2rem;right:4%;width:min(34vw,390px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(190,91,91,.075),rgba(190,91,91,0) 68%);filter:blur(12px);animation:falaAmbientDrift 18s ease-in-out infinite alternate}
+.fala-main-content:after{content:"";position:absolute;z-index:-1;pointer-events:none;left:3%;top:42%;width:min(24vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(188,151,111,.07),rgba(188,151,111,0) 70%);filter:blur(16px);animation:falaAmbientDrift 23s ease-in-out -7s infinite alternate-reverse}
+.fala-page-transition{animation:falaPageEnter .58s cubic-bezier(.2,.75,.2,1) both}
+.fala-page-transition :is(button,a,[role="button"]){transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease}
+.fala-page-transition :is(button,a,[role="button"]):not(:disabled):active{transform:scale(.985)}
+@keyframes falaAmbientDrift{from{transform:translate3d(-12px,-8px,0) scale(.94);opacity:.55}to{transform:translate3d(18px,22px,0) scale(1.08);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fala-main-content:before,.fala-main-content:after,.fala-page-transition{animation:none!important}.fala-page-transition :is(button,a,[role="button"]){transition:none!important}}
