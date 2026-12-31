@@ -5,8 +5,9 @@ import { rateLimit } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
 
-const MAX_FILE_BYTES = 4 * 1024 * 1024
-const MAX_USER_BYTES = 50 * 1024 * 1024
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+const MAX_VIDEO_BYTES = 24 * 1024 * 1024
+const MAX_USER_BYTES = 100 * 1024 * 1024
 
 function validFileSignature(type: string, bytes: Buffer) {
   if (type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
@@ -31,8 +32,10 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null)
   const file = form?.get("file")
   if (!(file instanceof File)) return NextResponse.json({ error: "Escolhe uma imagem ou vídeo válido." }, { status: 400 })
-  if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
-    return NextResponse.json({ error: "Cada ficheiro pode ter no máximo 4 MB nesta versão." }, { status: 413 })
+  const isImage = file.type.startsWith("image/")
+  const maxBytes = isImage ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES
+  if (file.size <= 0 || file.size > maxBytes) {
+    return NextResponse.json({ error: isImage ? "Cada imagem pode ter no máximo 8 MB." : "Cada vídeo pode ter no máximo 24 MB." }, { status: 413 })
   }
 
   const bytes = Buffer.from(await file.arrayBuffer())
