@@ -40,12 +40,34 @@ export class ConversationRoom extends DurableObject {
     const name = request.headers.get("x-display-name") || "Convidado";
     const invited = request.headers.get("x-invited") === "true";
     const roomId = new URL(request.url).pathname.split("/").pop() || "";
+    if (request.method === "GET" && new URL(request.url).pathname.endsWith("/history")) {
+      const room = await this.ctx.storage.get("room");
+      if (!room || room.id !== roomId) return new Response("Transcrição indisponível", { status: 404 });
+      if (room.audience === "invite" && role === "viewer" && request.headers.get("x-invited") !== "true") return new Response("Acesso não autorizado", { status: 403 });
+      return Response.json({ room: { id: room.id, title: room.title, format: room.format, createdAt: room.createdAt, endedAt: room.endedAt || null }, messages: await this.ctx.storage.get("messages") || [] }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (role === "host") {
       const existing = await this.ctx.storage.get("room");
-      if (!existing || existing.id !== roomId || existing.ended) {
-        let settings = { title: "Conversa ao vivo", mode: "text", audience: "public", capacity: 8 };
+      if (!existing || existing.id !== roomId) {
+        let settings = { title: "Conversa ao vivo", mode: "text", audience: "public", capacity: 8, format: "duelo", timerSeconds: 90, judge: false, permissions: { A: ["B"], B: ["A", "C"], C: ["B"] } };
         try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
-        await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+        await this.ctx.storage.deleteAlarm();
+        await this.ctx.storage.put("room", {
+          id: roomId,
+          title: String(settings.title).slice(0, 120),
+          mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text",
+          audience: settings.audience === "invite" ? "invite" : "public",
+          capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)),
+          format: ["duelo", "mesa", "painel", "aquario", "entrevista", "relay", "livre"].includes(settings.format) ? settings.format : "duelo",
+          timerSeconds: Math.max(0, Math.min(600, Number(settings.timerSeconds) || 0)),
+          judge: settings.judge === true,
+          permissions: settings.permissions && typeof settings.permissions === "object" ? settings.permissions : {},
+          turn: null,
+          scores: [],
+          createdAt: Date.now(),
+          ended: false,
+          hands: []
+        });
         await this.ctx.storage.put("messages", []);
       }
     }
@@ -120,6 +142,35 @@ export class ConversationRoom extends DurableObject {
         : { from: member.socketId, description: data.description };
       if (JSON.stringify(payload).length > 16000) return;
       this.send(targetSocket, packet.event, payload);
+    } else if (packet.event === "conversation:turn:start" && member.role === "host") {
+      const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
+      const target = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
+      const targetMember = target?.deserializeAttachment();
+      if (!targetMember || targetMember.role !== "speaker" || !room.timerSeconds) {
+        this.send(ws, "error", "Escolhe um participante com a palavra e define um tempo de intervenção.");
+        return;
+      }
+      const now = Date.now();
+      const turn = { participantId: targetId, participantName: targetMember.name, startedAt: now, endsAt: now + room.timerSeconds * 1000 };
+      await this.ctx.storage.put("room", { ...room, turn });
+      await this.ctx.storage.setAlarm(turn.endsAt);
+      await this.broadcastState();
+    } else if (packet.event === "conversation:turn:stop" && member.role === "host") {
+      const turn = room.turn;
+      await this.ctx.storage.put("room", { ...room, turn: null });
+      await this.ctx.storage.deleteAlarm();
+      if (turn) for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:turn:ended", { participantId: turn.participantId, reason: "O anfitrião terminou a intervenção." });
+      await this.broadcastState();
+    } else if (packet.event === "conversation:judge:score" && member.role === "judge") {
+      const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
+      const target = this.members().find((person) => person.socketId === targetId && person.role === "speaker");
+      const score = Math.max(1, Math.min(10, Number(packet.data?.score) || 0));
+      const note = String(packet.data?.note || "").trim().slice(0, 400);
+      if (!target || !score) { this.send(ws, "error", "Avaliação inválida."); return; }
+      const entry = { id: crypto.randomUUID(), targetId, targetName: target.name, judge: member.name, score, note, createdAt: Date.now() };
+      const scores = [...(room.scores || []), entry].slice(-100);
+      await this.ctx.storage.put("room", { ...room, scores });
+      await this.broadcastState();
     } else if (packet.event === "conversation:hand") {
       const hands = new Set(room.hands || []);
       if (packet.data === true) hands.add(member.socketId); else hands.delete(member.socketId);
@@ -145,24 +196,46 @@ export class ConversationRoom extends DurableObject {
       }
       await this.broadcastState();
     } else if (packet.event === "conversation:end" && member.role === "host") {
-      await this.ctx.storage.put("room", { ...room, ended: true });
+      const endedAt = Date.now();
+      await this.ctx.storage.put("room", { ...room, ended: true, turn: null, endedAt, retentionExpiresAt: endedAt + 30 * 24 * 60 * 60 * 1000 });
+      await this.ctx.storage.deleteAlarm();
+      await this.ctx.storage.setAlarm(endedAt + 30 * 24 * 60 * 60 * 1000);
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião encerrou a conversa." });
       for (const client of this.ctx.getWebSockets()) client.close(1000, "Conversa encerrada");
-      await this.ctx.storage.delete("room");
     }
   }
   async webSocketClose(ws) {
     const member = ws.deserializeAttachment();
     const room = await this.ctx.storage.get("room");
     if (member?.role === "host" && room && room.hostSocketId === member.socketId) {
-      await this.ctx.storage.put("room", { ...room, ended: true });
+      const endedAt = Date.now();
+      await this.ctx.storage.put("room", { ...room, ended: true, turn: null, endedAt, retentionExpiresAt: endedAt + 30 * 24 * 60 * 60 * 1000 });
+      await this.ctx.storage.deleteAlarm();
+      await this.ctx.storage.setAlarm(endedAt + 30 * 24 * 60 * 60 * 1000);
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião saiu da sala." });
       for (const client of this.ctx.getWebSockets()) client.close(1000, "Anfitrião saiu");
-      await this.ctx.storage.delete("room");
     } else if (room && member?.socketId) {
-      await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== member.socketId) });
+      const nextRoom = { ...room, hands: (room.hands || []).filter((id) => id !== member.socketId) };
+      if (nextRoom.turn?.participantId === member.socketId) nextRoom.turn = null;
+      await this.ctx.storage.put("room", nextRoom);
       await this.broadcastState();
     } else await this.broadcastState();
+  }
+  async alarm() {
+    const room = await this.ctx.storage.get("room");
+    if (!room) return;
+    const now = Date.now();
+    if (room.ended && room.retentionExpiresAt && room.retentionExpiresAt <= now) {
+      await this.ctx.storage.delete("room");
+      await this.ctx.storage.delete("messages");
+      return;
+    }
+    if (room.turn && room.turn.endsAt <= now) {
+      const turn = room.turn;
+      await this.ctx.storage.put("room", { ...room, turn: null });
+      for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:turn:ended", { participantId: turn.participantId, reason: "O tempo da intervenção terminou." });
+      await this.broadcastState();
+    }
   }
 }
 
