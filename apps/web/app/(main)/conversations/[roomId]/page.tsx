@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormE
 import { useParams, useSearchParams } from "next/navigation"
 import { Camera, CameraOff, Copy, DoorOpen, MessageCircle, Mic, MicOff, Radio, Send, ShieldCheck, Users, Video } from "lucide-react"
 
-type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer" | "judge"; joinedAt: number }
+type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer" | "judge"; side?: "A" | "B" | "C"; joinedAt: number }
 type RoomState = {
   id: string; title: string; mode: "text" | "audio" | "video"; audience: "public" | "invite"; capacity: number;
   format?: string; timerSeconds?: number; judge?: boolean; permissions?: Record<string, string[]>;
@@ -198,8 +198,13 @@ function ConversationRoomContent() {
 
   async function startMedia() {
     if (room?.mode === "text") return
-    if (!room || !room.participants.some((person) => person.socketId === mySocketId.current && ["host", "speaker"].includes(person.role))) {
+    const me = room?.participants.find((person) => person.socketId === mySocketId.current)
+    if (!room || !me || !["host", "speaker"].includes(me.role)) {
       setError("O anfitrião precisa de te conceder a palavra antes de ativares o microfone ou a câmara.")
+      return
+    }
+    if (me.role === "speaker" && room.format !== "livre" && room.turn?.participantId !== mySocketId.current) {
+      setError("Aguarda que o anfitrião inicie o teu turno antes de ativares o microfone ou a câmara.")
       return
     }
     try {
@@ -324,17 +329,17 @@ function ConversationRoomContent() {
               {messages.map((m) => <article key={m.id} className="max-w-[90%] rounded-2xl border border-border bg-card p-3"><div className="flex items-center gap-2 text-[11px]"><strong>{m.sender}</strong><span className="text-muted-foreground">{m.role === "host" ? "Anfitrião" : m.role === "viewer" ? "Público" : "Participante"}</span><time className="ml-auto text-muted-foreground">{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div><p className="mt-1 whitespace-pre-wrap break-words text-sm">{m.text}</p></article>)}
             </div>
             <form onSubmit={sendMessage} className="mt-3 flex gap-2"><input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary"/><button disabled={!draft.trim() || status !== "Dentro da sala"} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/> Enviar</button></form>
-            {!isHost && <button onClick={toggleHand} className="mt-3 rounded-full border border-primary/30 px-4 py-2 text-xs font-semibold text-primary">{raised ? "Retirar pedido de palavra" : "Pedir a palavra"}</button>}
+            {!isHost && myRole === "viewer" && <button onClick={toggleHand} className="mt-3 rounded-full border border-primary/30 px-4 py-2 text-xs font-semibold text-primary">{raised ? "Retirar pedido de palavra" : "Pedir a palavra"}</button>}
           </section>
           <aside className="space-y-5">
             <section className="rounded-3xl border border-border bg-card p-5">
               <h2 className="flex items-center gap-2 font-semibold"><Users className="h-5 w-5 text-primary"/> Pessoas na sala <span className="ml-auto text-xs text-muted-foreground">{room?.participants.length ?? 0}</span></h2>
               <div className="mt-4 space-y-2">
-                {room?.participants.map((person) => <div key={person.socketId} className="rounded-xl border border-border p-3"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-xs font-bold">{person.name.slice(0, 1).toUpperCase()}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{person.name}</p><p className="text-[10px] text-muted-foreground">{person.role === "host" ? "Anfitrião" : person.role === "viewer" ? "Público" : person.role === "judge" ? "Juiz" : "Participante"}{room?.hands.includes(person.socketId) ? " · pediu a palavra" : ""}</p></div></div>
+                {room?.participants.map((person) => <div key={person.socketId} className="rounded-xl border border-border p-3"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-xs font-bold">{person.name.slice(0, 1).toUpperCase()}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{person.name}</p><p className="text-[10px] text-muted-foreground">{person.role === "host" ? "Anfitrião" : person.role === "viewer" ? "Público" : person.role === "judge" ? "Juiz" : `Participante · Lado ${person.side || "A"}`}{room?.hands.includes(person.socketId) ? " · pediu a palavra" : ""}</p></div></div>
                   {isHost && person.role !== "host" && <div className="mt-2 flex flex-wrap gap-2">
                     {person.role === "viewer" && <button onClick={() => promote(person.socketId)} className="rounded-full border border-primary/30 px-3 py-1 text-[11px] font-semibold text-primary">Dar a palavra</button>}
                     {isHost && room?.judge && person.role === "viewer" && <button onClick={() => assignJudge(person.socketId)} className="rounded-full border border-amber-500/40 px-3 py-1 text-[11px] font-semibold text-amber-700">Designar juiz</button>}
-                    {isHost && room?.timerSeconds && person.role === "speaker" && <button onClick={() => startTurn(person.socketId)} className="rounded-full border border-primary/30 px-3 py-1 text-[11px] font-semibold text-primary">Iniciar turno</button>}
+                    {isHost && person.role === "speaker" && <><button onClick={() => startTurn(person.socketId)} className="rounded-full border border-primary/30 px-3 py-1 text-[11px] font-semibold text-primary">Iniciar turno</button>{(["A","B","C"] as const).map(side=><button key={side} onClick={() => sendSignal("conversation:side:switch", { targetId: person.socketId, side })} className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${(person.side || "A")===side?"border-primary bg-primary/10 text-primary":"border-border text-muted-foreground"}`}>Lado {side}</button>)}</>}
                     <button onClick={() => remove(person.socketId)} className="rounded-full border border-destructive/30 px-3 py-1 text-[11px] font-semibold text-destructive">Remover</button>
                   </div>}
                 </div>)}
