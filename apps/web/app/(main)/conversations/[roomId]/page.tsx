@@ -14,13 +14,15 @@ function ConversationRoomContent() {
   const search = useSearchParams()
   const roomId = params.roomId
   const [credentials] = useState(() => ({ hostToken: search.get("host"), inviteToken: search.get("invite") }))
-  const hostToken = credentials.hostToken
+  const [hostTokenState, setHostTokenState] = useState<string | null>(credentials.hostToken)
+  const [credentialsReady, setCredentialsReady] = useState(false)
+  const hostToken = hostTokenState
   const inviteToken = credentials.inviteToken
   const title = search.get("title") || "Conversa ao vivo"
   const mode = search.get("mode") || "text"
   const audience = search.get("audience") || "public"
   const capacity = Number(search.get("capacity") || 8)
-  const token = hostToken || inviteToken
+  const token = credentialsReady ? (hostToken || inviteToken) : null
   const isHost = Boolean(hostToken)
   const socketRef = useRef<WebSocket | null>(null)
   const [room, setRoom] = useState<RoomState | null>(null)
@@ -32,11 +34,21 @@ function ConversationRoomContent() {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    if (!credentials.hostToken) return
-    const cleanUrl = new URL(window.location.href)
-    cleanUrl.searchParams.delete("host")
-    window.history.replaceState(window.history.state, "", cleanUrl.toString())
-  }, [credentials.hostToken])
+    const storageKey = `fala:host-room:${roomId}`
+    try {
+      if (credentials.hostToken) {
+        window.sessionStorage.setItem(storageKey, credentials.hostToken)
+        const cleanUrl = new URL(window.location.href)
+        cleanUrl.searchParams.delete("host")
+        window.history.replaceState(window.history.state, "", cleanUrl.toString())
+      } else {
+        setHostTokenState(window.sessionStorage.getItem(storageKey))
+      }
+    } catch {
+      // Keep the initial host token in memory if browser storage is unavailable.
+    }
+    setCredentialsReady(true)
+  }, [credentials.hostToken, roomId])
 
   useEffect(() => {
     if (!token) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta"); return }
