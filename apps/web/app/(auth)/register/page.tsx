@@ -26,7 +26,7 @@ export default function RegisterPage() {
       await registerMutation.mutateAsync(data)
       const result = await signIn("credentials", { email: data.email, password: data.password, redirect: false })
       if (result?.error) { setServerError("A conta foi criada. Entra agora com o teu e-mail e palavra-passe."); router.push("/login"); return }
-      router.push("/posts")
+      router.push("/welcome/interests")
       router.refresh()
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message) : ""
@@ -45,7 +45,7 @@ export default function RegisterPage() {
         <CardDescription className="text-sm leading-6">Uma conta tua, para partilhares ideias e encontrares novas perspetivas.</CardDescription>
       </CardHeader>
       <CardContent className="px-7 sm:px-9">
-        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/posts" })}>Criar conta com Google</Button>}
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/welcome/interests" })}>Criar conta com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           {serverError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">{serverError}</div>}
           <div className="space-y-1.5">
