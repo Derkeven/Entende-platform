@@ -35,7 +35,7 @@ function DebateStudio(){
  const [starting,setStarting]=useState(false)
  const [startError,setStartError]=useState("")
  const [format,setFormat]=useState("duelo")
- const [media,setMedia]=useState("video")
+ const [media,setMedia]=useState("text")
  const [judge,setJudge]=useState(true)
  const [timer,setTimer]=useState("90")
  const [capacity,setCapacity]=useState("8")
