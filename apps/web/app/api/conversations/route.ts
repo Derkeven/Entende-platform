@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   try { body = await request.json() } catch { /* use defaults */ }
   const roomId = randomUUID()
   const name = session.user.name || session.user.email?.split("@")[0] || "Anfitrião"
-  const settings = { title: String(body.title || "Conversa ao vivo").trim().slice(0, 120) || "Conversa ao vivo", mode: "text", audience: body.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(body.capacity) || 8)) }
+  const settings = { title: String(body.title || "Conversa ao vivo").trim().slice(0, 120) || "Conversa ao vivo", mode: body.mode === "audio" || body.mode === "video" ? body.mode : "text", audience: body.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(body.capacity) || 8)) }
   const secret = new TextEncoder().encode(secretValue)
   const hostToken = await new SignJWT({ id: session.user.id, roomId, role: "host", name: name.slice(0, 60), settings })
     .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("12h").sign(secret)
