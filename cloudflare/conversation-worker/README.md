@@ -22,14 +22,21 @@ O segredo de assinatura deve ser igual nos dois ambientes. Nunca o colocar no re
 4. O Durable Object valida a sala, mantém a lista de participantes e distribui mensagens, pedidos de palavra e ações de moderação.
 5. O anfitrião pode promover ou remover participantes e encerrar a sala.
 
-## Limites atuais
+## Funcionalidades e limites atuais
 
-- Chat de texto em tempo real; áudio e vídeo ainda não estão implementados.
-- Até 8 participantes com papel de fala por sala; o público pode acompanhar e escrever no chat.
+- Chat de texto em tempo real, presença, pedidos de palavra e moderação pelo anfitrião.
+- Sinalização WebRTC autenticada para ofertas, respostas e candidatos ICE através do Durable Object.
+- Áudio e vídeo peer-to-peer no navegador, com controlos de microfone e câmara.
+- Até 8 participantes com papel de fala e 32 ligações totais por sala.
+- Limites básicos de frequência para mensagens e sinalização.
 - O anfitrião tem de manter a ligação ativa. Quando sai, a sala termina.
 - As mensagens não são guardadas como histórico permanente.
 - A sala é pública por link ou privada por link assinado; o convite pode ser partilhado externamente.
-- Os formatos avançados, cronómetro, juiz e matriz de fala ainda são configurações de interface, não regras aplicadas pelo servidor.
+- Os formatos avançados, cronómetro, juiz e matriz de fala ainda não são regras aplicadas pelo servidor.
+
+## Limitações de WebRTC
+
+A aplicação usa servidores STUN públicos e ligações diretas. Algumas redes móveis, firewalls empresariais e NAT simétrico exigem TURN; não há TURN configurado porque não existe um relay global fiável sem custo. Nessas redes, o chat continua disponível, mas áudio/vídeo pode falhar. A malha peer-to-peer destina-se a grupos pequenos e não a transmissões de grande audiência.
 
 ## Custos
 
