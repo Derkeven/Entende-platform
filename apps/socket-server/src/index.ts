@@ -109,7 +109,7 @@ io.on("connection", (socket) => {
 
   socket.on("conversation:hand", (raised: boolean) => {
     const room = getRoom(socket); const participant = room?.participants.get(socket.id)
-    if (!room || !participant || participant.role === "viewer") return
+    if (!room || !participant) return
     if (raised) room.hands.add(socket.id); else room.hands.delete(socket.id)
     sendState(room)
   })
