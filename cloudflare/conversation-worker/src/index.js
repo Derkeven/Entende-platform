@@ -43,7 +43,7 @@ export class ConversationRoom extends DurableObject {
     if (role === "host") {
       let settings = { title: "Conversa ao vivo", audience: "public", capacity: 8 };
       try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
-      await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+      await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
     }
     const room = await this.ctx.storage.get("room");
     if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 });
@@ -69,6 +69,22 @@ export class ConversationRoom extends DurableObject {
       if (!text) return;
       const data = { id: crypto.randomUUID(), sender: member.name, role: member.role, text, createdAt: Date.now() };
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:message", data);
+    } else if (["webrtc:offer", "webrtc:answer", "webrtc:ice"].includes(packet.event)) {
+      if (member.role === "viewer") {
+        this.send(ws, "error", "Precisas de receber autorização para falar antes de ativar o microfone ou a câmara.");
+        return;
+      }
+      const data = packet.data && typeof packet.data === "object" ? packet.data : {};
+      const targetId = typeof data.target === "string" ? data.target : "";
+      const targetSocket = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
+      if (!targetSocket || targetSocket === ws) return;
+      const targetMember = targetSocket.deserializeAttachment();
+      if (!targetMember || targetMember.role === "viewer") return;
+      const payload = packet.event === "webrtc:ice"
+        ? { from: member.socketId, candidate: data.candidate }
+        : { from: member.socketId, description: data.description };
+      if (JSON.stringify(payload).length > 16000) return;
+      this.send(targetSocket, packet.event, payload);
     } else if (packet.event === "conversation:hand") {
       const hands = new Set(room.hands || []);
       if (packet.data === true) hands.add(member.socketId); else hands.delete(member.socketId);
