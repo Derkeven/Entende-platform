@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     roomId, hostToken, inviteToken, inviteUrl: inviteUrl.toString(),
     settings: {
       title: String(body.title || "Conversa ao vivo").trim().slice(0, 120) || "Conversa ao vivo",
-      mode: body.mode === "audio" || body.mode === "video" ? body.mode : "text",
+      mode: "text",
       audience: body.audience === "invite" ? "invite" : "public",
       capacity: Math.max(2, Math.min(8, Number(body.capacity) || 8)),
     },
