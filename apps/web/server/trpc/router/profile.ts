@@ -231,8 +231,8 @@ export const profileRouter = router({
         bio: z.string().max(200).optional(),
         location: z.string().max(100).optional(),
         website: z.string().url().optional().or(z.literal("")),
-        avatarUrl: z.string().url().optional(),
-        coverUrl: z.string().url().optional(),
+        avatarUrl: z.string().url().or(z.string().regex(/^\/(?!\/).+/)).optional(),
+        coverUrl: z.string().url().or(z.string().regex(/^\/(?!\/).+/)).optional(),
       })
     )
     .mutation(({ ctx, input }) =>
