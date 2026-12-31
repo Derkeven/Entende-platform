@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-import { Camera, CameraOff, Copy, DoorOpen, MessageCircle, Mic, MicOff, Radio, Send, ShieldCheck, Users, Video, VideoOff } from "lucide-react"
+import { Camera, CameraOff, Copy, DoorOpen, MessageCircle, Mic, MicOff, Radio, Send, ShieldCheck, Users, Video } from "lucide-react"
 
 type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer"; joinedAt: number }
 type RoomState = { id: string; title: string; mode: "text" | "audio" | "video"; audience: "public" | "invite"; capacity: number; participants: Participant[]; hands: string[]; createdAt: number }
@@ -29,6 +29,8 @@ function ConversationRoomContent() {
   const pendingIce = useRef(new Map<string, RTCIceCandidateInit[]>())
   const localStream = useRef<MediaStream | null>(null)
   const [room, setRoom] = useState<RoomState | null>(null)
+  const roomRef = useRef<RoomState | null>(null)
+  useEffect(() => { roomRef.current = room }, [room])
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState("")
   const [status, setStatus] = useState("A ligar à conversa…")
@@ -81,7 +83,7 @@ function ConversationRoomContent() {
       if (stream) setRemoteMedia((current) => [...current.filter((item) => item.id !== participant.socketId), { id: participant.socketId, name: participant.name, stream }])
     }
     peer.onconnectionstatechange = () => {
-      if (["failed", "closed", "disconnected"].includes(peer.connectionState)) removePeer(participant.socketId)
+      if (["failed", "closed"].includes(peer.connectionState)) removePeer(participant.socketId)
     }
     return peer
   }, [removePeer, sendSignal])
@@ -89,7 +91,7 @@ function ConversationRoomContent() {
   const handleSignal = useCallback(async (packet: SignalPacket) => {
     const from = packet.data?.from
     if (typeof from !== "string") return
-    const participant = room?.participants.find((person) => person.socketId === from)
+    const participant = roomRef.current?.participants.find((person) => person.socketId === from)
     if (!participant || participant.role === "viewer") return
     try {
       if (packet.event === "webrtc:ice") {
@@ -111,7 +113,7 @@ function ConversationRoomContent() {
     } catch {
       setError("A ligação de áudio/vídeo com um participante falhou. Tenta desligar e voltar a ligar a media.")
     }
-  }, [makePeer, room, sendSignal])
+  }, [makePeer, sendSignal])
 
   useEffect(() => {
     if (!token) { if (credentialsReady) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta") } return }
@@ -202,7 +204,9 @@ function ConversationRoomContent() {
     localStream.current?.getTracks().forEach((track) => track.stop())
     localStream.current = null
     setLocalMedia(null)
-    peers.current.forEach((peer) => removePeer(peer.getReceivers().length ? [...peers.current.entries()].find(([, value]) => value === peer)?.[0] || "" : ""))
+    peers.current.forEach((peer) => peer.close())
+    peers.current.clear()
+    pendingIce.current.clear()
     setRemoteMedia([])
   }
 
