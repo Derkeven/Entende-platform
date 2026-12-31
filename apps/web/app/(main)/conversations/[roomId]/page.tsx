@@ -300,7 +300,7 @@ function ConversationRoomContent() {
 function RemoteVideo({ item }: { item: RemoteMedia }) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   useEffect(() => { if (videoRef.current) videoRef.current.srcObject = item.stream }, [item.stream])
-  return <div className="relative overflow-hidden rounded-2xl bg-muted"><video ref={videoRef} autoPlay playsInline className="aspect-video w-full object-cover"/><span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-1 text-xs text-white">{item.name}</span></div>
+  return <div className="relative overflow-hidden rounded-2xl bg-muted"><video ref={videoRef} autoPlay playsInline controls className="aspect-video w-full object-cover"/><span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-1 text-xs text-white">{item.name}</span></div>
 }
 
 export default function ConversationRoomPage() {
