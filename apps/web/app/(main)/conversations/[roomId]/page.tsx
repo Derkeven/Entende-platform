@@ -8,7 +8,7 @@ type Participant = { socketId: string; userId: string | null; name: string; role
 type RoomState = { id: string; title: string; mode: "text" | "audio" | "video"; audience: "public" | "invite"; capacity: number; participants: Participant[]; hands: string[]; createdAt: number }
 type Message = { id: string; sender: string; role: string; text: string; createdAt: number }
 type RemoteMedia = { id: string; name: string; stream: MediaStream }
-type SignalPacket = { event: string; data: any }
+type SignalPacket = { event: string; data: Record<string, unknown> }
 
 const RTC_CONFIG: RTCConfiguration = {
   iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }],
@@ -101,12 +101,12 @@ function ConversationRoomContent() {
     try {
       if (packet.event === "webrtc:ice") {
         const peer = peers.current.get(from)
-        if (peer?.remoteDescription) await peer.addIceCandidate(packet.data.candidate)
+        if (peer?.remoteDescription) await peer.addIceCandidate(packet.data.candidate as RTCIceCandidateInit)
         else pendingIce.current.set(from, [...(pendingIce.current.get(from) || []), packet.data.candidate])
         return
       }
       const peer = makePeer(participant)
-      await peer.setRemoteDescription(packet.data.description)
+      await peer.setRemoteDescription(packet.data.description as RTCSessionDescriptionInit)
       const queued = pendingIce.current.get(from) || []
       for (const candidate of queued) await peer.addIceCandidate(candidate)
       pendingIce.current.delete(from)
@@ -130,6 +130,7 @@ function ConversationRoomContent() {
     base.search = ""
     base.searchParams.set("token", token)
     const socket = new WebSocket(base.toString())
+    const activePeers = peers.current
     socketRef.current = socket
     socket.onopen = () => setStatus("Ligado")
     socket.onmessage = (event) => {
@@ -152,8 +153,8 @@ function ConversationRoomContent() {
     return () => {
       socket.close(1000, "Navegação")
       socketRef.current = null
-      peers.current.forEach((peer) => peer.close())
-      peers.current.clear()
+      activePeers.forEach((peer) => peer.close())
+      activePeers.clear()
       localStream.current?.getTracks().forEach((track) => track.stop())
       localStream.current = null
     }
@@ -184,7 +185,7 @@ function ConversationRoomContent() {
     const url = new URL(window.location.href)
     url.searchParams.delete("host")
     return url.toString()
-  }, [roomId])
+  }, [])
 
   async function startMedia() {
     if (room?.mode === "text") return
