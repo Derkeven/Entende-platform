@@ -16,7 +16,8 @@ type Tab = "people" | "posts" | "hashtags" | "questions"
 const TABS: { key: Tab; label: string }[] = [
   { key: "people", label: "Pessoas" },
   { key: "posts", label: "Publicações" },
-  { key: "hashtags", label: "Hashtags" },\n  { key: "questions", label: "Perguntas" },
+  { key: "hashtags", label: "Hashtags" },
+  { key: "questions", label: "Perguntas" },
 ]
 
 export function SearchClient() {
