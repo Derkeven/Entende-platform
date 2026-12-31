@@ -41,9 +41,12 @@ export class ConversationRoom extends DurableObject {
     const invited = request.headers.get("x-invited") === "true";
     const roomId = new URL(request.url).pathname.split("/").pop() || "";
     if (role === "host") {
-      let settings = { title: "Conversa ao vivo", audience: "public", capacity: 8 };
-      try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
-      await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+      const existing = await this.ctx.storage.get("room");
+      if (!existing || existing.id !== roomId || existing.ended) {
+        let settings = { title: "Conversa ao vivo", mode: "text", audience: "public", capacity: 8 };
+        try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
+        await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+      }
     }
     const room = await this.ctx.storage.get("room");
     if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 });
@@ -55,6 +58,13 @@ export class ConversationRoom extends DurableObject {
     const [client, server] = Object.values(pair);
     const member = { socketId: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
     server.serializeAttachment(member);
+    if (role === "host") {
+      await this.ctx.storage.put("room", { ...room, hostSocketId: member.socketId });
+      for (const existingSocket of this.ctx.getWebSockets()) {
+        const existingMember = existingSocket.deserializeAttachment();
+        if (existingMember?.role === "host") existingSocket.close(4002, "Sessão do anfitrião substituída");
+      }
+    }
     this.ctx.acceptWebSocket(server);
     await this.broadcastState();
     this.send(server, "conversation:connected", { id: member.socketId, roomId });
@@ -139,7 +149,7 @@ export class ConversationRoom extends DurableObject {
   async webSocketClose(ws) {
     const member = ws.deserializeAttachment();
     const room = await this.ctx.storage.get("room");
-    if (member?.role === "host" && room) {
+    if (member?.role === "host" && room && room.hostSocketId === member.socketId) {
       await this.ctx.storage.put("room", { ...room, ended: true });
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião saiu da sala." });
       for (const client of this.ctx.getWebSockets()) client.close(1000, "Anfitrião saiu");
