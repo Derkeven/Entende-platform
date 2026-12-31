@@ -48,12 +48,12 @@ export function StoryViewer({ group, onClose }: StoryViewerProps) {
     }
   }, [currentIndex, group.stories.length, onClose])
 
-  const goPrev = () => {
+  const goPrev = useCallback(() => {
     if (currentIndex > 0) {
       setCurrentIndex((i) => i - 1)
       setProgress(0)
     }
-  }
+  }, [currentIndex])
 
   // Auto-advance timer
   useEffect(() => {
@@ -85,7 +85,7 @@ export function StoryViewer({ group, onClose }: StoryViewerProps) {
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
-  }, [onClose, goNext])
+  }, [onClose, goNext, goPrev])
 
   if (!current) return null
 
