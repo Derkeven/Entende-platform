@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-import { io, Socket } from "socket.io-client"
+import { io } from "socket.io-client"
+import type { Socket } from "socket.io-client"
 import { Copy, DoorOpen, MessageCircle, Radio, Send, ShieldCheck, Users } from "lucide-react"
 
 type Participant = { socketId: string; userId: string | null; name: string; role: "host" | "speaker" | "viewer"; joinedAt: number }
@@ -15,6 +16,10 @@ export default function ConversationRoomPage() {
   const roomId = params.roomId
   const hostToken = search.get("host")
   const inviteToken = search.get("invite")
+  const title = search.get("title") || "Conversa ao vivo"
+  const mode = search.get("mode") || "text"
+  const audience = search.get("audience") || "public"
+  const capacity = Number(search.get("capacity") || 8)
   const token = hostToken || inviteToken
   const isHost = Boolean(hostToken)
   const socketRef = useRef<Socket | null>(null)
@@ -35,7 +40,7 @@ export default function ConversationRoomPage() {
     socket.on("connect", () => {
       setStatus("Ligado")
       const event = isHost ? "conversation:create" : "conversation:join"
-      const payload = isHost ? { title: "Conversa ao vivo", mode: "text", audience: "public", capacity: 8 } : {}
+      const payload = isHost ? { title, mode, audience, capacity } : {}
       socket.emit(event, payload, (result: { ok: boolean; room?: RoomState; error?: string }) => {
         if (!result?.ok) { setError(result?.error || "Não foi possível entrar na sala."); return }
         if (result.room) setRoom(result.room)
@@ -46,7 +51,7 @@ export default function ConversationRoomPage() {
     socket.on("conversation:message", (message: Message) => setMessages((old) => [...old, message].slice(-200)))
     socket.on("conversation:ended", (event: { reason?: string }) => { setStatus("Conversa encerrada"); setError(event.reason || "O anfitrião encerrou a conversa.") })
     return () => { socket.disconnect(); socketRef.current = null }
-  }, [token, isHost])
+  }, [token, isHost, title, mode, audience, capacity])
 
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return ""
