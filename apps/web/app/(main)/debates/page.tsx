@@ -92,7 +92,9 @@ export default function DebatesPage() {
           </div>
         </section>
 
-        <DebateStudio />\n\n        <section className="mt-9">
+        <DebateStudio />
+
+        <section className="mt-9">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">Perguntas abertas</p><h2 className="mt-1 text-2xl font-semibold tracking-tight">Escolhe um tema para explorar</h2><p className="mt-1 text-sm text-muted-foreground">Estas perguntas são pontos de partida; os argumentos e respostas pertencem à comunidade.</p></div>
             <span className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-4 w-4 text-primary" /> {DEBATES.length} temas sugeridos</span>
