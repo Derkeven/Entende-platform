@@ -55,7 +55,7 @@ export class ConversationRoom extends DurableObject {
     server.serializeAttachment(member);
     this.ctx.acceptWebSocket(server);
     await this.broadcastState();
-    this.send(server, "conversation:connected", { id: member.id, roomId });
+    this.send(server, "conversation:connected", { id: member.socketId, roomId });
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, message) {
