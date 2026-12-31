@@ -58,7 +58,7 @@ test.describe("Feed", () => {
 
   test("poll builder button exists in composer", async ({ page }) => {
     await page.waitForTimeout(1_000)
-    const pollBtn = page.locator("button[title='Add poll']")
+    const pollBtn = page.locator("button[title='Adicionar votação']")
       .or(page.locator("button").filter({ has: page.locator("svg.lucide-bar-chart-3") }))
       .first()
     await expect(pollBtn).toBeVisible({ timeout: 10_000 })
@@ -74,7 +74,7 @@ test.describe("Feed", () => {
 
   test("opening poll builder shows question and option inputs", async ({ page }) => {
     await page.waitForTimeout(1_000)
-    const pollBtn = page.locator("button[title='Add poll']")
+    const pollBtn = page.locator("button[title='Adicionar votação']")
       .or(page.locator("button").filter({ has: page.locator("svg.lucide-bar-chart-3") }))
       .first()
 
