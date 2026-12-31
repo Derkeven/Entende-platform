@@ -1,5 +1,5 @@
 name = "fala-conversations"
-main = "src/index.ts"
+main = "src/index.js"
 compatibility_date = "2026-12-31"
 workers_dev = true
 
