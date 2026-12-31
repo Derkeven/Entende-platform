@@ -67,6 +67,7 @@ export class ConversationRoom extends DurableObject {
           judge: settings.judge === true,
           permissions: settings.permissions && typeof settings.permissions === "object" ? settings.permissions : {},
           turn: null,
+          lastSpeakerSide: null,
           scores: [],
           createdAt: Date.now(),
           ended: false,
@@ -106,6 +107,10 @@ export class ConversationRoom extends DurableObject {
     const room = await this.ctx.storage.get("room");
     if (!room || room.ended) return;
     if (packet.event === "conversation:message") {
+      if (member.role === "speaker" && room.format !== "livre" && room.turn?.participantId !== member.socketId) {
+        this.send(ws, "error", "Aguarda o teu turno para participar na conversa.");
+        return;
+      }
       const now = Date.now();
       if (now - (member.lastMessageAt || 0) < 650) {
         this.send(ws, "error", "Espera um instante antes de enviar outra mensagem.");
@@ -131,8 +136,12 @@ export class ConversationRoom extends DurableObject {
         this.send(ws, "error", "Demasiadas operações de ligação. Aguarda alguns segundos.");
         return;
       }
-      if (member.role === "viewer") {
+      if (member.role === "viewer" || member.role === "judge") {
         this.send(ws, "error", "Precisas de receber autorização para falar antes de ativar o microfone ou a câmara.");
+        return;
+      }
+      if (member.role === "speaker" && room.format !== "livre" && room.turn?.participantId !== member.socketId) {
+        this.send(ws, "error", "Aguarda que o anfitrião te conceda o turno antes de ativar o microfone ou a câmara.");
         return;
       }
       const data = packet.data && typeof packet.data === "object" ? packet.data : {};
@@ -150,14 +159,30 @@ export class ConversationRoom extends DurableObject {
       const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
       const target = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
       const targetMember = target?.deserializeAttachment();
-      if (!targetMember || targetMember.role !== "speaker" || !room.timerSeconds) {
-        this.send(ws, "error", "Escolhe um participante com a palavra e define um tempo de intervenção.");
+      if (!targetMember || targetMember.role !== "speaker") {
+        this.send(ws, "error", "Escolhe um participante que tenha recebido a palavra.");
+        return;
+      }
+      const targetSide = targetMember.side || "A";
+      const previousSide = room.lastSpeakerSide;
+      if (previousSide && !(room.permissions?.[previousSide] || []).includes(targetSide)) {
+        this.send(ws, "error", `A sequência definida não permite passar do lado ${previousSide} para o lado ${targetSide}.`);
         return;
       }
       const now = Date.now();
-      const turn = { participantId: targetId, participantName: targetMember.name, startedAt: now, endsAt: now + room.timerSeconds * 1000 };
-      await this.ctx.storage.put("room", { ...room, turn });
-      await this.ctx.storage.setAlarm(turn.endsAt);
+      const endsAt = room.timerSeconds > 0 ? now + room.timerSeconds * 1000 : 0;
+      const turn = { participantId: targetId, participantName: targetMember.name, side: targetSide, startedAt: now, endsAt };
+      await this.ctx.storage.put("room", { ...room, turn, lastSpeakerSide: targetSide });
+      if (endsAt) await this.ctx.storage.setAlarm(endsAt); else await this.ctx.storage.deleteAlarm();
+      await this.broadcastState();
+    } else if (packet.event === "conversation:side:switch" && member.role === "host") {
+      const targetId = typeof packet.data?.targetId === "string" ? packet.data.targetId : "";
+      const side = ["A", "B", "C"].includes(String(packet.data?.side)) ? String(packet.data.side) : "";
+      const targetSocket = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
+      const targetMember = targetSocket?.deserializeAttachment();
+      if (!targetMember || targetMember.role !== "speaker" || !side) { this.send(ws, "error", "Não foi possível alterar o lado deste participante."); return; }
+      targetMember.side = side;
+      targetSocket.serializeAttachment(targetMember);
       await this.broadcastState();
     } else if (packet.event === "conversation:turn:stop" && member.role === "host") {
       const turn = room.turn;
@@ -197,11 +222,17 @@ export class ConversationRoom extends DurableObject {
       const targetSocket = this.ctx.getWebSockets().find((client) => client.deserializeAttachment()?.socketId === targetId);
       if (!targetSocket) return;
       const targetMember = targetSocket.deserializeAttachment();
-      if (targetMember.role === "viewer" && this.members().filter((m) => m.role !== "viewer").length >= room.capacity) {
+      if (targetMember.role === "viewer" && this.members().filter((m) => ["host", "speaker"].includes(m.role)).length >= room.capacity) {
         this.send(ws, "error", "A sala já atingiu o limite de participantes com a palavra.");
         return;
       }
-      if (targetMember.role !== "host") { targetMember.role = "speaker"; targetSocket.serializeAttachment(targetMember); }
+      if (targetMember.role !== "host") {
+        const counts = { A: 0, B: 0, C: 0 };
+        this.members().filter((m) => m.role === "speaker").forEach((m) => { const side = m.side || "A"; if (side in counts) counts[side]++; });
+        targetMember.role = "speaker";
+        targetMember.side = ["A", "B", "C"].sort((a, b) => counts[a] - counts[b])[0];
+        targetSocket.serializeAttachment(targetMember);
+      }
       await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== targetId) });
       await this.broadcastState();
     } else if (packet.event === "conversation:remove" && member.role === "host") {
