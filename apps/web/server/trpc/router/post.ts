@@ -609,7 +609,7 @@ export const postRouter = router({
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id
       await RATE_LIMITS.search(userId)
-      const terms = [...new Set(input.q.toLocaleLowerCase("pt").split(/\\s+/).map((term) => term.replace(/[^\\p{L}\\p{N}]/gu, "")).filter((term) => term.length >= 2))]
+      const terms = [...new Set(input.q.toLocaleLowerCase("pt").split(/\s+/).map((term) => term.replace(/[^\p{L}\p{N}]/gu, "")).filter((term) => term.length >= 2))]
       const matching = terms.length ? terms : [input.q.trim()]
       const posts = await ctx.db.post.findMany({
         where: {
