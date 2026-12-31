@@ -18,7 +18,7 @@ async function verifyToken(token, secret) {
   } catch { return null; }
 }
 
-export class FalaConversationRoom extends DurableObject {
+export class ConversationRoom extends DurableObject {
   send(ws, event, data) {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ event, data }));
   }
