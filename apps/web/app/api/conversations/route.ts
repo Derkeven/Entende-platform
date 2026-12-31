@@ -8,7 +8,7 @@ export const runtime = "nodejs"
 export async function POST(request: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Inicia sessão para criar uma conversa." }, { status: 401 })
-  const secretValue = process.env.FALA_SSO_SECRET || process.env.AUTH_SECRET
+  const secretValue = process.env.CONVERSATION_ROOM_SECRET || process.env.FALA_SSO_SECRET || process.env.AUTH_SECRET
   if (!secretValue) return NextResponse.json({ error: "O serviço de convites ainda não está configurado." }, { status: 503 })
 
   let body: { title?: string; mode?: string; audience?: string; capacity?: number } = {}
