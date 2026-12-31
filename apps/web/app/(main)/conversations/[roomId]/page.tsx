@@ -71,7 +71,12 @@ function ConversationRoomContent() {
 
   const makePeer = useCallback((participant: Participant) => {
     const existing = peers.current.get(participant.socketId)
-    if (existing) return existing
+    if (existing) {
+      localStream.current?.getTracks().forEach((track) => {
+        if (!existing.getSenders().some((sender) => sender.track?.id === track.id)) existing.addTrack(track, localStream.current!)
+      })
+      return existing
+    }
     const peer = new RTCPeerConnection(RTC_CONFIG)
     peers.current.set(participant.socketId, peer)
     localStream.current?.getTracks().forEach((track) => peer.addTrack(track, localStream.current!))
