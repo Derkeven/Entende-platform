@@ -27,6 +27,30 @@ export const userRouter = router({
     return { id: user.id, email: user.email, username: user.username }
   }),
 
+  getInterests: authedProcedure.query(async ({ ctx }) => {
+    const saved = await ctx.db.savedSearch.findMany({
+      where: { userId: ctx.session.user.id, name: "interest" },
+      orderBy: { createdAt: "asc" },
+      select: { query: true },
+    })
+    return saved.map((item) => item.query.replace(/^interest:/, ""))
+  }),
+
+  saveInterests: authedProcedure
+    .input(z.object({ interests: z.array(z.string().trim().min(2).max(60)).min(1).max(12) }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id
+      const values = [...new Set(input.interests.map((value) => value.trim()).filter(Boolean))]
+      await ctx.db.$transaction([
+        ctx.db.savedSearch.deleteMany({ where: { userId, name: "interest" } }),
+        ctx.db.savedSearch.createMany({
+          data: values.map((value) => ({ userId, name: "interest", query: "interest:" + value })),
+          skipDuplicates: true,
+        }),
+      ])
+      return { interests: values }
+    }),
+
   getByUsername: publicProcedure
     .input(z.object({ username: z.string() }))
     .query(async ({ ctx, input }) => {
