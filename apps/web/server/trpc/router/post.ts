@@ -604,6 +604,43 @@ export const postRouter = router({
       }
     }),
 
+  searchQuestions: authedProcedure
+    .input(z.object({ q: z.string().trim().min(1).max(200), cursor: z.string().optional(), limit: z.number().min(1).max(50).default(20) }))
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id
+      await RATE_LIMITS.search(userId)
+      const terms = [...new Set(input.q.toLocaleLowerCase("pt").split(/\\s+/).map((term) => term.replace(/[^\\p{L}\\p{N}]/gu, "")).filter((term) => term.length >= 2))]
+      const matching = terms.length ? terms : [input.q.trim()]
+      const posts = await ctx.db.post.findMany({
+        where: {
+          visibility: "PUBLIC",
+          isPublished: true,
+          isDraft: false,
+          content: { contains: "?" },
+          OR: matching.map((term) => ({ content: { contains: term, mode: "insensitive" as const } })),
+        },
+        include: {
+          author: { select: authorSelect },
+          _count: { select: countSelect },
+          parent: { select: { id: true, author: { select: { id: true, name: true, username: true } } } },
+        },
+        orderBy: [{ likes: { _count: "desc" } }, { createdAt: "desc" }],
+        take: input.limit + 1,
+        cursor: input.cursor ? { id: input.cursor } : undefined,
+      })
+      let nextCursor: string | undefined
+      if (posts.length > input.limit) nextCursor = posts.pop()?.id
+      const interactions = await batchGetInteractions(ctx.db, userId, posts.map((p) => p.id))
+      return {
+        posts: posts.map((p) => ({
+          ...p,
+          ...(interactions.get(p.id) ?? { isLiked: false, isShared: false, isBookmarked: false, reactionType: null }),
+          parentPost: p.parent ?? null,
+        })),
+        nextCursor,
+      }
+    }),
+
   searchByHashtag: authedProcedure
     .input(z.object({ tag: z.string().min(1), cursor: z.string().optional(), limit: z.number().min(1).max(50).default(20) }))
     .query(async ({ ctx, input }) => {
