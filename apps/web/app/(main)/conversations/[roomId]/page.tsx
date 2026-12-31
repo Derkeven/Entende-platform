@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 
 import { Copy, DoorOpen, MessageCircle, Radio, Send, ShieldCheck, Users } from "lucide-react"
@@ -59,7 +59,7 @@ function ConversationRoomContent() {
       socketRef.current = null
     }
     return () => { socket.close(1000, "Navegação"); socketRef.current = null }
-  }, [token, roomId, title, mode, audience, capacity])
+  }, [token, roomId, title, mode, audience, capacity, isHost])
 
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return ""
@@ -68,7 +68,7 @@ function ConversationRoomContent() {
     return url.toString()
   }, [roomId])
 
-  function sendMessage(e: React.FormEvent) {
+  function sendMessage(e: FormEvent) {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
