@@ -46,6 +46,7 @@ export class ConversationRoom extends DurableObject {
         let settings = { title: "Conversa ao vivo", mode: "text", audience: "public", capacity: 8 };
         try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
         await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: ["audio", "video"].includes(settings.mode) ? settings.mode : "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+        await this.ctx.storage.put("messages", []);
       }
     }
     const room = await this.ctx.storage.get("room");
@@ -67,6 +68,8 @@ export class ConversationRoom extends DurableObject {
     }
     this.ctx.acceptWebSocket(server);
     await this.broadcastState();
+    const history = await this.ctx.storage.get("messages") || [];
+    this.send(server, "conversation:history", history);
     this.send(server, "conversation:connected", { id: member.socketId, roomId });
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -87,6 +90,8 @@ export class ConversationRoom extends DurableObject {
       member.lastMessageAt = now;
       ws.serializeAttachment(member);
       const data = { id: crypto.randomUUID(), sender: member.name, role: member.role, text, createdAt: now };
+      const history = await this.ctx.storage.get("messages") || [];
+      await this.ctx.storage.put("messages", [...history, data].slice(-200));
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:message", data);
     } else if (["webrtc:offer", "webrtc:answer", "webrtc:ice"].includes(packet.event)) {
       const now = Date.now();
