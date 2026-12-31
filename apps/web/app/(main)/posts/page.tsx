@@ -122,6 +122,17 @@ export default function PostsPage() {
         </div>
       </header>
 
+      <section className="fala-conversation-map border-b border-border/70 bg-card/50" aria-label="Como funciona uma boa conversa">
+        <div className="mx-auto max-w-6xl px-5 py-7 md:px-8">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">Uma conversa com propósito</p><h2 className="mt-1 text-xl font-semibold tracking-tight">Da curiosidade à compreensão.</h2></div><span className="text-xs text-muted-foreground">Ouvir · questionar · argumentar · aprender</span></div>
+          <div className="fala-conversation-flow">
+            <div><span className="fala-flow-icon"><MessageCircle /></span><b>Ouvir</b><small>Dar espaço a outra perspetiva.</small></div><i aria-hidden="true">→</i>
+            <div><span className="fala-flow-icon"><Compass /></span><b>Questionar</b><small>Procurar contexto e evidências.</small></div><i aria-hidden="true">→</i>
+            <div><span className="fala-flow-icon"><Brain /></span><b>Argumentar</b><small>Explicar por que pensamos assim.</small></div><i aria-hidden="true">→</i>
+            <div><span className="fala-flow-icon"><Lightbulb /></span><b>Compreender</b><small>Aprender mesmo quando discordamos.</small></div>
+          </div>
+        </div>
+      </section>
       <section className="border-b border-border/70 bg-card/50">
         <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
           <div className="mb-4 flex items-end justify-between gap-3">
