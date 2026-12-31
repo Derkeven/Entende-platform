@@ -29,5 +29,5 @@ export async function POST(request: Request) {
     settings: {
       ...settings,
     },
-  })
+  }, { headers: { "Cache-Control": "no-store, private" } })
 }
