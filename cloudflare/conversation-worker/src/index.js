@@ -290,7 +290,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
-    const allowedHistoryOrigin = ["https://fala-me-facam.vercel.app", "https://fala-git-main-me-facam.vercel.app"].includes(origin);
+    const allowedHistoryOrigin = ["https://fala-me-facam.vercel.app", "https://fala-git-main-me-facam.vercel.app"].includes(origin) || /^https:\/\/fala-[a-z0-9-]+-me-facam\.vercel\.app$/.test(origin);
     if (url.pathname.endsWith("/history") && request.method === "OPTIONS") {
       if (!allowedHistoryOrigin) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Authorization", "Access-Control-Max-Age": "86400", "Vary": "Origin" } });
