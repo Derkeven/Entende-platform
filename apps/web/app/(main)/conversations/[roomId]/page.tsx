@@ -268,7 +268,7 @@ function ConversationRoomContent() {
     if (!accessToken) { setError("Não foi possível validar o acesso à transcrição."); return; }
     try {
       const endpoint = process.env.NEXT_PUBLIC_CONVERSATION_WS_URL;
-      const response = await fetch(`${endpoint}/rooms/${roomId}/history?token=${encodeURIComponent(accessToken)}`, { cache: "no-store" });
+      const response = await fetch(`${endpoint}/rooms/${roomId}/history`, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "A transcrição ainda não está disponível.");
       const lines = [
