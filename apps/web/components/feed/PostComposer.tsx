@@ -147,26 +147,14 @@ export function PostComposer({ onPostCreated, compact = false }: PostComposerPro
     try {
       const uploads = files.map(async (file) => {
         if (!file.type.startsWith("image/")) throw new Error("Escolhe apenas ficheiros de imagem.")
-        if (file.size > 10 * 1024 * 1024) throw new Error("Cada imagem deve ter no máximo 10 MB.")
-        const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
-        const sigData = await sigRes.json()
-        if (!sigRes.ok) throw new Error(sigData.error ?? "Não foi possível preparar o envio.")
+        if (file.size > 8 * 1024 * 1024) throw new Error("Cada imagem deve ter no máximo 8 MB.")
         const formData = new FormData()
         formData.append("file", file)
-        formData.append("signature", sigData.signature)
-        formData.append("timestamp", sigData.timestamp)
-        formData.append("api_key", sigData.apiKey)
-        formData.append("folder", sigData.folder)
-        formData.append("eager", sigData.eager)
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`, {
-          method: "POST",
-          body: formData,
-        })
-        const data = await res.json()
-        if (!res.ok || !data.secure_url) {
-          throw new Error(data?.error?.message ?? "O serviço de imagens não aceitou o ficheiro.")
-        }
-        return data.secure_url as string
+        formData.append("visibility", visibility)
+        const res = await fetch("/api/media/upload", { method: "POST", body: formData })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.url) throw new Error(data.error ?? "O servidor não aceitou a imagem.")
+        return data.url as string
       })
       const urls = await Promise.all(uploads)
       setMediaUrls((prev) => [...prev, ...urls])
