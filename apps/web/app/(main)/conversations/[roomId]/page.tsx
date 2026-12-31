@@ -13,8 +13,9 @@ function ConversationRoomContent() {
   const params = useParams<{ roomId: string }>()
   const search = useSearchParams()
   const roomId = params.roomId
-  const hostToken = search.get("host")
-  const inviteToken = search.get("invite")
+  const [credentials] = useState(() => ({ hostToken: search.get("host"), inviteToken: search.get("invite") }))
+  const hostToken = credentials.hostToken
+  const inviteToken = credentials.inviteToken
   const title = search.get("title") || "Conversa ao vivo"
   const mode = search.get("mode") || "text"
   const audience = search.get("audience") || "public"
@@ -29,6 +30,13 @@ function ConversationRoomContent() {
   const [error, setError] = useState("")
   const [raised, setRaised] = useState(false)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!credentials.hostToken) return
+    const cleanUrl = new URL(window.location.href)
+    cleanUrl.searchParams.delete("host")
+    window.history.replaceState(window.history.state, "", cleanUrl.toString())
+  }, [credentials.hostToken])
 
   useEffect(() => {
     if (!token) { setError("Este convite não é válido. Abre o link completo que recebeste."); setStatus("Convite em falta"); return }
