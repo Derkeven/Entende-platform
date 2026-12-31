@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 
 import { Copy, DoorOpen, MessageCircle, Radio, Send, ShieldCheck, Users } from "lucide-react"
@@ -9,7 +9,7 @@ type Participant = { socketId: string; userId: string | null; name: string; role
 type RoomState = { id: string; title: string; mode: "text" | "audio" | "video"; audience: "public" | "invite"; capacity: number; participants: Participant[]; hands: string[]; createdAt: number }
 type Message = { id: string; sender: string; role: string; text: string; createdAt: number }
 
-export default function ConversationRoomPage() {
+function ConversationRoomContent() {
   const params = useParams<{ roomId: string }>()
   const search = useSearchParams()
   const roomId = params.roomId
@@ -131,4 +131,9 @@ export default function ConversationRoomPage() {
       </div>
     </main>
   )
+}
+
+
+export default function ConversationRoomPage() {
+  return <Suspense fallback={<main className="min-h-screen bg-background p-8 text-center text-sm text-muted-foreground">A preparar a sala…</main>}><ConversationRoomContent /></Suspense>
 }
