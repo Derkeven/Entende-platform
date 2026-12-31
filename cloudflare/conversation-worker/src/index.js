@@ -48,7 +48,9 @@ export class ConversationRoom extends DurableObject {
     const room = await this.ctx.storage.get("room");
     if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 });
     if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Esta sala é apenas para convidados", { status: 403 });
-    if (role !== "viewer" && this.members().filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
+    const connectedMembers = this.members();
+    if (connectedMembers.length >= 32) return new Response("A sala atingiu o limite de espectadores e participantes", { status: 429 });
+    if (role !== "viewer" && connectedMembers.filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const member = { socketId: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
@@ -65,11 +67,29 @@ export class ConversationRoom extends DurableObject {
     const room = await this.ctx.storage.get("room");
     if (!room || room.ended) return;
     if (packet.event === "conversation:message") {
-      const text = typeof packet.data === "string" ? packet.data.trim().slice(0, 2000) : "";
+      const now = Date.now();
+      if (now - (member.lastMessageAt || 0) < 650) {
+        this.send(ws, "error", "Espera um instante antes de enviar outra mensagem.");
+        return;
+      }
+      const text = typeof packet.data === "string" ? packet.data.replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, "").trim().slice(0, 2000) : "";
       if (!text) return;
-      const data = { id: crypto.randomUUID(), sender: member.name, role: member.role, text, createdAt: Date.now() };
+      member.lastMessageAt = now;
+      ws.serializeAttachment(member);
+      const data = { id: crypto.randomUUID(), sender: member.name, role: member.role, text, createdAt: now };
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:message", data);
     } else if (["webrtc:offer", "webrtc:answer", "webrtc:ice"].includes(packet.event)) {
+      const now = Date.now();
+      if (now - (member.signalWindowStart || 0) > 10000) {
+        member.signalWindowStart = now;
+        member.signalCount = 0;
+      }
+      member.signalCount = (member.signalCount || 0) + 1;
+      ws.serializeAttachment(member);
+      if (member.signalCount > 80) {
+        this.send(ws, "error", "Demasiadas operações de ligação. Aguarda alguns segundos.");
+        return;
+      }
       if (member.role === "viewer") {
         this.send(ws, "error", "Precisas de receber autorização para falar antes de ativar o microfone ou a câmara.");
         return;
