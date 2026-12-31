@@ -28,8 +28,6 @@ const LEGACY_REACTIONS: Record<string, { emoji: string; label: string }> = {
   CURIOUS: { emoji: "🤔", label: "Interessante" },
 }
 
-type ReactionType = typeof REACTION_OPTIONS[number]["type"] | keyof typeof LEGACY_REACTIONS
-
 export interface CommentData {
   id: string
   content: string
