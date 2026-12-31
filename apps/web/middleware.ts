@@ -13,7 +13,7 @@ export default auth((req) => {
   const isAuthPage = pathname === "/login" || pathname === "/register"
   const isPublicPath = isAuthPage || pathname.startsWith("/api/auth")
   if (!isAuthenticated && !isPublicPath) {
-    if (isGuestAccessActive() && guestReadable(pathname)) return NextResponse.next()
+    if (guestReadable(pathname) && (isGuestAccessActive() || pathname.startsWith("/conversations/"))) return NextResponse.next()
     const loginUrl = new URL("/login", req.url)
     if (pathname.startsWith("/") && !pathname.startsWith("//")) loginUrl.searchParams.set("callbackUrl", pathname)
     return NextResponse.redirect(loginUrl)
