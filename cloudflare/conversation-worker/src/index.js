@@ -51,7 +51,7 @@ export class ConversationRoom extends DurableObject {
     if (role !== "viewer" && this.members().filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const member = { id: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
+    const member = { socketId: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
     server.serializeAttachment(member);
     this.ctx.acceptWebSocket(server);
     await this.broadcastState();
@@ -71,14 +71,14 @@ export class ConversationRoom extends DurableObject {
       for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:message", data);
     } else if (packet.event === "conversation:hand") {
       const hands = new Set(room.hands || []);
-      if (packet.data === true) hands.add(member.id); else hands.delete(member.id);
+      if (packet.data === true) hands.add(member.socketId); else hands.delete(member.socketId);
       await this.ctx.storage.put("room", { ...room, hands: [...hands] });
       await this.broadcastState();
     } else if (packet.event === "conversation:promote" && member.role === "host") {
       const targetId = String(packet.data || "");
       for (const client of this.ctx.getWebSockets()) {
         const target = client.deserializeAttachment();
-        if (target.id === targetId && target.role !== "host") { target.role = "speaker"; client.serializeAttachment(target); }
+        if (target.socketId === targetId && target.role !== "host") { target.role = "speaker"; client.serializeAttachment(target); }
       }
       await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== targetId) });
       await this.broadcastState();
@@ -86,7 +86,7 @@ export class ConversationRoom extends DurableObject {
       const targetId = String(packet.data || "");
       for (const client of this.ctx.getWebSockets()) {
         const target = client.deserializeAttachment();
-        if (target.id === targetId && target.role !== "host") client.close(4001, "Removido pelo anfitrião");
+        if (target.socketId === targetId && target.role !== "host") client.close(4001, "Removido pelo anfitrião");
       }
       await this.broadcastState();
     } else if (packet.event === "conversation:end" && member.role === "host") {
