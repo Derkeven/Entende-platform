@@ -27,9 +27,9 @@ export async function loginAsAlice(page: Page) {
 export async function loginAsBob(page: Page) {
   await patchNextAuthRedirects(page)
   await page.goto("http://localhost:3000/login")
-  await page.getByLabel(/email/i).fill("bob@example.com")
-  await page.getByLabel(/password/i).fill("Password1")
-  await page.getByRole("button", { name: /sign in|log in/i }).click()
+  await page.locator("#email").fill("bob@example.com")
+  await page.locator("#password").fill("Password1")
+  await page.getByRole("button", { name: /entrar na comunidade/i }).click()
   // Sign-in goes /login -> /feed -> /posts; wait until we have left the login page.
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 20_000 })
 }
