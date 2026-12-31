@@ -34,18 +34,19 @@ export class ConversationRoom extends DurableObject {
     for (const ws of this.ctx.getWebSockets()) this.send(ws, "conversation:state", state);
   }
   async fetch(request) {
-    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
+    const url = new URL(request.url);
     const role = request.headers.get("x-room-role") || "viewer";
     const userId = request.headers.get("x-user-id") || null;
     const name = request.headers.get("x-display-name") || "Convidado";
     const invited = request.headers.get("x-invited") === "true";
-    const roomId = new URL(request.url).pathname.split("/").pop() || "";
-    if (request.method === "GET" && new URL(request.url).pathname.endsWith("/history")) {
+    const roomId = url.pathname.split("/")[2] || "";
+    if (request.method === "GET" && url.pathname.endsWith("/history")) {
       const room = await this.ctx.storage.get("room");
       if (!room || room.id !== roomId) return new Response("Transcrição indisponível", { status: 404 });
-      if (room.audience === "invite" && role === "viewer" && request.headers.get("x-invited") !== "true") return new Response("Acesso não autorizado", { status: 403 });
+      if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Acesso não autorizado", { status: 403 });
       return Response.json({ room: { id: room.id, title: room.title, format: room.format, createdAt: room.createdAt, endedAt: room.endedAt || null }, messages: await this.ctx.storage.get("messages") || [] }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
     if (role === "host") {
       const existing = await this.ctx.storage.get("room");
       if (!existing || existing.id !== roomId) {
@@ -76,7 +77,7 @@ export class ConversationRoom extends DurableObject {
     if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Esta sala é apenas para convidados", { status: 403 });
     const connectedMembers = this.members();
     if (role !== "host" && connectedMembers.length >= 32) return new Response("A sala atingiu o limite de espectadores e participantes", { status: 429 });
-    if (role === "speaker" && connectedMembers.filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
+    if (role === "speaker" && connectedMembers.filter((m) => ["host", "speaker"].includes(m.role)).length >= room.capacity) return new Response("Sala cheia", { status: 409 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const member = { socketId: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
