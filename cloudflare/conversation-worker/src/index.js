@@ -1,0 +1,131 @@
+import { DurableObject } from "cloudflare:workers";
+
+function decodePart(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+async function verifyToken(token, secret) {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    const valid = await crypto.subtle.verify("HMAC", key, decodePart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(decodePart(parts[1])));
+    if (typeof payload.exp === "number" && payload.exp * 1000 < Date.now()) return null;
+    return payload;
+  } catch { return null; }
+}
+
+export class ConversationRoom extends DurableObject {
+  send(ws, event, data) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ event, data }));
+  }
+  members() {
+    return this.ctx.getWebSockets().map((ws) => {
+      try { return ws.deserializeAttachment(); } catch { return null; }
+    }).filter(Boolean);
+  }
+  async broadcastState() {
+    const room = await this.ctx.storage.get("room");
+    if (!room) return;
+    const state = { ...room, participants: this.members() };
+    for (const ws of this.ctx.getWebSockets()) this.send(ws, "conversation:state", state);
+  }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
+    const role = request.headers.get("x-room-role") || "viewer";
+    const userId = request.headers.get("x-user-id") || null;
+    const name = request.headers.get("x-display-name") || "Convidado";
+    const invited = request.headers.get("x-invited") === "true";
+    const roomId = new URL(request.url).pathname.split("/").pop() || "";
+    if (role === "host") {
+      let settings = { title: "Conversa ao vivo", audience: "public", capacity: 8 };
+      try { settings = { ...settings, ...JSON.parse(request.headers.get("x-room-settings") || "{}") }; } catch {}
+      await this.ctx.storage.put("room", { id: roomId, title: String(settings.title).slice(0, 120), mode: "text", audience: settings.audience === "invite" ? "invite" : "public", capacity: Math.max(2, Math.min(8, Number(settings.capacity) || 8)), createdAt: Date.now(), ended: false, hands: [] });
+    }
+    const room = await this.ctx.storage.get("room");
+    if (!room || room.id !== roomId || room.ended) return new Response("Sala indisponível ou encerrada", { status: 404 });
+    if (room.audience === "invite" && role === "viewer" && !invited) return new Response("Esta sala é apenas para convidados", { status: 403 });
+    if (role !== "viewer" && this.members().filter((m) => m.role !== "viewer").length >= room.capacity) return new Response("Sala cheia", { status: 409 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    const member = { id: crypto.randomUUID(), userId, name: String(name).slice(0, 60), role, joinedAt: Date.now() };
+    server.serializeAttachment(member);
+    this.ctx.acceptWebSocket(server);
+    await this.broadcastState();
+    this.send(server, "conversation:connected", { id: member.id, roomId });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, message) {
+    let packet;
+    try { packet = JSON.parse(typeof message === "string" ? message : new TextDecoder().decode(message)); } catch { return; }
+    const member = ws.deserializeAttachment();
+    const room = await this.ctx.storage.get("room");
+    if (!room || room.ended) return;
+    if (packet.event === "conversation:message") {
+      const text = typeof packet.data === "string" ? packet.data.trim().slice(0, 2000) : "";
+      if (!text) return;
+      const data = { id: crypto.randomUUID(), sender: member.name, role: member.role, text, createdAt: Date.now() };
+      for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:message", data);
+    } else if (packet.event === "conversation:hand") {
+      const hands = new Set(room.hands || []);
+      if (packet.data === true) hands.add(member.id); else hands.delete(member.id);
+      await this.ctx.storage.put("room", { ...room, hands: [...hands] });
+      await this.broadcastState();
+    } else if (packet.event === "conversation:promote" && member.role === "host") {
+      const targetId = String(packet.data || "");
+      for (const client of this.ctx.getWebSockets()) {
+        const target = client.deserializeAttachment();
+        if (target.id === targetId && target.role !== "host") { target.role = "speaker"; client.serializeAttachment(target); }
+      }
+      await this.ctx.storage.put("room", { ...room, hands: (room.hands || []).filter((id) => id !== targetId) });
+      await this.broadcastState();
+    } else if (packet.event === "conversation:remove" && member.role === "host") {
+      const targetId = String(packet.data || "");
+      for (const client of this.ctx.getWebSockets()) {
+        const target = client.deserializeAttachment();
+        if (target.id === targetId && target.role !== "host") client.close(4001, "Removido pelo anfitrião");
+      }
+      await this.broadcastState();
+    } else if (packet.event === "conversation:end" && member.role === "host") {
+      await this.ctx.storage.put("room", { ...room, ended: true });
+      for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião encerrou a conversa." });
+      for (const client of this.ctx.getWebSockets()) client.close(1000, "Conversa encerrada");
+      await this.ctx.storage.delete("room");
+    }
+  }
+  async webSocketClose(ws) {
+    const member = ws.deserializeAttachment();
+    const room = await this.ctx.storage.get("room");
+    if (member?.role === "host" && room) {
+      await this.ctx.storage.put("room", { ...room, ended: true });
+      for (const client of this.ctx.getWebSockets()) this.send(client, "conversation:ended", { reason: "O anfitrião saiu da sala." });
+      for (const client of this.ctx.getWebSockets()) client.close(1000, "Anfitrião saiu");
+      await this.ctx.storage.delete("room");
+    } else await this.broadcastState();
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") return Response.json({ ok: true, service: "fala-conversations" });
+    const match = url.pathname.match(/^\/rooms\/([a-zA-Z0-9-]+)$/);
+    if (!match) return new Response("Not found", { status: 404 });
+    const token = url.searchParams.get("token");
+    if (!token || !env.AUTH_SECRET) return new Response("Invite token required", { status: 401 });
+    const claims = await verifyToken(token, env.AUTH_SECRET);
+    if (!claims || claims.roomId !== match[1]) return new Response("Invalid or expired invite", { status: 401 });
+    if (!["host", "speaker", "viewer"].includes(claims.role)) return new Response("Invalid role", { status: 403 });
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(match[1]));
+    const headers = new Headers(request.headers);
+    headers.set("x-room-role", claims.role);
+    headers.set("x-user-id", typeof claims.id === "string" ? claims.id : "");
+    headers.set("x-display-name", typeof claims.name === "string" ? claims.name : "Convidado");
+    headers.set("x-invited", claims.invited === true ? "true" : "false");
+    if (claims.settings) headers.set("x-room-settings", JSON.stringify(claims.settings));
+    return stub.fetch(new Request(request, { headers }));
+  },
+};
