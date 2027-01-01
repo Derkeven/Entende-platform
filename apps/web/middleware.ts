@@ -11,7 +11,7 @@ export default auth((req) => {
   const { pathname } = req.nextUrl
   const isAuthenticated = !!req.auth
   const isAuthPage = pathname === "/login" || pathname === "/register"
-  const isPublicPath = isAuthPage || pathname.startsWith("/api/auth")
+  const isPublicPath = isAuthPage || pathname.startsWith("/api/auth") || pathname.startsWith("/api/sso") || pathname.startsWith("/api/media")
   if (!isAuthenticated && !isPublicPath) {
     if (guestReadable(pathname) && (isGuestAccessActive() || pathname.startsWith("/conversations/"))) return NextResponse.next()
     const loginUrl = new URL("/login", req.url)
