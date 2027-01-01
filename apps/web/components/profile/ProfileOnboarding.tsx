@@ -44,6 +44,15 @@ export function ProfileOnboarding() {
     return d.toISOString().slice(0, 10)
   }, [])
 
+  useEffect(() => {
+    if (!needsSetup || dismissed) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDismissed(true)
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [needsSetup, dismissed])
+
   if (isLoading || dismissed || !needsSetup) return null
 
   const toggleInterest = (interest: string) => {
