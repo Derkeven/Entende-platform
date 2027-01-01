@@ -181,7 +181,7 @@ test.describe("Phase 3 — Close Friends List", () => {
   test("close friends visibility option visible in post composer if implemented", async ({ page }) => {
     await page.goto("/feed")
     await page.waitForTimeout(1_500)
-    const composerArea = page.getByPlaceholder(/what('s|s) on your mind|share something/i)
+    const composerArea = page.getByPlaceholder(/que ideia gostarias de pôr em movimento/i)
     if (await composerArea.isVisible({ timeout: 3_000 }).catch(() => false)) {
       await composerArea.click()
       const visibilityBtn = page.getByRole("button", { name: /visibility|public|followers/i }).first()
