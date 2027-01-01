@@ -70,7 +70,7 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
       <div className="bg-background rounded-xl shadow-xl w-full max-w-md">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="font-semibold">Add a Place</h2>
+          <h2 className="font-semibold">Adicionar lugar</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
             <X className="h-4 w-4" />
           </button>
@@ -80,20 +80,20 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
           {/* Search / manual entry */}
           {!token ? (
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground font-medium">Place Name</label>
+              <label className="text-xs text-muted-foreground font-medium">Nome do local</label>
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. Kyoto, Japan"
+                placeholder="Ex.: Huambo, Angola"
                 className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background"
               />
               <p className="text-xs text-muted-foreground">
-                Mapbox token not set — enter place name manually. Coordinates will default to 0,0.
+                Token Mapbox não configurado — introduz o nome do local manualmente. As coordenadas serão definidas como 0,0.
               </p>
             </div>
           ) : (
             <div className="space-y-1 relative">
-              <label className="text-xs text-muted-foreground font-medium">Search for a place</label>
+              <label className="text-xs text-muted-foreground font-medium">Pesquisar um local</label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <input
@@ -102,7 +102,7 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
                     setQuery(e.target.value)
                     setSelected(null)
                   }}
-                  placeholder="Search city, country, or landmark…"
+                  placeholder="Pesquisar cidade, país ou ponto de referência…"
                   className="w-full border rounded-lg pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background"
                 />
                 {searching && (
@@ -144,7 +144,7 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
 
           {/* Date visited */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Date Visited (optional)</label>
+            <label className="text-xs text-muted-foreground font-medium">Data da visita (opcional)</label>
             <input
               type="month"
               value={visitedAt}
@@ -155,11 +155,11 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
 
           {/* Notes */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Notes (optional)</label>
+            <label className="text-xs text-muted-foreground font-medium">Notas (opcional)</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Memories, tips, favorite spots…"
+              placeholder="Memórias, dicas e lugares favoritos…"
               rows={3}
               className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background resize-none"
             />
@@ -178,7 +178,7 @@ export function AddPlaceModal({ userId, onClose }: AddPlaceModalProps) {
             disabled={saving || (!selected && !query.trim())}
             className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
-            {saving ? "Adding…" : "Add Place"}
+            {saving ? "A adicionar…" : "Adicionar lugar"}
           </button>
         </div>
       </div>
