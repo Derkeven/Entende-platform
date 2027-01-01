@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const visibility = ["PUBLIC", "FOLLOWERS", "PRIVATE"].includes(visibilityValue) ? visibilityValue : "PUBLIC"
   const usage = await db.mediaAsset.aggregate({ where: { userId: session.user.id }, _sum: { size: true } })
   if ((usage._sum.size || 0) + file.size > MAX_USER_BYTES) {
-    return NextResponse.json({ error: "A tua área de ficheiros atingiu o limite de 50 MB. Remove conteúdos antigos antes de carregar mais." }, { status: 413 })
+    return NextResponse.json({ error: "A tua área de ficheiros atingiu o limite de 100 MB. Remove conteúdos antigos antes de carregar mais." }, { status: 413 })
   }
 
   const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 150) || "media"
