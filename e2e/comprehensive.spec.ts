@@ -591,7 +591,7 @@ test.describe("Drafts & Scheduled Posts", () => {
   test("posts page loads with Following / For You tabs", async ({ page }) => {
     await page.goto("http://localhost:3000/posts")
     await expect(page.getByRole("main")).toBeVisible()
-    const followingTab = page.getByRole("button", { name: /following/i })
+    const followingTab = page.getByRole("button", { name: /a acompanhar/i })
     await expect(followingTab).toBeVisible({ timeout: 5_000 })
   })
 
