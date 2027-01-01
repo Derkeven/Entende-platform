@@ -123,7 +123,7 @@ export const MovieCard = memo(function MovieCard({ entry, isOwner, userId }: Mov
             </select>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Rating:</span>
+              <span className="text-xs text-muted-foreground">Avaliação:</span>
               <RatingBar
                 value={editRating}
                 onChange={(v) => { setEditRating(v); setDirty(true) }}
@@ -138,7 +138,7 @@ export const MovieCard = memo(function MovieCard({ entry, isOwner, userId }: Mov
             <textarea
               value={editReview}
               onChange={(e) => { setEditReview(e.target.value); setDirty(true) }}
-              placeholder="Write a review..."
+              placeholder="Escreve uma crítica..."
               rows={2}
               maxLength={1000}
               className="w-full px-2 py-1.5 text-xs border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring resize-none"
