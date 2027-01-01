@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button"
 import { StarRating } from "./StarRating"
 
 const STATUS_LABELS: Record<string, string> = {
-  WANT_TO_READ: "Want to Read",
-  READING: "Reading",
-  READ: "Read",
-  DID_NOT_FINISH: "Did Not Finish",
+  WANT_TO_READ: "Quero ler",
+  READING: "A ler",
+  READ: "Lido",
+  DID_NOT_FINISH: "Não concluído",
 }
 
 const STATUS_COLORS: Record<string, string> = {
