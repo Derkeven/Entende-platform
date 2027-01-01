@@ -26,9 +26,16 @@ export async function loginAsAlice(page: Page) {
   const onboarding = page.getByRole("dialog", { name: /vamos preparar o teu espaço/i })
   try {
     await onboarding.waitFor({ state: "visible", timeout: 10_000 })
-    await onboarding.getByRole("button", { name: /fazer mais tarde|fechar por agora/i }).first().click()
+    const close = onboarding.locator('[aria-label="Fechar por agora"]')
+    if (await close.isVisible().catch(() => false)) {
+      await close.click({ force: true })
+    } else {
+      await onboarding.getByRole("button", { name: /fazer mais tarde/i }).click({ force: true })
+    }
+    await onboarding.waitFor({ state: "hidden", timeout: 5_000 })
   } catch {
-    // The dialog is optional and may not appear for a completed profile.
+    // A completed profile has no onboarding dialog. If present, it must not block feature tests.
+    await page.keyboard.press("Escape").catch(() => undefined)
   }
 }
 
