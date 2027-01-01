@@ -69,7 +69,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a movie or TV show..."
+          placeholder="Pesquisar filme ou série..."
           className="w-full pl-9 pr-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {isLoading && (
@@ -79,7 +79,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
 
       {!process.env.NEXT_PUBLIC_TMDB_CONFIGURED && noTmdbKey && (
         <p className="text-xs text-muted-foreground text-center py-2 rounded-lg border bg-muted/30">
-          Add <code className="text-xs bg-muted px-1 rounded">TMDB_READ_ACCESS_TOKEN</code> to .env.local to enable search.
+          Adiciona <code className="text-xs bg-muted px-1 rounded">TMDB_READ_ACCESS_TOKEN</code> às variáveis do servidor para ativar a pesquisa.
         </p>
       )}
 
