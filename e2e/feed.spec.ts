@@ -66,7 +66,7 @@ test.describe("Feed", () => {
 
   test("schedule button exists in composer", async ({ page }) => {
     await page.waitForTimeout(1_000)
-    const schedBtn = page.locator("button[title='Schedule post']")
+    const schedBtn = page.locator("button[title='Agendar publicação']")
       .or(page.locator("button").filter({ has: page.locator("svg.lucide-clock") }))
       .first()
     await expect(schedBtn).toBeVisible({ timeout: 10_000 })
@@ -81,14 +81,14 @@ test.describe("Feed", () => {
     if (await pollBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await pollBtn.click()
       await page.waitForTimeout(500)
-      const questionInput = page.getByPlaceholder(/ask a question/i)
+      const questionInput = page.getByPlaceholder(/faz uma pergunta/i)
       await expect(questionInput).toBeVisible({ timeout: 5_000 })
     }
   })
 
   test("opening schedule picker shows datetime input", async ({ page }) => {
     await page.waitForTimeout(1_000)
-    const schedBtn = page.locator("button[title='Schedule post']")
+    const schedBtn = page.locator("button[title='Agendar publicação']")
       .or(page.locator("button").filter({ has: page.locator("svg.lucide-clock") }))
       .first()
 
