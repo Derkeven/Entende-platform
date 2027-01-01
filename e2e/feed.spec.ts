@@ -14,11 +14,11 @@ test.describe("Feed", () => {
   test("create a new text post", async ({ page }) => {
     const postContent = `E2E test post ${Date.now()}`
 
-    const composer = page.getByPlaceholder(/what('s|s) on your mind|share something/i)
+    const composer = page.getByPlaceholder(/que ideia gostarias de pôr em movimento/i)
     if (await composer.isVisible()) {
       await composer.click()
       await composer.fill(postContent)
-      await page.getByRole("button", { name: /^post$/i }).click()
+      await page.getByRole("button", { name: /^publicar$/i }).click()
       await expect(page.getByText(postContent)).toBeVisible({ timeout: 5_000 })
     }
   })
