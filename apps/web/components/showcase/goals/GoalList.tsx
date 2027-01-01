@@ -59,18 +59,18 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
       {stats && stats.total > 0 && (
         <div className="flex gap-4 text-sm flex-wrap">
           <span className="font-bold">{stats.total}</span>
-          <span className="text-muted-foreground">goals</span>
+          <span className="text-muted-foreground">objetivos</span>
           {stats.completed > 0 && (
             <>
               <CheckCircle2 className="h-4 w-4 text-green-500 self-center" />
               <span className="font-bold text-green-600">{stats.completed}</span>
-              <span className="text-muted-foreground">completed</span>
+              <span className="text-muted-foreground">concluídos</span>
             </>
           )}
           {stats.pending > 0 && (
             <>
               <span className="font-bold">{stats.pending}</span>
-              <span className="text-muted-foreground">in progress</span>
+              <span className="text-muted-foreground">em progresso</span>
             </>
           )}
         </div>
