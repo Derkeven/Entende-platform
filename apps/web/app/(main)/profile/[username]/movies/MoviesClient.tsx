@@ -29,7 +29,7 @@ export function MoviesClient({ username }: MoviesClientProps) {
 
   return (
     <div className="space-y-2">
-      <h1 className="text-xl font-bold">🎬 {isOwner ? "My Watchlist" : `${user.name}'s Watchlist`}</h1>
+      <h1 className="text-xl font-bold">🎬 {isOwner ? "A minha lista de filmes e séries" : `Lista de filmes e séries de ${user.name}`}</h1>
       <WatchList userId={user.id} isOwner={isOwner} />
     </div>
   )
