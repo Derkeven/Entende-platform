@@ -46,11 +46,9 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
     } catch (e) {
       console.error(e)
       const message = e instanceof Error ? e.message : "Não foi possível carregar o story. Tenta novamente."
-      alert(message.includes("Cloudinary is not configured")
-        ? "Os stories ainda não estão disponíveis: falta configurar o serviço de imagens no servidor."
-        : message.includes("Failed to fetch")
-          ? "Falha de ligação ao serviço de imagens. Verifica a internet e tenta novamente."
-          : message)
+      alert(message.includes("Failed to fetch")
+        ? "Não foi possível ligar ao armazenamento de ficheiros. Verifica a ligação à internet e tenta novamente."
+        : message)
       setPreview(null)
     } finally {
       setUploading(false)
