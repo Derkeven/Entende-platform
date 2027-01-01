@@ -43,16 +43,16 @@ test.describe("Profile", () => {
   test("add a goal", async ({ page }) => {
     await page.goto("/profile/alice/goals")
 
-    const addButton = page.getByRole("button", { name: /add a goal/i })
+    const addButton = page.getByRole("button", { name: /adicionar objetivo/i })
     await expect(addButton).toBeVisible({ timeout: 8_000 })
     await addButton.click()
 
     // Modal should open
-    await expect(page.getByRole("heading", { name: /add a goal/i })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /adicionar objetivo/i })).toBeVisible()
 
     // Fill form
-    await page.getByPlaceholder(/run a marathon|e.g\./i).fill("Complete E2E test suite")
-    await page.getByRole("button", { name: /add goal/i }).click()
+    await page.getByPlaceholder(/completar uma maratona|ex\./i).fill("Complete E2E test suite")
+    await page.getByRole("button", { name: /adicionar objetivo/i }).click()
 
     // Goal should appear
     await expect(page.getByText("Complete E2E test suite")).toBeVisible({ timeout: 5_000 })
@@ -61,14 +61,14 @@ test.describe("Profile", () => {
   test("add a place (without Mapbox)", async ({ page }) => {
     await page.goto("/profile/alice/places")
 
-    const addButton = page.getByRole("button", { name: /add a place/i })
+    const addButton = page.getByRole("button", { name: /adicionar lugar/i })
     await expect(addButton).toBeVisible({ timeout: 8_000 })
     await addButton.click()
 
-    await expect(page.getByRole("heading", { name: /add a place/i })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /adicionar lugar/i })).toBeVisible()
 
     // Cancel button should work
-    await page.getByRole("button", { name: /cancel/i }).click()
-    await expect(page.getByRole("heading", { name: /add a place/i })).not.toBeVisible()
+    await page.getByRole("button", { name: /cancelar/i }).click()
+    await expect(page.getByRole("heading", { name: /adicionar lugar/i })).not.toBeVisible()
   })
 })
