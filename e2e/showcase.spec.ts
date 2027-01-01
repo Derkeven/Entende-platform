@@ -68,7 +68,7 @@ test.describe("Showcase — Goals", () => {
     await page.goto("/profile/alice/goals")
 
     // Find the first uncompleted goal toggle (circular button)
-    const toggles = page.locator("button[class*='rounded-full']")
+    const toggles = page.locator("[data-testid='goal-completion-toggle']")
     const firstToggle = toggles.first()
 
     if (await firstToggle.isVisible({ timeout: 5_000 })) {
