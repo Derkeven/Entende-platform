@@ -21,6 +21,12 @@ export async function loginAsAlice(page: Page) {
   await page.getByRole("button", { name: /entrar na comunidade/i }).click()
   // Sign-in goes /login -> /feed -> /posts; wait until we have left the login page.
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 20_000 })
+  // Seeded users may have an incomplete optional profile. Dismiss the onboarding
+  // dialog in E2E so it does not cover the feature under test.
+  const onboarding = page.getByRole("dialog", { name: /vamos preparar o teu espaço/i })
+  if (await onboarding.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    await onboarding.getByRole("button", { name: /fazer mais tarde|fechar por agora/i }).first().click()
+  }
 }
 
 /** Login as Bob (seeded user) */
@@ -32,4 +38,10 @@ export async function loginAsBob(page: Page) {
   await page.getByRole("button", { name: /entrar na comunidade/i }).click()
   // Sign-in goes /login -> /feed -> /posts; wait until we have left the login page.
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 20_000 })
+  // Seeded users may have an incomplete optional profile. Dismiss the onboarding
+  // dialog in E2E so it does not cover the feature under test.
+  const onboarding = page.getByRole("dialog", { name: /vamos preparar o teu espaço/i })
+  if (await onboarding.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    await onboarding.getByRole("button", { name: /fazer mais tarde|fechar por agora/i }).first().click()
+  }
 }
