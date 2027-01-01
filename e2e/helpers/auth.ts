@@ -24,7 +24,7 @@ export async function loginAsAlice(page: Page) {
   // Seeded users may have an incomplete optional profile. Dismiss the onboarding
   // dialog in E2E so it does not cover the feature under test.
   const onboarding = page.getByRole("dialog", { name: /vamos preparar o teu espaço/i })
-  if (await onboarding.isVisible({ timeout: 3_000 }).catch(() => false)) {
+  if (await onboarding.isVisible({ timeout: 10_000 }).catch(() => false)) {
     await onboarding.getByRole("button", { name: /fazer mais tarde|fechar por agora/i }).first().click()
   }
 }
