@@ -530,7 +530,7 @@ test.describe("Emoji Reactions", () => {
   test("clicking like button reacts to a post", async ({ page }) => {
     await page.goto("http://localhost:3000/feed")
     await page.waitForTimeout(2_000)
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     if (await likeBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await likeBtn.click()
       await page.waitForTimeout(500)
@@ -541,7 +541,7 @@ test.describe("Emoji Reactions", () => {
   test("hovering like button shows emoji picker overlay", async ({ page }) => {
     await page.goto("http://localhost:3000/feed")
     await page.waitForTimeout(2_000)
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     if (await likeBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await likeBtn.hover()
       await page.waitForTimeout(700)
