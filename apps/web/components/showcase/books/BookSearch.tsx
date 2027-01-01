@@ -65,7 +65,7 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a book by title or author..."
+          placeholder="Pesquisar livro por título ou autor..."
           className="w-full pl-9 pr-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {isLoading && (
@@ -124,7 +124,7 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
       )}
 
       {results?.length === 0 && debouncedQ.length >= 2 && !isLoading && (
-        <p className="text-sm text-muted-foreground text-center py-4">No books found for &ldquo;{debouncedQ}&rdquo;</p>
+        <p className="text-sm text-muted-foreground text-center py-4">Não foram encontrados livros para &ldquo;{debouncedQ}&rdquo;</p>
       )}
     </div>
   )
