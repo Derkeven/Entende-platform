@@ -27,17 +27,17 @@ test.describe("Profile", () => {
 
   test("movies page loads", async ({ page }) => {
     await page.goto("/profile/alice/movies")
-    await expect(page.getByText(/watchlist|movies/i).first()).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText(/filmes/i).first()).toBeVisible({ timeout: 8_000 })
   })
 
   test("places page loads", async ({ page }) => {
     await page.goto("/profile/alice/places")
-    await expect(page.getByText(/places/i).first()).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText(/lugares/i).first()).toBeVisible({ timeout: 8_000 })
   })
 
   test("goals page loads", async ({ page }) => {
     await page.goto("/profile/alice/goals")
-    await expect(page.getByText(/goals/i).first()).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText(/objetivos/i).first()).toBeVisible({ timeout: 8_000 })
   })
 
   test("add a goal", async ({ page }) => {
