@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const TABS = [
-  { key: "ALL", label: "All" },
+  { key: "ALL", label: "Todos" },
   { key: "READING", label: "A ler" },
   { key: "WANT_TO_READ", label: "Quero ler" },
   { key: "READ", label: "Lidos" },
@@ -52,12 +52,12 @@ export function BookShelf({ userId, isOwner }: BookShelfProps) {
       {stats && stats.total > 0 && (
         <div className="flex gap-4 text-sm">
           <span className="font-bold">{stats.total}</span>
-          <span className="text-muted-foreground">books total</span>
+          <span className="text-muted-foreground">livros no total</span>
           {stats.byStatus["READ"] && (
-            <><span className="font-bold text-green-600">{stats.byStatus["READ"]}</span><span className="text-muted-foreground">read</span></>
+            <><span className="font-bold text-green-600">{stats.byStatus["READ"]}</span><span className="text-muted-foreground">lidos</span></>
           )}
           {stats.byStatus["READING"] && (
-            <><span className="font-bold text-blue-600">{stats.byStatus["READING"]}</span><span className="text-muted-foreground">reading</span></>
+            <><span className="font-bold text-blue-600">{stats.byStatus["READING"]}</span><span className="text-muted-foreground">a ler</span></>
           )}
         </div>
       )}
@@ -122,14 +122,14 @@ export function BookShelf({ userId, isOwner }: BookShelfProps) {
           {hasNextPage && (
             <div className="flex justify-center pt-2">
               <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="text-primary">
-                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
               </Button>
             </div>
           )}
         </div>
       )}
       <p className="pt-2 text-[11px] text-muted-foreground">
-        Book data and covers provided by Open Library.
+        Os dados bibliográficos e as capas são disponibilizados pela Open Library.
       </p>
     </div>
   )
