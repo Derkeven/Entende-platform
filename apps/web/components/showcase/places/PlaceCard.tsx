@@ -105,7 +105,7 @@ export function PlaceCard({ place, isOwner, userId }: PlaceCardProps) {
               <textarea
                 value={editNotes}
                 onChange={(e) => setEditNotes(e.target.value)}
-                placeholder="Add notes about this place..."
+                placeholder="Adiciona notas sobre este lugar..."
                 rows={3}
                 className="w-full text-xs border rounded-md px-2 py-1.5 bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
               />
