@@ -88,7 +88,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
           {results.map((item) => {
             const mediaType = item.media_type === "tv" ? "TV" : "MOVIE"
             const key = `${item.id}-${mediaType}`
-            const alreadyAdded = existingKeys.has(key)
+            const alreadyAdicionado = existingKeys.has(key)
             const posterSrc = TMDB_POSTER(item.poster_path)
             const year = (item.release_date ?? item.first_air_date ?? "").slice(0, 4)
 
@@ -113,17 +113,17 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
                 </div>
                 <Button
                   size="sm"
-                  variant={alreadyAdded ? "outline" : "default"}
+                  variant={alreadyAdicionado ? "outline" : "default"}
                   className="flex-shrink-0 h-7 text-xs"
-                  onClick={() => !alreadyAdded && handleAdd(item)}
-                  disabled={alreadyAdded || adding === key || addMovie.isPending}
+                  onClick={() => !alreadyAdicionado && handleAdd(item)}
+                  disabled={alreadyAdicionado || adding === key || addMovie.isPending}
                 >
                   {adding === key ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : alreadyAdded ? (
-                    <><Check className="h-3 w-3 mr-1" />Added</>
+                  ) : alreadyAdicionado ? (
+                    <><Check className="h-3 w-3 mr-1" />Adicionado</>
                   ) : (
-                    <><Plus className="h-3 w-3 mr-1" />Add</>
+                    <><Plus className="h-3 w-3 mr-1" />Adicionar</>
                   )}
                 </Button>
               </div>
