@@ -7,7 +7,6 @@ import { Hash, TrendingUp, BookOpen, Film, Target, Flame, VolumeX, X, Plus } fro
 import { trpc } from "@/lib/trpc/client"
 import { UserCard } from "@/components/social/UserCard"
 import { useSession } from "next-auth/react"
-import { cn } from "@/lib/utils"
 import { LiveActivityFeed } from "@/components/common/LiveActivityFeed"
 
 export function RightSidebar() {

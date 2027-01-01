@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const FILTER_TABS = [
-  { key: "ALL", label: "All" },
-  { key: "PENDING", label: "In Progress" },
-  { key: "DONE", label: "Completed" },
+  { key: "ALL", label: "Todos" },
+  { key: "PENDING", label: "Em progresso" },
+  { key: "DONE", label: "Concluídos" },
 ] as const
 
 type Filter = (typeof FILTER_TABS)[number]["key"]
@@ -35,14 +35,14 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
 
   // Group goals by category
   const grouped = goals.reduce<Record<string, typeof goals>>((acc, goal) => {
-    const cat = goal.category ?? "Uncategorized"
+    const cat = goal.category ?? "Sem categoria"
     if (!acc[cat]) acc[cat] = []
     acc[cat]!.push(goal)
     return acc
   }, {})
 
   const categoryOrder = Object.keys(grouped).sort((a, b) =>
-    a === "Uncategorized" ? 1 : b === "Uncategorized" ? -1 : a.localeCompare(b)
+    a === "Sem categoria" ? 1 : b === "Sem categoria" ? -1 : a.localeCompare(b)
   )
 
   if (isLoading) {
@@ -59,18 +59,18 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
       {stats && stats.total > 0 && (
         <div className="flex gap-4 text-sm flex-wrap">
           <span className="font-bold">{stats.total}</span>
-          <span className="text-muted-foreground">goals</span>
+          <span className="text-muted-foreground">objetivos</span>
           {stats.completed > 0 && (
             <>
               <CheckCircle2 className="h-4 w-4 text-green-500 self-center" />
               <span className="font-bold text-green-600">{stats.completed}</span>
-              <span className="text-muted-foreground">completed</span>
+              <span className="text-muted-foreground">concluídos</span>
             </>
           )}
           {stats.pending > 0 && (
             <>
               <span className="font-bold">{stats.pending}</span>
-              <span className="text-muted-foreground">in progress</span>
+              <span className="text-muted-foreground">em progresso</span>
             </>
           )}
         </div>
@@ -105,7 +105,7 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-muted-foreground/30 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
         >
           <Plus className="h-4 w-4" />
-          Add a goal
+          Adicionar objetivo
         </button>
       )}
 
@@ -115,10 +115,10 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
           <Target className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-sm text-muted-foreground">
             {filter !== "ALL"
-              ? "No goals in this category."
+              ? "Não há objetivos nesta categoria."
               : isOwner
-              ? "No goals yet. Add your first goal above!"
-              : "No goals added yet."}
+              ? "Ainda não tens objetivos. Adiciona o primeiro acima!"
+              : "Ainda não foram adicionados objetivos."}
           </p>
         </div>
       ) : (
@@ -136,7 +136,7 @@ export function GoalList({ userId, isOwner }: GoalListProps) {
           {hasNextPage && (
             <div className="flex justify-center pt-2">
               <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="text-primary">
-                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
               </Button>
             </div>
           )}

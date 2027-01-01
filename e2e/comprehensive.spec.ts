@@ -19,7 +19,7 @@ test.describe("Auth — extras", () => {
       (await googleBtn.isVisible({ timeout: 5_000 }).catch(() => false)) ||
       (await githubBtn.isVisible({ timeout: 5_000 }).catch(() => false))
     // At minimum the login form must render
-    await expect(page.getByLabel(/email/i)).toBeVisible()
+    await expect(page.locator("#email")).toBeVisible()
     if (hasOAuth) {
       await expect(googleBtn.or(githubBtn).first()).toBeVisible()
     }
@@ -530,7 +530,7 @@ test.describe("Emoji Reactions", () => {
   test("clicking like button reacts to a post", async ({ page }) => {
     await page.goto("http://localhost:3000/feed")
     await page.waitForTimeout(2_000)
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     if (await likeBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await likeBtn.click()
       await page.waitForTimeout(500)
@@ -541,7 +541,7 @@ test.describe("Emoji Reactions", () => {
   test("hovering like button shows emoji picker overlay", async ({ page }) => {
     await page.goto("http://localhost:3000/feed")
     await page.waitForTimeout(2_000)
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     if (await likeBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await likeBtn.hover()
       await page.waitForTimeout(700)
@@ -591,7 +591,7 @@ test.describe("Drafts & Scheduled Posts", () => {
   test("posts page loads with Following / For You tabs", async ({ page }) => {
     await page.goto("http://localhost:3000/posts")
     await expect(page.getByRole("main")).toBeVisible()
-    const followingTab = page.getByRole("button", { name: /following/i })
+    const followingTab = page.getByRole("button", { name: /a acompanhar/i })
     await expect(followingTab).toBeVisible({ timeout: 5_000 })
   })
 

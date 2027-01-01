@@ -130,6 +130,7 @@ export function SearchClient() {
       {tab === "hashtags" && (
         <HashtagsTab query={debouncedQuery} onHashtagClick={handleHashtagClick} />
       )}
+      {tab === "questions" && <QuestionsTab query={debouncedQuery} />}
     </div>
   )
 }
@@ -295,7 +296,7 @@ function PostFeed({
 function QuestionsTab({ query }: { query: string }) {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     trpc.post.searchQuestions.useInfiniteQuery(
-      { q: query || "?" , limit: 10 },
+      { q: query || "?", limit: 10 },
       { enabled: query.trim().length >= 1, getNextPageParam: (last) => last.nextCursor, staleTime: 30_000 }
     )
   const posts = data?.pages.flatMap((page) => page.posts) ?? []

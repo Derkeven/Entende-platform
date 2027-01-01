@@ -37,12 +37,12 @@ export function PlacesShowcase({ userId, isOwner }: PlacesShowcaseProps) {
       {stats && stats.total > 0 && (
         <div className="flex gap-4 text-sm">
           <span className="font-bold">{stats.total}</span>
-          <span className="text-muted-foreground">{stats.total === 1 ? "place" : "places"}</span>
+          <span className="text-muted-foreground">{stats.total === 1 ? "lugar" : "lugares"}</span>
           {stats.countries > 0 && (
             <>
               <Globe className="h-4 w-4 text-muted-foreground self-center" />
               <span className="font-bold">{stats.countries}</span>
-              <span className="text-muted-foreground">{stats.countries === 1 ? "country" : "countries"}</span>
+              <span className="text-muted-foreground">{stats.countries === 1 ? "país" : "países"}</span>
             </>
           )}
         </div>
@@ -58,7 +58,7 @@ export function PlacesShowcase({ userId, isOwner }: PlacesShowcaseProps) {
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-muted-foreground/30 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
         >
           <Plus className="h-4 w-4" />
-          Add a place
+          Adicionar lugar
         </button>
       )}
 
@@ -67,7 +67,7 @@ export function PlacesShowcase({ userId, isOwner }: PlacesShowcaseProps) {
         <div className="py-12 text-center rounded-lg border border-dashed">
           <MapPin className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {isOwner ? "No places yet. Start adding places you've visited!" : "No places added yet."}
+            {isOwner ? "Ainda não tens lugares guardados. Começa por adicionar os que já visitaste!" : "Ainda não foram adicionados lugares."}
           </p>
         </div>
       ) : (
@@ -80,7 +80,7 @@ export function PlacesShowcase({ userId, isOwner }: PlacesShowcaseProps) {
           {hasNextPage && (
             <div className="flex justify-center pt-2">
               <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="text-primary">
-                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
               </Button>
             </div>
           )}

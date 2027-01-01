@@ -5,14 +5,14 @@ import { X } from "lucide-react"
 import { trpc } from "@/lib/trpc/client"
 
 const CATEGORIES = [
-  "Health & Fitness",
-  "Career & Education",
-  "Finance",
-  "Personal Growth",
-  "Travel",
-  "Relationships",
-  "Creativity",
-  "Other",
+  "Saúde e bem-estar",
+  "Carreira e educação",
+  "Finanças",
+  "Crescimento pessoal",
+  "Viagens",
+  "Relações",
+  "Criatividade",
+  "Outro",
 ]
 
 interface AddGoalModalProps {
@@ -53,7 +53,7 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
       <div className="bg-background rounded-xl shadow-xl w-full max-w-md">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="font-semibold">Add a Goal</h2>
+          <h2 className="font-semibold">Adicionar objetivo</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
             <X className="h-4 w-4" />
           </button>
@@ -62,11 +62,11 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
         <div className="p-4 space-y-4">
           {/* Title */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Goal *</label>
+            <label className="text-xs text-muted-foreground font-medium">Objetivo *</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Run a marathon"
+              placeholder="Ex.: completar uma maratona"
               className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background"
               autoFocus
             />
@@ -74,11 +74,11 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Description (optional)</label>
+            <label className="text-xs text-muted-foreground font-medium">Descrição (opcional)</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="More details about this goal…"
+              placeholder="Mais detalhes sobre este objetivo…"
               rows={2}
               className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background resize-none"
             />
@@ -86,13 +86,13 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
 
           {/* Category */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Category (optional)</label>
+            <label className="text-xs text-muted-foreground font-medium">Categoria (opcional)</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary bg-background"
             >
-              <option value="">— No category —</option>
+              <option value="">— Sem categoria —</option>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -101,7 +101,7 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
 
           {/* Target date */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground font-medium">Target Date (optional)</label>
+            <label className="text-xs text-muted-foreground font-medium">Data pretendida (opcional)</label>
             <input
               type="date"
               value={targetDate}
@@ -123,7 +123,7 @@ export function AddGoalModal({ userId, onClose }: AddGoalModalProps) {
             disabled={saving || !title.trim()}
             className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
-            {saving ? "Adding…" : "Add Goal"}
+            {saving ? "A adicionar…" : "Adicionar objetivo"}
           </button>
         </div>
       </div>

@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button"
 import { StarRating } from "./StarRating"
 
 const STATUS_LABELS: Record<string, string> = {
-  WANT_TO_READ: "Want to Read",
-  READING: "Reading",
-  READ: "Read",
-  DID_NOT_FINISH: "Did Not Finish",
+  WANT_TO_READ: "Quero ler",
+  READING: "A ler",
+  READ: "Lido",
+  DID_NOT_FINISH: "Não concluído",
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -120,7 +120,7 @@ export const BookCard = memo(function BookCard({ entry, isOwner, userId }: BookC
 
             {/* Star rating */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Rating:</span>
+              <span className="text-xs text-muted-foreground">Avaliação:</span>
               <StarRating
                 value={editRating}
                 onChange={(v) => { setEditRating(v); setDirty(true) }}
@@ -140,7 +140,7 @@ export const BookCard = memo(function BookCard({ entry, isOwner, userId }: BookC
             <textarea
               value={editReview}
               onChange={(e) => { setEditReview(e.target.value); setDirty(true) }}
-              placeholder="Write a review..."
+              placeholder="Escreve uma crítica..."
               rows={2}
               maxLength={1000}
               className="w-full px-2 py-1.5 text-xs border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring resize-none"

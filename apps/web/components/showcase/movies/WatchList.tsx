@@ -9,17 +9,17 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const STATUS_TABS = [
-  { key: "ALL", label: "All" },
-  { key: "WATCHING", label: "Watching" },
-  { key: "WANT_TO_WATCH", label: "Want to Watch" },
-  { key: "WATCHED", label: "Watched" },
-  { key: "DROPPED", label: "Dropped" },
+  { key: "ALL", label: "Todos" },
+  { key: "WATCHING", label: "A ver" },
+  { key: "WANT_TO_WATCH", label: "Quero ver" },
+  { key: "WATCHED", label: "Vistos" },
+  { key: "DROPPED", label: "Abandonados" },
 ] as const
 
 const TYPE_TABS = [
-  { key: "ALL", label: "All" },
-  { key: "MOVIE", label: "Movies" },
-  { key: "TV", label: "TV Shows" },
+  { key: "ALL", label: "Todos" },
+  { key: "MOVIE", label: "Filmes" },
+  { key: "TV", label: "Séries" },
 ] as const
 
 type StatusFilter = (typeof STATUS_TABS)[number]["key"]
@@ -62,9 +62,9 @@ export function WatchList({ userId, isOwner }: WatchListProps) {
       {stats && stats.total > 0 && (
         <div className="flex gap-4 text-sm">
           <span className="font-bold">{stats.total}</span>
-          <span className="text-muted-foreground">total</span>
-          {totalMovies > 0 && <><span className="font-bold">{totalMovies}</span><span className="text-muted-foreground">movies</span></>}
-          {totalTV > 0 && <><span className="font-bold">{totalTV}</span><span className="text-muted-foreground">TV shows</span></>}
+          <span className="text-muted-foreground">no total</span>
+          {totalMovies > 0 && <><span className="font-bold">{totalMovies}</span><span className="text-muted-foreground">filmes</span></>}
+          {totalTV > 0 && <><span className="font-bold">{totalTV}</span><span className="text-muted-foreground">séries</span></>}
         </div>
       )}
 
@@ -75,7 +75,7 @@ export function WatchList({ userId, isOwner }: WatchListProps) {
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-muted-foreground/30 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
         >
           <Film className="h-4 w-4" />
-          {showSearch ? "Close search" : "Add a movie or show"}
+          {showSearch ? "Fechar pesquisa" : "Adicionar filme ou série"}
         </button>
       )}
 
@@ -134,7 +134,7 @@ export function WatchList({ userId, isOwner }: WatchListProps) {
         <div className="py-12 text-center rounded-lg border border-dashed">
           <Film className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {isOwner ? "Nothing here yet. Search above to add something!" : "Nothing in this category yet."}
+            {isOwner ? "Ainda não há conteúdos nesta lista. Pesquisa acima para adicionar!" : "Ainda não há conteúdos nesta categoria."}
           </p>
         </div>
       ) : (
@@ -145,14 +145,14 @@ export function WatchList({ userId, isOwner }: WatchListProps) {
           {hasNextPage && (
             <div className="flex justify-center pt-2">
               <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="text-primary">
-                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                {isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar mais"}
               </Button>
             </div>
           )}
         </div>
       )}
       <p className="pt-2 text-[11px] text-muted-foreground">
-        This product uses the TMDB API but is not endorsed or certified by TMDB.
+        Este produto utiliza a API do TMDB, mas não é patrocinado nem certificado pelo TMDB.
       </p>
     </div>
   )

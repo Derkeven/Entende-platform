@@ -4,16 +4,16 @@ import { NextResponse } from "next/server"
 import { isGuestAccessActive } from "@/lib/guest-access"
 
 const guestReadable = (pathname: string) =>
-  pathname === "/" || ["/posts", "/trending", "/post"].some((path) => pathname === path || pathname.startsWith(path + "/"))
+  pathname === "/" || ["/posts", "/trending", "/post", "/conversations"].some((path) => pathname === path || pathname.startsWith(path + "/"))
 
 const { auth } = NextAuth(authConfig)
 export default auth((req) => {
   const { pathname } = req.nextUrl
   const isAuthenticated = !!req.auth
   const isAuthPage = pathname === "/login" || pathname === "/register"
-  const isPublicPath = isAuthPage || pathname.startsWith("/api/auth")
+  const isPublicPath = isAuthPage || pathname.startsWith("/api/auth") || pathname.startsWith("/api/sso") || pathname.startsWith("/api/media")
   if (!isAuthenticated && !isPublicPath) {
-    if (isGuestAccessActive() && guestReadable(pathname)) return NextResponse.next()
+    if (guestReadable(pathname) && (isGuestAccessActive() || pathname.startsWith("/conversations/"))) return NextResponse.next()
     const loginUrl = new URL("/login", req.url)
     if (pathname.startsWith("/") && !pathname.startsWith("//")) loginUrl.searchParams.set("callbackUrl", pathname)
     return NextResponse.redirect(loginUrl)

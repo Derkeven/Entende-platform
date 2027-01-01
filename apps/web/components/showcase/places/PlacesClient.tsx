@@ -31,7 +31,7 @@ export function PlacesClient({ username }: PlacesClientProps) {
   return (
     <div className="space-y-2">
       <h1 className="text-xl font-bold">
-        🗺️ {isOwner ? "My Places" : `${user.name}'s Places`}
+        🗺️ {isOwner ? "Os meus lugares" : `Lugares de ${user.name}`}
       </h1>
       <PlacesShowcase userId={user.id} isOwner={isOwner} />
     </div>

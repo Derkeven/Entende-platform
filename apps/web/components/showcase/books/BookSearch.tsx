@@ -65,7 +65,7 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a book by title or author..."
+          placeholder="Pesquisar livro por título ou autor..."
           className="w-full pl-9 pr-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {isLoading && (
@@ -77,7 +77,7 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
         <div className="rounded-lg border bg-card divide-y max-h-80 overflow-y-auto">
           {results.map((doc) => {
             const olWorkId = OL_WORK_ID(doc.key)
-            const alreadyAdded = existingIds.has(olWorkId)
+            const alreadyAdicionado = existingIds.has(olWorkId)
             return (
               <div key={doc.key} className="flex items-center gap-3 p-2.5">
                 <div className="flex-shrink-0 w-9 h-14 rounded overflow-hidden bg-muted relative">
@@ -104,17 +104,17 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
                 </div>
                 <Button
                   size="sm"
-                  variant={alreadyAdded ? "outline" : "default"}
+                  variant={alreadyAdicionado ? "outline" : "default"}
                   className="flex-shrink-0 h-7 text-xs"
-                  onClick={() => !alreadyAdded && handleAdd(doc)}
-                  disabled={alreadyAdded || adding === olWorkId || addBook.isPending}
+                  onClick={() => !alreadyAdicionado && handleAdd(doc)}
+                  disabled={alreadyAdicionado || adding === olWorkId || addBook.isPending}
                 >
                   {adding === olWorkId ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : alreadyAdded ? (
-                    <><Check className="h-3 w-3 mr-1" />Added</>
+                  ) : alreadyAdicionado ? (
+                    <><Check className="h-3 w-3 mr-1" />Adicionado</>
                   ) : (
-                    <><Plus className="h-3 w-3 mr-1" />Add</>
+                    <><Plus className="h-3 w-3 mr-1" />Adicionar</>
                   )}
                 </Button>
               </div>
@@ -124,7 +124,7 @@ export function BookSearch({ userId, existingIds }: BookSearchProps) {
       )}
 
       {results?.length === 0 && debouncedQ.length >= 2 && !isLoading && (
-        <p className="text-sm text-muted-foreground text-center py-4">No books found for &ldquo;{debouncedQ}&rdquo;</p>
+        <p className="text-sm text-muted-foreground text-center py-4">Não foram encontrados livros para &ldquo;{debouncedQ}&rdquo;</p>
       )}
     </div>
   )

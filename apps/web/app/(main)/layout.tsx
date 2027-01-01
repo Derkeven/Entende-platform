@@ -11,6 +11,7 @@ import { LeftSidebar } from "@/components/common/LeftSidebar"
 import { RightSidebar } from "@/components/common/RightSidebar"
 import { MobileBottomNav } from "@/components/common/MobileBottomNav"
 import { trpc } from "@/lib/trpc/client"
+import { ProfileOnboarding } from "@/components/profile/ProfileOnboarding"
 
 const ComposeModal = dynamic(
   () => import("@/components/common/ComposeModal").then((m) => ({ default: m.ComposeModal })),
@@ -24,15 +25,16 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const isMessaging = pathname === "/messages" || pathname.startsWith("/messages/")
   const { data: unreadMessages } = trpc.message.getUnreadCount.useQuery(undefined, { enabled: !!session, refetchInterval: 10_000 })
   const heartbeat = trpc.user.heartbeat.useMutation()
+  const heartbeatMutate = heartbeat.mutate
 
   useEffect(() => {
     if (!session?.user?.id) return
-    const sendHeartbeat = () => { if (document.visibilityState === "visible") heartbeat.mutate() }
+    const sendHeartbeat = () => { if (document.visibilityState === "visible") heartbeatMutate() }
     sendHeartbeat()
     const interval = window.setInterval(sendHeartbeat, 30_000)
     document.addEventListener("visibilitychange", sendHeartbeat)
     return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", sendHeartbeat) }
-  }, [session?.user?.id])
+  }, [session?.user?.id, heartbeatMutate])
   const previousUnreadCount = useRef<number | null>(null)
 
   useEffect(() => {
@@ -92,6 +94,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <MobileBottomNav />
 
       <ComposeModal open={composing} onClose={() => setComposing(false)} />
+      {session && <ProfileOnboarding />}
     </div>
   )
 }

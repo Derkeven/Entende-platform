@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import { Search, LogOut, User, Compass, ExternalLink, Sun, Moon } from "lucide-react"
@@ -34,7 +35,7 @@ export function TopBar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-3 md:px-5">
         <Link href="/posts" className="group flex min-w-0 shrink-0 items-center gap-2.5" aria-label="Fala! — comunidade">
-          <img src="/brand/fala-symbol.svg" alt="" width="36" height="36" className="block h-9 w-9 shrink-0 object-contain" />
+          <Image src="/brand/fala-symbol.svg" alt="" width={36} height={36} className="block h-9 w-9 shrink-0 object-contain" priority />
           <span className="flex flex-col leading-none">
             <span className="text-[21px] font-semibold tracking-[-0.075em] text-foreground">Fala!</span>
             <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">comunidade Me Faça Entender</span>

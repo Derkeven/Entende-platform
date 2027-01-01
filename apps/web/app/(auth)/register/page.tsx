@@ -25,8 +25,10 @@ export default function RegisterPage() {
     try {
       await registerMutation.mutateAsync(data)
       const result = await signIn("credentials", { email: data.email, password: data.password, redirect: false })
-      if (result?.error) { setServerError("A conta foi criada. Entra agora com o teu e-mail e palavra-passe."); router.push("/login"); return }
-      router.push("/welcome/interests")
+      if (result?.error) { setServerError("A conta foi criada. Entra agora com o teu e-mail e palavra-passe."); router.push("/login" + window.location.search); return }
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
+      const destination = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/posts"
+      window.location.assign(destination)
       router.refresh()
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message) : ""
@@ -45,7 +47,7 @@ export default function RegisterPage() {
         <CardDescription className="text-sm leading-6">Uma conta tua, para partilhares ideias e encontrares novas perspetivas.</CardDescription>
       </CardHeader>
       <CardContent className="px-7 sm:px-9">
-        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: "/welcome/interests" })}>Criar conta com Google</Button>}
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && <Button type="button" variant="outline" className="mb-4 h-12 w-full rounded-xl border-[#e7e9ef] bg-white" onClick={() => signIn("google", { callbackUrl: new URLSearchParams(window.location.search).get("callbackUrl") || "/posts" })}>Criar conta com Google</Button>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           {serverError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">{serverError}</div>}
           <div className="space-y-1.5">
@@ -75,7 +77,7 @@ export default function RegisterPage() {
               {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
             </div>
           </div>
-          <p className="pt-1 text-[11px] leading-5 text-muted-foreground">A tua conta é independente. Usa os teus próprios dados de acesso.</p>
+          <p className="pt-1 text-[11px] leading-5 text-muted-foreground">A mesma conta também funciona no Me Faça Entender. Usa sempre este mesmo e-mail e palavra-passe.</p>
           <Button type="submit" className="fala-auth-submit mt-1 w-full" disabled={isSubmitting}>{isSubmitting ? "A preparar o teu espaço..." : "Criar conta no Fala!"}</Button>
         </form>
       </CardContent>

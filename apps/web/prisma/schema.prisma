@@ -30,6 +30,9 @@ model User {
   profileViews  Int       @default(0)
   feedAlgorithm String    @default("CHRONOLOGICAL")
   pronouns      String?
+  birthDate     DateTime?
+  phone         String?
+  interests     String[]  @default([])
   followerMilestones Int  @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -42,6 +45,7 @@ model User {
   // Social
   posts            Post[]
   stories          Story[]
+  mediaAssets      MediaAsset[]
   comments         Comment[]
   likes            Like[]
   shares           Share[]
@@ -504,6 +508,21 @@ model Skill {
   userSkills UserSkill[]
 
   @@map("skills")
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  userId     String
+  mimeType   String
+  fileName   String?
+  size       Int
+  visibility String   @default("PUBLIC")
+  data       Bytes
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("media_assets")
 }
 
 model UserSkill {

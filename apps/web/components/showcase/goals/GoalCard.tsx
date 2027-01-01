@@ -42,7 +42,7 @@ export function GoalCard({ goal, isOwner, userId }: GoalCardProps) {
   })
 
   const targetDate = goal.targetDate
-    ? new Date(goal.targetDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    ? new Date(goal.targetDate).toLocaleDateString("pt-PT", { month: "short", day: "numeric", year: "numeric" })
     : null
 
   const completedDate = goal.completedAt
@@ -62,6 +62,8 @@ export function GoalCard({ goal, isOwner, userId }: GoalCardProps) {
         {/* Completion toggle */}
         {isOwner ? (
           <button
+            data-testid="goal-completion-toggle"
+            aria-label={optimisticCompleted ? "Reabrir objetivo" : "Marcar objetivo como concluído"}
             onClick={() => toggleComplete.mutate({ id: goal.id })}
             disabled={toggleComplete.isPending}
             className={cn(
@@ -108,7 +110,7 @@ export function GoalCard({ goal, isOwner, userId }: GoalCardProps) {
             {completedDate && (
               <span className="inline-flex items-center gap-1 text-xs text-green-600">
                 <Check className="h-3 w-3" />
-                Done {completedDate}
+                Concluído em {completedDate}
               </span>
             )}
             {targetDate && !optimisticCompleted && (
@@ -119,7 +121,7 @@ export function GoalCard({ goal, isOwner, userId }: GoalCardProps) {
                 )}
               >
                 <Calendar className="h-3 w-3" />
-                {isOverdue ? "Overdue · " : "By "}
+                {isOverdue ? "Atrasado · " : "Até "}
                 {targetDate}
               </span>
             )}

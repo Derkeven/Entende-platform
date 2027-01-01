@@ -5,7 +5,6 @@ import { useState, useRef, memo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
-  Heart,
   MessageCircle,
   Repeat2,
   MoreHorizontal,

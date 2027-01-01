@@ -44,7 +44,7 @@ export function NotificationList() {
       } catch { /* O dispositivo pode bloquear estes avisos. */ }
     }
     previousNewestId.current = newestNotification.id
-  }, [newestNotification?.id, newestNotification?.isRead])
+  }, [newestNotification])
 
   const hasUnread = allNotifications.some((n) => !n.isRead)
 

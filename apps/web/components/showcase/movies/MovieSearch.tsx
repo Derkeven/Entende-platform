@@ -69,7 +69,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a movie or TV show..."
+          placeholder="Pesquisar filme ou série..."
           className="w-full pl-9 pr-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {isLoading && (
@@ -79,7 +79,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
 
       {!process.env.NEXT_PUBLIC_TMDB_CONFIGURED && noTmdbKey && (
         <p className="text-xs text-muted-foreground text-center py-2 rounded-lg border bg-muted/30">
-          Add <code className="text-xs bg-muted px-1 rounded">TMDB_READ_ACCESS_TOKEN</code> to .env.local to enable search.
+          Adiciona <code className="text-xs bg-muted px-1 rounded">TMDB_READ_ACCESS_TOKEN</code> às variáveis do servidor para ativar a pesquisa.
         </p>
       )}
 
@@ -88,7 +88,7 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
           {results.map((item) => {
             const mediaType = item.media_type === "tv" ? "TV" : "MOVIE"
             const key = `${item.id}-${mediaType}`
-            const alreadyAdded = existingKeys.has(key)
+            const alreadyAdicionado = existingKeys.has(key)
             const posterSrc = TMDB_POSTER(item.poster_path)
             const year = (item.release_date ?? item.first_air_date ?? "").slice(0, 4)
 
@@ -113,17 +113,17 @@ export function MovieSearch({ userId, existingKeys }: MovieSearchProps) {
                 </div>
                 <Button
                   size="sm"
-                  variant={alreadyAdded ? "outline" : "default"}
+                  variant={alreadyAdicionado ? "outline" : "default"}
                   className="flex-shrink-0 h-7 text-xs"
-                  onClick={() => !alreadyAdded && handleAdd(item)}
-                  disabled={alreadyAdded || adding === key || addMovie.isPending}
+                  onClick={() => !alreadyAdicionado && handleAdd(item)}
+                  disabled={alreadyAdicionado || adding === key || addMovie.isPending}
                 >
                   {adding === key ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : alreadyAdded ? (
-                    <><Check className="h-3 w-3 mr-1" />Added</>
+                  ) : alreadyAdicionado ? (
+                    <><Check className="h-3 w-3 mr-1" />Adicionado</>
                   ) : (
-                    <><Plus className="h-3 w-3 mr-1" />Add</>
+                    <><Plus className="h-3 w-3 mr-1" />Adicionar</>
                   )}
                 </Button>
               </div>

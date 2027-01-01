@@ -64,7 +64,7 @@ export const storyRouter = router({
 
   create: authedProcedure
     .input(z.object({
-      mediaUrl: z.string().url(),
+      mediaUrl: z.string().url().or(z.string().regex(/^\/(?!\/).+/)),
       mediaType: z.enum(["IMAGE", "VIDEO", "GIF"]),
       caption: z.string().max(200).optional(),
     }))

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import {
-  Home, Search, Bell, MessageSquare, Bookmark, BookOpen, Film, MapPin,
+  Home, Bell, MessageSquare, Bookmark, BookOpen, Film, MapPin,
   Target, LogOut, Feather, Sun, Moon, Library, TrendingUp, Compass, MessagesSquare, Sparkles,
 } from "lucide-react"
 import { useTheme } from "next-themes"

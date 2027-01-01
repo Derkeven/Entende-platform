@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button"
 import { RatingBar } from "./RatingBar"
 
 const STATUS_LABELS: Record<string, string> = {
-  WANT_TO_WATCH: "Want to Watch",
-  WATCHING: "Watching",
-  WATCHED: "Watched",
-  DROPPED: "Dropped",
+  WANT_TO_WATCH: "Quero ver",
+  WATCHING: "A ver",
+  WATCHED: "Visto",
+  DROPPED: "Abandonado",
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -82,7 +82,7 @@ export const MovieCard = memo(function MovieCard({ entry, isOwner, userId }: Mov
               <p className="font-medium text-sm leading-tight truncate">{entry.title}</p>
               <span className="text-xs text-muted-foreground flex-shrink-0 flex items-center gap-0.5">
                 {entry.mediaType === "TV" ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
-                {entry.mediaType === "TV" ? "TV" : "Film"}
+                {entry.mediaType === "TV" ? "Série" : "Filme"}
               </span>
             </div>
             {entry.releaseYear && <p className="text-xs text-muted-foreground">{entry.releaseYear}</p>}
@@ -123,7 +123,7 @@ export const MovieCard = memo(function MovieCard({ entry, isOwner, userId }: Mov
             </select>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Rating:</span>
+              <span className="text-xs text-muted-foreground">Avaliação:</span>
               <RatingBar
                 value={editRating}
                 onChange={(v) => { setEditRating(v); setDirty(true) }}
@@ -138,7 +138,7 @@ export const MovieCard = memo(function MovieCard({ entry, isOwner, userId }: Mov
             <textarea
               value={editReview}
               onChange={(e) => { setEditReview(e.target.value); setDirty(true) }}
-              placeholder="Write a review..."
+              placeholder="Escreve uma crítica..."
               rows={2}
               maxLength={1000}
               className="w-full px-2 py-1.5 text-xs border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring resize-none"

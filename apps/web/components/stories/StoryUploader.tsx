@@ -32,45 +32,23 @@ export function StoryUploader({ onClose }: StoryUploaderProps) {
     setUploading(true)
 
     try {
-      // Get Cloudinary signature
-      const sigRes = await fetch("/api/cloudinary/sign", { method: "POST" })
-      const sigData = await sigRes.json()
-      if (!sigRes.ok) throw new Error(sigData.error ?? "Não foi possível preparar o envio.")
-      const { signature, timestamp, cloudName, apiKey, folder } = sigData
-      if (!signature || !timestamp || !cloudName || !apiKey || !folder) {
-        throw new Error("O servidor não preparou correctamente o envio do story. Tenta novamente.")
-      }
-      if (file.size > 50 * 1024 * 1024) throw new Error("O ficheiro é demasiado grande. O limite é 50 MB.")
+      if (file.size > 24 * 1024 * 1024) throw new Error("O ficheiro é demasiado grande. O limite é 24 MB.")
       if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
         throw new Error("Escolhe uma fotografia ou um vídeo válido.")
       }
-
       const formData = new FormData()
       formData.append("file", file)
-      formData.append("signature", signature)
-      formData.append("timestamp", timestamp)
-      formData.append("api_key", apiKey)
-      formData.append("folder", folder)
-      formData.append("eager", sigData.eager)
-
-      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
-        method: "POST",
-        body: formData,
-      })
-      if (!uploadRes.ok) {
-        const errData = await uploadRes.json().catch(() => ({}))
-        throw new Error(errData?.error?.message ?? "O envio da imagem ou vídeo falhou.")
-      }
-      const { secure_url } = await uploadRes.json()
-      setMediaUrl(secure_url)
+      formData.append("visibility", "PUBLIC")
+      const uploadRes = await fetch("/api/media/upload", { method: "POST", body: formData })
+      const data = await uploadRes.json().catch(() => ({}))
+      if (!uploadRes.ok || !data.url) throw new Error(data.error ?? "O envio da imagem ou vídeo falhou.")
+      setMediaUrl(data.url)
     } catch (e) {
       console.error(e)
       const message = e instanceof Error ? e.message : "Não foi possível carregar o story. Tenta novamente."
-      alert(message.includes("Cloudinary is not configured")
-        ? "Os stories ainda não estão disponíveis: falta configurar o serviço de imagens no servidor."
-        : message.includes("Failed to fetch")
-          ? "Falha de ligação ao serviço de imagens. Verifica a internet e tenta novamente."
-          : message)
+      alert(message.includes("Failed to fetch")
+        ? "Não foi possível ligar ao armazenamento de ficheiros. Verifica a ligação à internet e tenta novamente."
+        : message)
       setPreview(null)
     } finally {
       setUploading(false)

@@ -32,7 +32,7 @@ export function GoalsClient({ username }: GoalsClientProps) {
   return (
     <div className="space-y-2">
       <h1 className="text-xl font-bold">
-        🎯 {isOwner ? "My Goals" : `${user.name}'s Goals`}
+        🎯 {isOwner ? "Os meus objetivos" : `Objetivos de ${user.name}`}
       </h1>
       <GoalList userId={user.id} isOwner={isOwner} />
     </div>
