@@ -37,14 +37,14 @@ test.describe("Feed", () => {
 
   test("like button is visible on feed posts", async ({ page }) => {
     await page.waitForTimeout(2_000)
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     await expect(likeBtn).toBeVisible({ timeout: 10_000 })
   })
 
   test("hovering like button shows emoji reaction picker", async ({ page }) => {
     await page.waitForTimeout(2_000)
 
-    const likeBtn = page.locator("button").filter({ has: page.locator("svg.lucide-heart") }).first()
+    const likeBtn = page.getByRole("button", { name: /aplicar reação|remover ou alterar reação/i }).first()
     if (await likeBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await likeBtn.hover()
       await page.waitForTimeout(600) // wait for hover delay
