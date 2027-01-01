@@ -164,7 +164,7 @@ export function PostComposer({ onPostCreated, compact = false }: PostComposerPro
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
     }
-  }, [mediaUrls.length])
+  }, [mediaUrls.length, visibility])
 
   const removeImage = useCallback((index: number) => {
     setMediaUrls((prev) => prev.filter((_, i) => i !== index))
